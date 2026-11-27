@@ -350,6 +350,11 @@ def google_verification():
     return 'google-site-verification: google1213d62f2cebf45a.html'
 
 
+@app.route('/google14106485b66bdfe6.html')
+def google_verification_2():
+    return 'google-site-verification: google14106485b66bdfe6.html'
+
+
 # ═════════════════════════════════════════════
 #  ENQUIRY API
 # ═════════════════════════════════════════════
