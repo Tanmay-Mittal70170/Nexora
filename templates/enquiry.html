@@ -8,9 +8,16 @@
 <link rel="stylesheet" href="/static/css/style.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 </head>
 <body>
+
+<div id="scroll-progress"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<canvas id="bg-canvas"></canvas>
 
 <nav class="navbar scrolled" id="navbar">
   <div class="nav-container">
@@ -26,35 +33,66 @@
       <li><a href="/track" class="nav-link">My Orders</a></li>
     </ul>
     <div class="nav-actions">
+      <a href="/order" class="btn-nav-cta">Place Order</a>
       <button class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
-      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </nav>
 
-<div class="page-hero">
+<div class="page-hero" data-aos="fade-up">
   <span class="section-tag">Contact &amp; Consultation</span>
-  <h1>Project <span class="accent-text">Enquiry</span></h1>
-  <p>Tell us what service or idea you are enquiring about. Our team connects with you via Email (<strong style="color:var(--text-primary);">nexorainnovationshub@gmail.com</strong>) or your Phone Number.</p>
+  <h1>Project <span class="gradient-text">Enquiry</span></h1>
+  <p>Share what you want to build or ask a technical question. Our engineering team responds within 24 hours via email or phone.</p>
 </div>
 
 <section class="form-section">
   <div class="form-container">
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.75rem;">
-      <div class="glass-form" style="padding:1.35rem;text-align:center;">
+    <div class="info-card-grid">
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="info-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
         <h4 style="font-size:0.9rem;margin-bottom:0.35rem;">Official Email</h4>
-        <p style="color:var(--accent-primary);font-size:0.88rem;font-weight:500;word-break:break-all;">nexorainnovationshub@gmail.com</p>
+        <a href="mailto:nexorainnovationshub@gmail.com" style="color:var(--aqua);font-size:0.82rem;font-weight:500;word-break:break-all;text-decoration:none;">nexorainnovationshub@gmail.com</a>
+        <div style="margin-top:0.65rem;">
+          <button type="button" class="btn-preview-mini" onclick="copyText('nexorainnovationshub@gmail.com', this)">Copy Email</button>
+        </div>
       </div>
-      <div class="glass-form" style="padding:1.35rem;text-align:center;">
-        <h4 style="font-size:0.9rem;margin-bottom:0.35rem;">Phone Numbers</h4>
-        <p style="color:var(--text-secondary);font-size:0.88rem;font-weight:500;">+91 7017096272 / +91 7015993958</p>
+
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="info-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.44 2 2 0 0 1 3.59 2.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l.9-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17.5z"/></svg>
+        </div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.35rem;">Direct Phone</h4>
+        <p style="color:var(--text-secondary);font-size:0.84rem;font-weight:500;" class="mono">+91 7017096272<br/>+91 7015993958</p>
+      </div>
+
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="info-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.35rem;">Response SLA</h4>
+        <p style="color:var(--green);font-size:0.88rem;font-weight:600;">Within 24 Hours</p>
+        <p style="color:var(--text-muted);font-size:0.76rem;margin-top:0.2rem;">Mon – Sun • India</p>
       </div>
     </div>
 
-    <div class="glass-form">
-      <h3 style="font-size:1.15rem;margin-bottom:0.35rem;">Submit Your Enquiry</h3>
-      <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.6rem;">Select what you are enquiring about and include your email &amp; phone number.</p>
+    <div class="glass-form spotlight-card" data-aos="fade-up" data-aos-delay="120">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+        <h3 style="font-size:1.18rem;">Submit Your Enquiry</h3>
+        <span class="mono" style="font-size:0.72rem;color:var(--aqua);padding:0.22rem 0.65rem;border:1px solid var(--aqua-border);border-radius:999px;background:var(--aqua-glow);">DIRECT TO TEAM</span>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.89rem;margin-bottom:1.25rem;">Pick a quick topic or enter your requirements below. Fields marked * are required.</p>
+
+      <!-- Quick Topic Chips -->
+      <div class="est-pills" style="margin-bottom:1.4rem;">
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('Web Development','Coaching / Business Website Quote')">Website Quote</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('AI & Automation','AI Chatbot & Lead Automation Setup')">AI Chatbot Setup</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('UI/UX Design','UI/UX Redesign & Figma Prototype')">UI/UX Redesign</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('Graphic Design','Brand Logo & Social Creative Kit')">Brand Identity Kit</button>
+      </div>
 
       <form id="enquiry-form" novalidate>
         <div class="form-row">
@@ -74,7 +112,7 @@
             <input type="tel" id="phone" name="phone" placeholder="+91 7017096272" required/>
           </div>
           <div class="form-group">
-            <label class="required" for="service">Enquiry Basis / Category</label>
+            <label class="required" for="service">Enquiry Category</label>
             <select id="service" name="service" required>
               <option value="Web Development" {% if preselect_service == 'Web Development' %}selected{% endif %}>Web Development</option>
               <option value="AI & Automation" {% if preselect_service == 'AI & Automation' %}selected{% endif %}>AI &amp; Automation</option>
@@ -93,11 +131,11 @@
 
         <div class="form-group">
           <label class="required" for="message">Enquiry Details</label>
-          <textarea id="message" name="message" placeholder="Explain what you need, goals, or any questions..." rows="5" required></textarea>
+          <textarea id="message" name="message" placeholder="Explain what you need, goals, budget range, timeline, or any specific questions..." rows="5" required></textarea>
         </div>
 
-        <button type="submit" class="btn-primary" data-label="Send Enquiry" style="width:100%;padding:0.95rem;">
-          Send Enquiry
+        <button type="submit" class="btn-primary btn-shine" data-label="Send Enquiry →" style="width:100%;padding:0.95rem;font-size:0.98rem;">
+          Send Enquiry →
         </button>
 
         <div class="alert"></div>
@@ -110,11 +148,20 @@
 <footer class="footer">
   <div class="container">
     <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--accent-primary);text-decoration:none;font-weight:600;">← Back to Home</a></p>
+      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--aqua);text-decoration:none;font-weight:600;">← Back to Home</a></p>
     </div>
   </div>
 </footer>
 
 <script src="/static/js/main.js"></script>
+<script>
+function fillEnquiryTopic(service, subject) {
+  const s = document.getElementById('service');
+  const sub = document.getElementById('subject');
+  if (s) s.value = service;
+  if (sub) sub.value = subject;
+  document.getElementById('message')?.focus();
+}
+</script>
 </body>
 </html>

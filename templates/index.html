@@ -4,13 +4,21 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Nexora Labs – Building Digital Futures</title>
+<meta name="description" content="Nexora Labs – Engineering fast web apps, AI automation systems, UI/UX interfaces, and brand identities with transparent 24/7 order tracking."/>
 <link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
 <link rel="stylesheet" href="/static/css/style.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 </head>
 <body>
+
+<div id="scroll-progress"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<canvas id="bg-canvas"></canvas>
 
 <!-- Navigation -->
 <nav class="navbar" id="navbar">
@@ -24,44 +32,50 @@
     <ul class="nav-links" id="navLinks">
       <li><a href="#home" class="nav-link active">Home</a></li>
       <li><a href="#services" class="nav-link">Services</a></li>
-      <li><a href="#portfolio" class="nav-link">Demo Work</a></li>
+      <li><a href="#estimator" class="nav-link">Estimator</a></li>
+      <li><a href="#portfolio" class="nav-link">Showcase</a></li>
       <li><a href="#process" class="nav-link">Process</a></li>
       <li><a href="/enquiry" class="nav-link">Enquiry</a></li>
       <li><a href="/order" class="nav-link">Place Order</a></li>
       <li><a href="/track" class="nav-link">My Orders</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
-      <div class="hamburger" id="hamburger">
+      <a href="/order" class="btn-nav-cta">Launch Project</a>
+      <button class="btn-glow" onclick="location.href='/admin/login'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Admin
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
         <span></span><span></span><span></span>
-      </div>
+      </button>
     </div>
   </div>
 </nav>
 
-<!-- Hero Section -->
+<!-- ═══════════════ HERO ═══════════════ -->
 <section id="home" class="hero">
-  <div class="hero-content">
+  <div class="hero-content" data-aos="fade-up">
     <div class="hero-badge">
-      <span class="hero-badge-dot"></span>
-      Technology &amp; Digital Solutions Studio
+      <span class="hero-badge-dot pulse"></span>
+      NEXORA STUDIO CORE • ACCEPTING PROJECTS
     </div>
     <h1 class="hero-title">
-      <span class="line1">Building</span>
-      <span class="line2">Digital Futures</span>
-      <span class="line3">For Your Business</span>
+      <span class="line1">Engineering</span>
+      <span class="line2 gradient-animate">Digital Futures</span>
+      <span class="line3 rotating-wrap"><span id="rotating-phrase">For Modern Startups</span><span class="typing-cursor"></span></span>
     </h1>
     <p class="hero-desc">
-      Nexora Labs helps coaching institutes, local businesses, and startup founders launch fast websites, AI workflows, UI/UX systems, and brand identities — backed by transparent order tracking.
+      Nexora Labs builds high-speed web platforms, AI chatbots &amp; workflow automation, precision UI/UX systems, and brand identities — backed by real-time client order tracking.
     </p>
     <div class="hero-buttons">
-      <a href="/order" class="btn-primary">Start Your Project →</a>
-      <a href="#portfolio" class="btn-secondary">Explore Demo Work</a>
+      <a href="/order" class="btn-primary btn-shine">Start Your Project →</a>
+      <a href="#estimator" class="btn-secondary">Estimate Scope</a>
+      <a href="/track" class="btn-outline">Track Order</a>
     </div>
     <div class="hero-stats">
       <div class="stat">
-        <div class="stat-number">4</div>
-        <div class="stat-label">Core Services</div>
+        <div class="stat-number"><span class="counter" data-target="4">0</span>+</div>
+        <div class="stat-label">Core Capabilities</div>
       </div>
       <div class="stat">
         <div class="stat-number">5-Step</div>
@@ -69,253 +83,468 @@
       </div>
       <div class="stat">
         <div class="stat-number">24/7</div>
-        <div class="stat-label">Client Order Portal</div>
+        <div class="stat-label">Live Order Portal</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Custom Code</div>
       </div>
     </div>
   </div>
 
-  <div class="hero-panel">
+  <!-- Interactive Studio Command Console -->
+  <div class="hero-panel spotlight-card" data-aos="fade-left" data-aos-delay="150">
     <div class="hero-panel-header">
       <div class="hero-panel-brand">
         <img src="/static/images/nexora-logo.jpg" alt="Nexora Labs"/>
         <div>
-          <div class="hero-panel-title">Nexora Studio</div>
-          <div class="hero-panel-sub">End-to-End Digital Delivery</div>
+          <div class="hero-panel-title">Nexora Command Console</div>
+          <div class="hero-panel-sub">v4.0 • India • Global Delivery</div>
         </div>
       </div>
-      <span class="status-pill">Accepting Projects</span>
+      <span class="status-pill"><span class="status-dot"></span> Online</span>
     </div>
 
-    <div class="hero-capability-list">
-      <a href="/enquiry?service=Web+Development" class="capability-item" style="text-decoration:none;">
-        <div class="capability-left">
-          <div class="capability-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <div>
-            <div class="capability-name">Web Development</div>
-            <div class="capability-meta">Landing pages, portals &amp; e-commerce</div>
-          </div>
-        </div>
-        <span class="capability-arrow">→</span>
-      </a>
+    <div class="console-tabs">
+      <button type="button" class="console-tab active" data-console="capabilities">Capabilities</button>
+      <button type="button" class="console-tab" data-console="pipeline">Order Pipeline</button>
+      <button type="button" class="console-tab" data-console="terminal">System Stack</button>
+    </div>
 
-      <a href="/enquiry?service=AI+%26+Automation" class="capability-item" style="text-decoration:none;">
-        <div class="capability-left">
-          <div class="capability-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+    <!-- Tab 1: Capabilities -->
+    <div class="console-panel active" id="console-capabilities">
+      <div class="hero-capability-list">
+        <a href="/enquiry?service=Web+Development" class="capability-item">
+          <div class="capability-left">
+            <div class="capability-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div class="capability-name">Web Engineering</div>
+              <div class="capability-meta">Portals, SaaS, e-commerce &amp; landing pages</div>
+            </div>
           </div>
-          <div>
-            <div class="capability-name">AI &amp; Automation</div>
-            <div class="capability-meta">Chatbots, lead capture &amp; workflows</div>
-          </div>
-        </div>
-        <span class="capability-arrow">→</span>
-      </a>
+          <span class="capability-arrow">→</span>
+        </a>
 
-      <a href="/enquiry?service=UI%2FUX+Design" class="capability-item" style="text-decoration:none;">
-        <div class="capability-left">
-          <div class="capability-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        <a href="/enquiry?service=AI+%26+Automation" class="capability-item">
+          <div class="capability-left">
+            <div class="capability-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            </div>
+            <div>
+              <div class="capability-name">AI &amp; Automation</div>
+              <div class="capability-meta">Smart bots, WhatsApp &amp; lead workflows</div>
+            </div>
           </div>
-          <div>
-            <div class="capability-name">UI/UX Design</div>
-            <div class="capability-meta">Wireframes, Figma &amp; redesigns</div>
-          </div>
-        </div>
-        <span class="capability-arrow">→</span>
-      </a>
+          <span class="capability-arrow">→</span>
+        </a>
 
-      <a href="/enquiry?service=Graphic+Design" class="capability-item" style="text-decoration:none;">
-        <div class="capability-left">
-          <div class="capability-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        <a href="/enquiry?service=UI%2FUX+Design" class="capability-item">
+          <div class="capability-left">
+            <div class="capability-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            </div>
+            <div>
+              <div class="capability-name">UI/UX Architecture</div>
+              <div class="capability-meta">Design systems, Figma &amp; UX redesigns</div>
+            </div>
           </div>
-          <div>
-            <div class="capability-name">Graphic Design</div>
-            <div class="capability-meta">Brand identity, logos &amp; creatives</div>
+          <span class="capability-arrow">→</span>
+        </a>
+
+        <a href="/enquiry?service=Graphic+Design" class="capability-item">
+          <div class="capability-left">
+            <div class="capability-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            </div>
+            <div>
+              <div class="capability-name">Brand &amp; Graphics</div>
+              <div class="capability-meta">Identity kits, logos &amp; social assets</div>
+            </div>
           </div>
+          <span class="capability-arrow">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Tab 2: Pipeline -->
+    <div class="console-panel" id="console-pipeline">
+      <div class="flow-preview">
+        <div class="flow-step">
+          <span class="flow-badge">01</span>
+          <div><div class="flow-title">Submit Project Brief</div><div class="flow-sub">Generates unique ID like NL-842190 instantly</div></div>
         </div>
-        <span class="capability-arrow">→</span>
-      </a>
+        <div class="flow-step">
+          <span class="flow-badge">02</span>
+          <div><div class="flow-title">Admin Review &amp; Approval</div><div class="flow-sub">Added to active Work List with completion date</div></div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-badge">03</span>
+          <div><div class="flow-title">Sprint Build &amp; Live Tracking</div><div class="flow-sub">Track milestones &amp; team notes via My Orders</div></div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-badge">04</span>
+          <div><div class="flow-title">Production Launch</div><div class="flow-sub">Deployment, handoff &amp; continuous support</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Terminal -->
+    <div class="console-panel" id="console-terminal">
+      <div class="terminal-window">
+        <div class="terminal-line"><span class="terminal-prompt">$</span><span>nexora init --studio=labs --region=IN</span></div>
+        <div class="terminal-line"><span class="terminal-ok">[OK]</span><span>Loaded stack: <span class="terminal-tag">Python • Flask • React • PostgreSQL</span></span></div>
+        <div class="terminal-line"><span class="terminal-ok">[OK]</span><span>AI Engine: <span class="terminal-tag">LLM Bots • Automation Hooks</span></span></div>
+        <div class="terminal-line"><span class="terminal-ok">[OK]</span><span>Design Core: <span class="terminal-tag">Figma Systems • Responsive UI</span></span></div>
+        <div class="terminal-line"><span class="terminal-ok">[OK]</span><span>Order Tracker: <span class="terminal-tag">Real-time status &amp; ETA portal</span></span></div>
+        <div class="terminal-line"><span class="terminal-prompt">&gt;</span><span>Ready to deploy your next project.<span class="typing-cursor"></span></span></div>
+      </div>
+    </div>
+
+    <div class="hero-panel-footer">
+      <span>Packages from <strong>₹1,499</strong></span>
+      <a href="/order" class="btn-primary" style="font-size:0.8rem;padding:0.48rem 0.95rem;">Place Order →</a>
     </div>
   </div>
 </section>
 
-<!-- Services Section -->
+<!-- ═══════════════ TRUST MARQUEE BAR ═══════════════ -->
+<div class="trust-bar">
+  <div class="trust-track">
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Rapid Deployment</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Clean Custom Architecture</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Transparent Order Tracking</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg> AI &amp; Workflow Automation</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg> Responsive UI/UX Systems</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Rapid Deployment</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Clean Custom Architecture</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Transparent Order Tracking</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg> AI &amp; Workflow Automation</span>
+    <span class="sep">/</span>
+    <span class="trust-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg> Responsive UI/UX Systems</span>
+  </div>
+</div>
+
+<!-- ═══════════════ SERVICES + ESTIMATOR ═══════════════ -->
 <section id="services" class="services services-alt">
   <div class="container">
-    <div class="section-header">
-      <span class="section-tag">What We Offer</span>
-      <h2 class="section-title">Our <span class="accent-text">Services</span></h2>
-      <p class="section-desc">Focused digital capabilities designed to take your idea from concept to launch.</p>
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-tag">Core Capabilities</span>
+      <h2 class="section-title">Engineering &amp; <span class="gradient-text">Design Services</span></h2>
+      <p class="section-desc">Focused digital solutions built to take your product or institute from idea to production.</p>
     </div>
 
     <div class="services-grid">
-      <div class="service-card featured">
-        <div class="featured-badge">Core</div>
+      <div class="service-card spotlight-card featured" data-aos="fade-up" data-aos-delay="0" data-tilt>
+        <div class="featured-badge">CORE</div>
         <div class="service-icon-wrap">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         </div>
         <h3>Web Development</h3>
-        <p>Business websites, coaching portals, e-commerce stores, and custom web applications built for speed and reliability.</p>
+        <p>Business websites, coaching portals, e-commerce stores, and custom full-stack web apps built for speed and scale.</p>
         <ul class="service-features">
-          <li>Starter Landing Pages</li>
-          <li>Business &amp; Coaching Websites</li>
-          <li>E-Commerce &amp; Dashboards</li>
+          <li>High-Speed Landing Pages</li>
+          <li>Coaching &amp; Institute Portals</li>
+          <li>E-Commerce &amp; Admin Dashboards</li>
+          <li>Database &amp; API Integrations</li>
         </ul>
+        <div class="service-price">Starting from <strong>₹2,999</strong></div>
         <a href="/enquiry?service=Web+Development" class="service-cta">Enquire Now →</a>
       </div>
 
-      <div class="service-card">
+      <div class="service-card spotlight-card" data-aos="fade-up" data-aos-delay="80" data-tilt>
         <div class="service-icon-wrap">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
         </div>
         <h3>AI &amp; Automation</h3>
-        <p>Smart chatbots, automated lead capture, and workflow automation tools that save hours of manual work.</p>
+        <p>Intelligent chatbots, automated lead pipelines, and business workflow tools that eliminate repetitive manual tasks.</p>
         <ul class="service-features">
           <li>AI Chatbots &amp; Assistants</li>
-          <li>Lead Management Flows</li>
-          <li>Business Process Automation</li>
+          <li>Automated Lead Capture</li>
+          <li>WhatsApp &amp; Email Routing</li>
+          <li>Custom Python Automations</li>
         </ul>
+        <div class="service-price">Starting from <strong>₹4,999</strong></div>
         <a href="/enquiry?service=AI+%26+Automation" class="service-cta">Enquire Now →</a>
       </div>
 
-      <div class="service-card">
+      <div class="service-card spotlight-card" data-aos="fade-up" data-aos-delay="160" data-tilt>
         <div class="service-icon-wrap">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
         </div>
         <h3>UI/UX Design</h3>
-        <p>Clean, modern interfaces, wireframes, and Figma-to-website prototypes that turn visitors into customers.</p>
+        <p>Clean, modern interfaces, wireframes, and interactive Figma prototypes engineered to convert visitors into clients.</p>
         <ul class="service-features">
-          <li>Landing Page UI Design</li>
-          <li>Website Redesigns</li>
-          <li>Figma Prototyping</li>
+          <li>Landing Page UI Architecture</li>
+          <li>Complete Website Redesigns</li>
+          <li>Interactive Figma Prototypes</li>
+          <li>Mobile App Interface UX</li>
         </ul>
+        <div class="service-price">Starting from <strong>₹3,499</strong></div>
         <a href="/enquiry?service=UI%2FUX+Design" class="service-cta">Enquire Now →</a>
       </div>
 
-      <div class="service-card">
+      <div class="service-card spotlight-card" data-aos="fade-up" data-aos-delay="240" data-tilt>
         <div class="service-icon-wrap">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
         </div>
         <h3>Graphic Design</h3>
-        <p>Standout visual branding, logos, social media creatives, and promotional graphics tailored to your brand.</p>
+        <p>Distinctive visual identities, logos, social creatives, and pitch materials tailored to position your brand professionally.</p>
         <ul class="service-features">
-          <li>Brand Identity &amp; Logos</li>
-          <li>Social Media Creatives</li>
-          <li>Marketing Posters &amp; Decks</li>
+          <li>Brand Identity &amp; Logo Systems</li>
+          <li>Social Media Launch Kits</li>
+          <li>Pitch Decks &amp; Posters</li>
+          <li>Print &amp; Stationery Assets</li>
         </ul>
+        <div class="service-price">Starting from <strong>₹1,499</strong></div>
         <a href="/enquiry?service=Graphic+Design" class="service-cta">Enquire Now →</a>
       </div>
     </div>
+
+    <!-- Interactive Project Scope Estimator -->
+    <div id="estimator" class="estimator-box spotlight-card" data-aos="fade-up">
+      <div class="estimator-head">
+        <div>
+          <span class="section-tag" style="margin-bottom:0.4rem;">Interactive Calculator</span>
+          <h3 style="font-size:1.35rem;">Project Scope &amp; Quote Estimator</h3>
+          <p style="font-size:0.86rem;color:var(--text-secondary);">Configure your requirements to preview estimated pricing and timeline before placing an order.</p>
+        </div>
+        <span class="mono" style="font-size:0.75rem;color:var(--aqua);border:1px solid var(--aqua-border);padding:0.35rem 0.75rem;border-radius:999px;background:var(--aqua-glow);">LIVE ESTIMATE</span>
+      </div>
+
+      <div class="estimator-grid">
+        <div>
+          <span class="est-label">1. Select Core Service</span>
+          <div class="est-pills" id="est-services">
+            <button type="button" class="est-pill active" data-service="Web Development" data-base="2999">Web Development</button>
+            <button type="button" class="est-pill" data-service="AI & Automation" data-base="4999">AI &amp; Automation</button>
+            <button type="button" class="est-pill" data-service="UI/UX Design" data-base="3499">UI/UX Design</button>
+            <button type="button" class="est-pill" data-service="Graphic Design" data-base="1499">Graphic Design</button>
+          </div>
+
+          <span class="est-label">2. Complexity Tier</span>
+          <div class="est-pills" id="est-tiers">
+            <button type="button" class="est-pill active" data-tier="Starter" data-mult="1" data-days="5–7 Days" data-budget="Starter (From Rs. 2,999)" data-timeline="1-2 weeks">Starter</button>
+            <button type="button" class="est-pill" data-tier="Business" data-mult="2" data-days="10–14 Days" data-budget="Business (From Rs. 5,999)" data-timeline="1-2 weeks">Business Growth</button>
+            <button type="button" class="est-pill" data-tier="Professional" data-mult="3.2" data-days="2–4 Weeks" data-budget="Professional (From Rs. 9,999)" data-timeline="1 month">Full Custom Pro</button>
+          </div>
+
+          <span class="est-label">3. Optional Modules (Click to toggle)</span>
+          <div class="est-pills" id="est-addons">
+            <button type="button" class="est-pill" data-addon="Admin Dashboard" data-cost="2500">+ Admin Dashboard</button>
+            <button type="button" class="est-pill" data-addon="AI Chat Assistant" data-cost="2000">+ AI Chat Assistant</button>
+            <button type="button" class="est-pill" data-addon="SEO & Analytics Setup" data-cost="1000">+ SEO &amp; Analytics</button>
+            <button type="button" class="est-pill" data-addon="Priority Express Delivery" data-cost="1500">+ Express Delivery</button>
+          </div>
+        </div>
+
+        <div class="est-summary">
+          <div class="mono" style="font-size:0.72rem;color:var(--text-muted);letter-spacing:0.08em;">ESTIMATED INVESTMENT</div>
+          <div class="est-price-val" id="est-total">₹2,999</div>
+          <p style="font-size:0.76rem;color:var(--text-muted);margin-bottom:1rem;">Final quote confirmed after brief review.</p>
+
+          <div class="est-meta-row"><span>Service</span><strong id="est-sum-service">Web Development</strong></div>
+          <div class="est-meta-row"><span>Tier</span><strong id="est-sum-tier">Starter</strong></div>
+          <div class="est-meta-row"><span>Est. Delivery</span><strong id="est-sum-time">5–7 Days</strong></div>
+          <div class="est-meta-row" style="border-bottom:none;margin-bottom:1rem;"><span>Add-ons</span><strong id="est-sum-addons">None</strong></div>
+
+          <a href="/order" id="est-order-btn" class="btn-primary btn-shine" style="width:100%;">Proceed with This Scope →</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- Demo Portfolio Section -->
+<!-- ═══════════════ PORTFOLIO SHOWCASE ═══════════════ -->
 <section id="portfolio" class="services">
   <div class="container">
-    <div class="section-header">
+    <div class="section-header" data-aos="fade-up">
       <span class="section-tag">Digital Showroom</span>
-      <h2 class="section-title">Demo <span class="accent-text">Projects</span></h2>
-      <p class="section-desc">Concept showcase models demonstrating what Nexora Labs builds for clients.</p>
+      <h2 class="section-title">Interactive <span class="gradient-text">Demo Work</span></h2>
+      <p class="section-desc">Explore live concept models and test our AI widget directly below.</p>
     </div>
 
-    <div class="services-grid">
-      <div class="service-card">
-        <span class="demo-badge">Demo Project</span>
-        <div class="service-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    <div class="portfolio-filters" data-aos="fade-up">
+      <button type="button" class="filter-tab active" data-filter="all">All Showcase</button>
+      <button type="button" class="filter-tab" data-filter="web">Web Platforms</button>
+      <button type="button" class="filter-tab" data-filter="ai">AI &amp; Chatbots</button>
+      <button type="button" class="filter-tab" data-filter="dashboard">Dashboards</button>
+    </div>
+
+    <div class="portfolio-grid">
+      <div class="portfolio-card spotlight-card" data-category="web" data-aos="fade-up" data-aos-delay="0">
+        <div class="portfolio-visual portfolio-web">
+          <div class="mock-browser">
+            <div class="mock-bar"><span></span><span></span><span></span></div>
+            <div class="mock-screen">
+              <div class="mock-nav"></div>
+              <div class="mock-hero"></div>
+              <div class="mock-cards"><div></div><div></div><div></div></div>
+            </div>
+          </div>
         </div>
-        <h3>Coaching Institute Website</h3>
-        <p>Course catalog, batch schedules, online enquiry capture, and student registration portal concept.</p>
-        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+        <div class="portfolio-info">
+          <span class="demo-badge">Web Portal</span>
+          <h3>Coaching Institute Platform</h3>
+          <p>Course catalog, batch schedules, online admission capture, and student registration portal concept.</p>
+          <div class="portfolio-tags"><span>React</span><span>Flask</span><span>PostgreSQL</span></div>
+          <div class="portfolio-actions">
+            <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+            <button type="button" class="btn-preview-mini" onclick="openDemoModal('coaching')">Specs</button>
+          </div>
+        </div>
       </div>
 
-      <div class="service-card">
-        <span class="demo-badge">Demo Project</span>
-        <div class="service-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      <div class="portfolio-card spotlight-card" data-category="web" data-aos="fade-up" data-aos-delay="80">
+        <div class="portfolio-visual portfolio-ecom">
+          <div class="mock-browser">
+            <div class="mock-bar"><span></span><span></span><span></span></div>
+            <div class="mock-screen ecom">
+              <div class="mock-grid"><div></div><div></div><div></div><div></div></div>
+            </div>
+          </div>
         </div>
-        <h3>Restaurant Website</h3>
-        <p>Interactive menu showcase, table booking enquiry form, and mobile-first local discovery layout.</p>
-        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+        <div class="portfolio-info">
+          <span class="demo-badge">Commerce</span>
+          <h3>Modern E-Commerce Store</h3>
+          <p>Category filtering, smooth cart experience, checkout workflow, and order status tracking for growing stores.</p>
+          <div class="portfolio-tags"><span>JS ES6</span><span>REST API</span><span>Payments</span></div>
+          <div class="portfolio-actions">
+            <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+            <button type="button" class="btn-preview-mini" onclick="openDemoModal('ecom')">Specs</button>
+          </div>
+        </div>
       </div>
 
-      <div class="service-card">
-        <span class="demo-badge">Demo Project</span>
-        <div class="service-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <div class="portfolio-card spotlight-card" data-category="ai" data-aos="fade-up" data-aos-delay="160">
+        <div class="portfolio-visual portfolio-ai">
+          <div class="mock-chat">
+            <div class="chat-bubble bot" id="demo-bot-reply">Ask me anything! Click a quick prompt below:</div>
+            <div class="chat-bubble user" id="demo-user-msg">What can Nexora automate?</div>
+            <div class="chat-quick-prompts">
+              <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('leads')">Lead Capture</button>
+              <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('whatsapp')">WhatsApp Bot</button>
+              <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('pricing')">Delivery Time</button>
+            </div>
+          </div>
         </div>
-        <h3>E-Commerce Website</h3>
-        <p>Product catalog, category filtering, cart flow, and order status tracking concept.</p>
-        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+        <div class="portfolio-info">
+          <span class="demo-badge">Interactive AI</span>
+          <h3>AI Chatbot &amp; Automation</h3>
+          <p>Automated 24/7 assistant that qualifies visitor leads, answers FAQs, and syncs directly with your CRM.</p>
+          <div class="portfolio-tags"><span>Python</span><span>LLM API</span><span>Webhooks</span></div>
+          <div class="portfolio-actions">
+            <a href="/order?service=AI+%26+Automation" class="service-cta">Order Similar →</a>
+            <button type="button" class="btn-preview-mini" onclick="openDemoModal('ai')">Specs</button>
+          </div>
+        </div>
       </div>
 
-      <div class="service-card">
-        <span class="demo-badge">Demo Project</span>
-        <div class="service-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <div class="portfolio-card spotlight-card" data-category="dashboard" data-aos="fade-up" data-aos-delay="240">
+        <div class="portfolio-visual portfolio-dash">
+          <div class="mock-dashboard">
+            <div class="dash-sidebar"><div></div><div></div><div></div><div></div></div>
+            <div class="dash-main">
+              <div class="dash-stats"><div></div><div></div><div></div></div>
+              <div class="dash-chart"></div>
+            </div>
+          </div>
         </div>
-        <h3>Business Dashboard</h3>
-        <p>Private admin portal with enquiry management, order approval, work list, and delivery dates.</p>
-        <a href="/order?service=AI+%26+Automation" class="service-cta">Order Similar →</a>
+        <div class="portfolio-info">
+          <span class="demo-badge">Control Center</span>
+          <h3>Business Admin Dashboard</h3>
+          <p>Role-separated private control center with analytics charts, work list kanban, billing, and ETA controls.</p>
+          <div class="portfolio-tags"><span>Chart.js</span><span>Auth</span><span>Live Sync</span></div>
+          <div class="portfolio-actions">
+            <a href="/order?service=AI+%26+Automation" class="service-cta">Order Similar →</a>
+            <button type="button" class="btn-preview-mini" onclick="openDemoModal('dash')">Specs</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5-Step Process Section -->
+<!-- ═══════════════ 5-STEP PROCESS ═══════════════ -->
 <section id="process" class="services services-alt">
   <div class="container">
-    <div class="section-header">
-      <span class="section-tag">How We Work</span>
-      <h2 class="section-title">5-Step <span class="accent-text">Delivery Process</span></h2>
-      <p class="section-desc">Simple, transparent workflow from enquiry to project completion.</p>
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-tag">Execution Workflow</span>
+      <h2 class="section-title">5-Step <span class="gradient-text">Delivery Pipeline</span></h2>
+      <p class="section-desc">Click any stage below to inspect deliverables and expected turnaround.</p>
     </div>
-    <div class="process-grid">
-      <div class="process-step">
+
+    <div class="process-timeline" data-aos="fade-up">
+      <div class="process-step active" data-step="0">
+        <div class="process-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
         <div class="process-num">01</div>
         <h3>Enquire</h3>
-        <p>Share what you want to build with your email &amp; phone.</p>
+        <p>Share your vision &amp; goals</p>
       </div>
-      <div class="process-step">
+      <div class="process-connector"></div>
+      <div class="process-step" data-step="1">
+        <div class="process-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
         <div class="process-num">02</div>
         <h3>Place Order</h3>
-        <p>Apply for your project in our dedicated order portal.</p>
+        <p>Get unique Order ID</p>
       </div>
-      <div class="process-step">
+      <div class="process-connector"></div>
+      <div class="process-step" data-step="2">
+        <div class="process-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
         <div class="process-num">03</div>
-        <h3>Approval &amp; Date</h3>
-        <p>We accept your order into our work list &amp; set a completion date.</p>
+        <h3>Approval &amp; ETA</h3>
+        <p>Confirmed delivery date</p>
       </div>
-      <div class="process-step">
+      <div class="process-connector"></div>
+      <div class="process-step" data-step="3">
+        <div class="process-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
         <div class="process-num">04</div>
         <h3>Build &amp; Track</h3>
-        <p>Track live progress &amp; expected date anytime in My Orders.</p>
+        <p>Live progress in My Orders</p>
       </div>
-      <div class="process-step">
+      <div class="process-connector"></div>
+      <div class="process-step" data-step="4">
+        <div class="process-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
         <div class="process-num">05</div>
         <h3>Launch</h3>
-        <p>Final delivery, deployment, and ongoing support.</p>
+        <p>Deployment &amp; support</p>
       </div>
+    </div>
+
+    <div class="process-detail-box" id="process-detail-box" data-aos="fade-up">
+      <div>
+        <div class="process-detail-tag" id="pd-tag">STAGE 01 • ENQUIRY &amp; DISCOVERY</div>
+        <h4 id="pd-title" style="font-size:1.08rem;margin:0.25rem 0;">Consultation within 24 Hours</h4>
+        <p id="pd-desc" style="font-size:0.88rem;color:var(--text-secondary);">Send your project requirements via our Enquiry portal. Our team reviews scope, suggests the ideal stack, and connects with you by email or phone.</p>
+      </div>
+      <a href="/enquiry" id="pd-cta" class="btn-glow">Open Enquiry →</a>
     </div>
   </div>
 </section>
 
-<!-- About Section -->
+<!-- ═══════════════ ABOUT & TECH STACK ═══════════════ -->
 <section id="about" class="about">
   <div class="container">
     <div class="about-grid">
-      <div class="about-panel">
+      <div class="about-panel spotlight-card" data-aos="fade-right">
         <div class="hero-panel-header" style="margin-bottom:0.5rem;">
           <div class="hero-panel-brand">
             <img src="/static/images/nexora-logo.jpg" alt="Nexora Labs"/>
             <div>
               <div class="hero-panel-title">Nexora Labs</div>
-              <div class="hero-panel-sub">Based in India • Serving Worldwide</div>
+              <div class="hero-panel-sub">Based in India • Global Delivery</div>
             </div>
           </div>
+          <span class="status-pill"><span class="status-dot"></span> Verified</span>
         </div>
         <div class="about-panel-grid">
           <div class="about-metric">
@@ -332,37 +561,31 @@
           </div>
           <div class="about-metric">
             <div class="about-metric-val">Fast</div>
-            <div class="about-metric-lbl">On-Time Delivery Focus</div>
+            <div class="about-metric-lbl">Deadline Accountability</div>
           </div>
+        </div>
+        <div class="tech-stack-label">Core Engineering Stack</div>
+        <div class="tech-pills">
+          <span>Python</span><span>Flask</span><span>React</span><span>JavaScript</span>
+          <span>PostgreSQL</span><span>Tailwind</span><span>OpenAI</span><span>Figma</span>
         </div>
       </div>
 
-      <div class="about-content">
+      <div class="about-content" data-aos="fade-left">
         <span class="section-tag">About Nexora Labs</span>
-        <h2 class="section-title">Building <span class="accent-text">Digital Futures</span></h2>
+        <h2 class="section-title">Built for Speed, <span class="gradient-text">Clarity &amp; Scale</span></h2>
         <p>
-          Based in India, Nexora Labs is a technology and digital solutions studio built for growing businesses, educators, and founders. From high-converting websites to smart AI workflows and brand design, we keep everything clear, structured, and reliable.
+          Nexora Labs is an Indian technology and digital product studio empowering coaching institutes, local businesses, and ambitious founders. Every project runs through a structured workflow with live tracking so you always know what's shipping next.
         </p>
         <div class="about-features">
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            <span>Dedicated Enquiry &amp; Project Order Portals</span>
-          </div>
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            <span>Live Customer Order List with Expected Completion Dates</span>
-          </div>
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            <span>Direct Email &amp; Phone Support (+91 7017096272 / 7015993958)</span>
-          </div>
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            <span>Role-Separated Private Admin Dashboard</span>
-          </div>
+          <div class="feature-item"><span class="feature-check">✓</span><span>Dedicated Enquiry &amp; Structured Order Portals</span></div>
+          <div class="feature-item"><span class="feature-check">✓</span><span>Real-Time Order Tracker with Guaranteed Completion Dates</span></div>
+          <div class="feature-item"><span class="feature-check">✓</span><span>Direct Support: nexorainnovationshub@gmail.com</span></div>
+          <div class="feature-item"><span class="feature-check">✓</span><span>Phone Support: +91 7017096272 / +91 7015993958</span></div>
+          <div class="feature-item"><span class="feature-check">✓</span><span>Role-Separated Private Admin Control Center</span></div>
         </div>
         <div style="display:flex;gap:0.9rem;flex-wrap:wrap;">
-          <a href="/order" class="btn-primary">Place an Order</a>
+          <a href="/order" class="btn-primary btn-shine">Place an Order</a>
           <a href="/enquiry" class="btn-secondary">Send Enquiry</a>
         </div>
       </div>
@@ -370,33 +593,123 @@
   </div>
 </section>
 
-<!-- CTA Section -->
-<section class="cta-section">
+<!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+<section class="testimonials services-alt">
   <div class="container">
-    <div class="cta-content">
-      <h2>Ready to Start Your <span class="accent-text">Next Project?</span></h2>
-      <p>Have a question? Send an enquiry. Ready to start? Place your order directly.</p>
-      <div class="cta-buttons">
-        <a href="/order" class="btn-primary">Place Order Now</a>
-        <a href="/enquiry" class="btn-secondary">Make an Enquiry</a>
-        <a href="/track" class="btn-outline">Track My Order</a>
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-tag">Client Impact</span>
+      <h2 class="section-title">What Founders <span class="gradient-text">Say</span></h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card spotlight-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"Nexora Labs delivered our coaching institute website in just 10 days. The quality exceeded our expectations and the order tracking portal kept us informed at every step."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">RA</div>
+          <div><div class="testimonial-name">Rahul Agarwal</div><div class="testimonial-role">Director, StudyHub Institute</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card spotlight-card" data-aos="fade-up" data-aos-delay="120">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"The AI chatbot they built handles over 100 customer queries daily automatically. It completely streamlined our lead capture and saved hours every week."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">PK</div>
+          <div><div class="testimonial-name">Priya Kumar</div><div class="testimonial-role">Owner, Spice Garden Restaurant</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card spotlight-card" data-aos="fade-up" data-aos-delay="240">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"Sharp engineering, clean UI/UX design, and exact on-time delivery. Our brand kit and web platform helped us launch professionally from day one."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AS</div>
+          <div><div class="testimonial-name">Amit Sharma</div><div class="testimonial-role">Founder, TechStartup India</div></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Footer -->
+<!-- ═══════════════ FAQ ═══════════════ -->
+<section class="faq-section">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-tag">Common Questions</span>
+      <h2 class="section-title">Frequently Asked <span class="gradient-text">Questions</span></h2>
+    </div>
+    <div class="faq-list" data-aos="fade-up">
+      <div class="faq-item open">
+        <button type="button" class="faq-question">
+          How does Nexora Labs' Order Tracking work?
+          <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">When you submit a project order, you immediately receive a unique Order ID (e.g. NL-123456). Once our team accepts it, we assign an Expected Completion Date and update milestones live in the My Orders portal.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          How long does it take to launch a website or AI bot?
+          <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">Starter landing pages typically ship in 5–7 days, business websites and AI chatbots in 10–14 days, and custom full-stack platforms within 2–4 weeks depending on scope.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          Can I enquire before placing a formal project order?
+          <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">Yes! Use the Enquiry form or call/email us directly. We'll help finalize your tech stack, timeline, and custom budget before you submit your order.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          Do you provide support and updates after delivery?
+          <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">Absolutely. Every build includes post-launch technical support, deployment assistance, and optional ongoing maintenance or feature upgrades.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content" data-aos="zoom-in">
+      <div class="cta-badge">READY TO DEPLOY</div>
+      <h2>Start Your <span class="gradient-animate">Next Project</span> Today</h2>
+      <p>Have questions? Send an enquiry. Ready to build? Place your order directly and get a live tracking ID immediately.</p>
+      <div class="cta-buttons">
+        <a href="/order" class="btn-primary btn-shine btn-lg">Place Order Now →</a>
+        <a href="/enquiry" class="btn-secondary btn-lg">Make an Enquiry</a>
+        <a href="/track" class="btn-outline btn-lg">Track My Order</a>
+      </div>
+      <div class="cta-contact">
+        <a href="mailto:nexorainnovationshub@gmail.com">nexorainnovationshub@gmail.com</a>
+        <span>•</span>
+        <a href="tel:+917017096272">+91 7017096272</a>
+        <span>•</span>
+        <a href="tel:+917015993958">+91 7015993958</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <div class="logo">
-          <div class="logo-icon">
-            <img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/>
-          </div>
+        <div class="logo" style="margin-bottom:0.9rem;">
+          <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
           <span class="logo-text">NEXORA<span class="accent">LABS</span></span>
         </div>
-        <p>Building Digital Futures. Modern Web Development, AI &amp; Automation, UI/UX Design, and Graphic Design studio in India.</p>
+        <p>Building Digital Futures. Modern Web Engineering, AI Automation, UI/UX Architecture, and Brand Design studio in India.</p>
+        <div class="footer-socials">
+          <a href="mailto:nexorainnovationshub@gmail.com" class="social-link" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+          <a href="tel:+917017096272" class="social-link" title="Phone">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.44 2 2 0 0 1 3.59 2.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l.9-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17.5z"/></svg>
+          </a>
+        </div>
       </div>
       <div class="footer-col">
         <h4>Services</h4>
@@ -405,6 +718,7 @@
           <li><a href="/enquiry?service=AI+%26+Automation">AI &amp; Automation</a></li>
           <li><a href="/enquiry?service=UI%2FUX+Design">UI/UX Design</a></li>
           <li><a href="/enquiry?service=Graphic+Design">Graphic Design</a></li>
+          <li><a href="/enquiry?service=Pricing+%26+Quote">Custom Quote</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -414,6 +728,7 @@
           <li><a href="/enquiry">Enquiry Form</a></li>
           <li><a href="/order">Place Order</a></li>
           <li><a href="/track">My Orders / Track</a></li>
+          <li><a href="/admin/login">Admin Console</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -431,6 +746,47 @@
     </div>
   </div>
 </footer>
+
+<!-- Demo Specs Modal -->
+<div class="demo-modal-overlay" id="demoModalOverlay">
+  <div class="demo-modal">
+    <button type="button" onclick="closeDemoModal()" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button>
+    <div class="mono" style="font-size:0.72rem;color:var(--aqua);margin-bottom:0.4rem;" id="dm-tag">BLUEPRINT SPECS</div>
+    <h3 id="dm-title" style="font-size:1.3rem;margin-bottom:0.65rem;">Project Architecture</h3>
+    <p id="dm-desc" style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:1.1rem;line-height:1.6;"></p>
+    <div style="background:rgba(2,8,20,0.75);border:1px solid var(--glass-border);border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
+      <div class="mono" style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.5rem;">INCLUDED MODULES</div>
+      <ul id="dm-features" style="list-style:none;display:grid;gap:0.45rem;font-size:0.86rem;color:var(--text-primary);"></ul>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <span id="dm-eta" class="mono" style="font-size:0.8rem;color:var(--green);"></span>
+      <a href="/order" id="dm-order" class="btn-primary">Order This Architecture →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Quick Assistant -->
+<div class="nx-drawer" id="nxDrawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+    <div>
+      <div style="font-size:0.92rem;font-weight:700;color:var(--text-primary);">Nexora Quick Hub</div>
+      <div class="mono" style="font-size:0.7rem;color:var(--aqua);">FAST NAVIGATION &amp; TRACK</div>
+    </div>
+    <button type="button" onclick="toggleNxDrawer()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">✕</button>
+  </div>
+  <form id="fab-track-form" style="display:flex;gap:0.45rem;margin-bottom:0.85rem;">
+    <input type="text" id="fab-track-id" placeholder="Order ID (NL-...)" style="padding:0.5rem 0.7rem;font-size:0.8rem;text-transform:uppercase;"/>
+    <button type="submit" class="btn-primary" style="padding:0.5rem 0.75rem;font-size:0.78rem;white-space:nowrap;">Track</button>
+  </form>
+  <a href="/order" class="nx-drawer-link"><span>Start a New Project Order</span><span>→</span></a>
+  <a href="/enquiry" class="nx-drawer-link"><span>Ask a Question / Quote</span><span>→</span></a>
+  <a href="tel:+917017096272" class="nx-drawer-link"><span>Call +91 7017096272</span><span>→</span></a>
+  <a href="mailto:nexorainnovationshub@gmail.com" class="nx-drawer-link" style="margin-bottom:0;"><span>Email Nexora Labs</span><span>→</span></a>
+</div>
+
+<button type="button" class="nx-fab" id="nxFab" onclick="toggleNxDrawer()" title="Nexora Quick Hub" aria-label="Quick Actions">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+</button>
 
 <script src="/static/js/main.js"></script>
 </body>

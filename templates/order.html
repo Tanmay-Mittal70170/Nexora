@@ -8,9 +8,16 @@
 <link rel="stylesheet" href="/static/css/style.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 </head>
 <body>
+
+<div id="scroll-progress"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<canvas id="bg-canvas"></canvas>
 
 <nav class="navbar scrolled" id="navbar">
   <div class="nav-container">
@@ -25,42 +32,46 @@
       <li><a href="/track" class="nav-link">My Orders</a></li>
     </ul>
     <div class="nav-actions">
+      <a href="/track" class="btn-nav-cta">Track Order</a>
       <button class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
-      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </nav>
 
-<div class="page-hero">
-  <span class="section-tag">Order Portal</span>
-  <h1>Apply For Your <span class="accent-text">Order</span></h1>
-  <p>Submit your project order below. When Nexora Labs accepts your order, it is automatically added to our Work List &amp; your Customer Order List with the Expected Completion Date.</p>
+<div class="page-hero" data-aos="fade-up">
+  <span class="section-tag">Project Order Portal</span>
+  <h1>Launch Your <span class="gradient-text">Project Order</span></h1>
+  <p>Submit your project order below. When approved by Nexora Labs, it moves straight to our Work List with an Expected Completion Date.</p>
 </div>
 
 <section class="form-section">
   <div class="form-container">
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.75rem;">
-      <div class="glass-form" style="padding:1.25rem;text-align:center;">
-        <div class="process-num" style="margin-bottom:0.5rem;">01</div>
+    <div class="info-card-grid">
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="info-card-icon mono" style="font-weight:800;">01</div>
         <h4 style="font-size:0.9rem;margin-bottom:0.25rem;">Apply Order</h4>
-        <p style="color:var(--text-secondary);font-size:0.82rem;">Fill requirements &amp; get Order ID</p>
+        <p style="color:var(--text-secondary);font-size:0.8rem;">Fill requirements &amp; get an instant NL-Order ID</p>
       </div>
-      <div class="glass-form" style="padding:1.25rem;text-align:center;">
-        <div class="process-num" style="margin-bottom:0.5rem;">02</div>
-        <h4 style="font-size:0.9rem;margin-bottom:0.25rem;">Admin Accepts</h4>
-        <p style="color:var(--text-secondary);font-size:0.82rem;">Added to Work List &amp; sets delivery date</p>
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="info-card-icon mono" style="font-weight:800;">02</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.25rem;">Admin Approves</h4>
+        <p style="color:var(--text-secondary);font-size:0.8rem;">Added to Work List &amp; delivery ETA is locked</p>
       </div>
-      <div class="glass-form" style="padding:1.25rem;text-align:center;">
-        <div class="process-num" style="margin-bottom:0.5rem;">03</div>
-        <h4 style="font-size:0.9rem;margin-bottom:0.25rem;">Track Progress</h4>
-        <p style="color:var(--text-secondary);font-size:0.82rem;">Check Expected Date in My Orders</p>
+      <div class="info-card spotlight-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="info-card-icon mono" style="font-weight:800;">03</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.25rem;">Track Live</h4>
+        <p style="color:var(--text-secondary);font-size:0.8rem;">Check progress &amp; notes in My Orders anytime</p>
       </div>
     </div>
 
-    <div class="glass-form">
-      <h3 style="font-size:1.15rem;margin-bottom:0.35rem;">Project Order Application</h3>
-      <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.6rem;">Fields marked with * are required.</p>
+    <div class="glass-form spotlight-card" data-aos="fade-up" data-aos-delay="120">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+        <h3 style="font-size:1.18rem;">Project Order Application</h3>
+        <span class="mono" style="font-size:0.72rem;color:var(--green);padding:0.22rem 0.65rem;border:1px solid rgba(16,185,129,0.3);border-radius:999px;background:rgba(16,185,129,0.08);">INSTANT ORDER ID</span>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.89rem;margin-bottom:1.5rem;">Fields marked with * are required. More detail helps us lock an accurate ETA faster.</p>
 
       <form id="order-form" novalidate>
         <div class="form-row">
@@ -97,9 +108,9 @@
             <label for="budget">Estimated Budget</label>
             <select id="budget" name="budget">
               <option value="To be discussed">To be discussed</option>
-              <option value="Starter (From Rs. 2,999)">Starter (From Rs. 2,999)</option>
-              <option value="Business (From Rs. 5,999)">Business (From Rs. 5,999)</option>
-              <option value="Professional (From Rs. 9,999)">Professional (From Rs. 9,999)</option>
+              <option value="Starter (From Rs. 2,999)">Starter (From ₹2,999)</option>
+              <option value="Business (From Rs. 5,999)">Business (From ₹5,999)</option>
+              <option value="Professional (From Rs. 9,999)">Professional (From ₹9,999)</option>
               <option value="Custom Quote">Custom Quote</option>
             </select>
           </div>
@@ -116,24 +127,28 @@
 
         <div class="form-group">
           <label class="required" for="projectDetails">Project Requirements</label>
-          <textarea id="projectDetails" name="projectDetails" rows="6" placeholder="Describe your website, AI automation, UI/UX or graphic design requirements in detail..." required></textarea>
+          <textarea id="projectDetails" name="projectDetails" rows="6" placeholder="Describe your project in detail: What do you need built? Who is your target audience? Reference links or integrations needed?" required></textarea>
         </div>
 
-        <button type="submit" class="btn-primary" data-label="Submit Project Order" style="width:100%;padding:0.95rem;">
-          Submit Project Order
+        <button type="submit" class="btn-primary btn-shine" data-label="Submit Project Order →" style="width:100%;padding:0.95rem;font-size:0.98rem;">
+          Submit Project Order →
         </button>
 
         <div class="alert"></div>
       </form>
 
-      <div id="order-result" style="display:none;margin-top:2rem;padding:2rem;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;text-align:center;">
-        <h3 style="font-size:1.15rem;color:#065f46;margin-bottom:0.5rem;">Order Application Submitted</h3>
-        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:0.85rem;">Your Order ID:</p>
-        <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;color:var(--text-primary);letter-spacing:0.12em;background:#ffffff;border:1px solid #a7f3d0;padding:0.8rem 1.6rem;border-radius:8px;display:inline-block;margin-bottom:1.1rem;">
-          <span id="result-order-id">-</span>
+      <div id="order-result" class="order-success-box">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 0.85rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:1.25rem;">Save this ID or use your Email in My Orders to see when it is accepted and check the Expected Completion Date.</p>
-        <a id="result-track-link" href="/track" class="btn-primary">Go to My Orders →</a>
+        <h3 style="font-size:1.2rem;color:var(--green);margin-bottom:0.45rem;">Order Application Submitted</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:0.85rem;">Save your unique tracking ID:</p>
+        <div class="order-id-pill">
+          <span id="result-order-id">-</span>
+          <button type="button" class="btn-preview-mini" onclick="copyText(document.getElementById('result-order-id').textContent, this)">Copy</button>
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.84rem;margin-bottom:1.3rem;">Use this Order ID or your Email inside My Orders to monitor status and your Expected Completion Date.</p>
+        <a id="result-track-link" href="/track" class="btn-primary btn-shine">Track My Order →</a>
       </div>
     </div>
 
@@ -143,7 +158,7 @@
 <footer class="footer">
   <div class="container">
     <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--accent-primary);text-decoration:none;font-weight:600;">← Back to Home</a></p>
+      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--aqua);text-decoration:none;font-weight:600;">← Back to Home</a></p>
     </div>
   </div>
 </footer>

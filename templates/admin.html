@@ -6,679 +6,585 @@
 <title>Nexora Admin — Control Center</title>
 <link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
 /* ======================================================
-   NEXORA ADMIN — DESIGN SYSTEM
+   NEXORA ADMIN — EXECUTIVE CONTROL CENTER v4.0
    ====================================================== */
 :root {
-  --navy-900: #020b18;
-  --navy-800: #061222;
-  --navy-700: #0a1a30;
-  --navy-600: #0d2040;
-  --navy-500: #0f2a52;
-  --blue-royal: #1a56db;
-  --blue-bright: #2563eb;
-  --blue-light: #3b82f6;
+  --navy-900: #020814;
+  --navy-800: #061124;
+  --navy-700: #0a1a33;
+  --navy-600: #0e2444;
+  --blue-royal: #2563eb;
+  --blue-bright: #3b82f6;
+  --blue-light: #60a5fa;
   --aqua: #00e5ff;
   --aqua-dim: #00b8d4;
-  --aqua-glow: rgba(0,229,255,0.15);
-  --aqua-glow-strong: rgba(0,229,255,0.3);
+  --aqua-glow: rgba(0, 229, 255, 0.12);
+  --aqua-border: rgba(0, 229, 255, 0.24);
   --purple: #7c3aed;
   --purple-light: #a78bfa;
   --green: #10b981;
-  --green-glow: rgba(16,185,129,0.2);
   --amber: #f59e0b;
   --red: #ef4444;
-  --pink: #ff2d9b;
-  --text-primary: #f0f9ff;
+  --pink: #ec4899;
+  --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #475569;
-  --glass-bg: rgba(255,255,255,0.03);
-  --glass-border: rgba(255,255,255,0.08);
-  --glass-hover: rgba(255,255,255,0.06);
-  --sidebar-width: 260px;
-  --header-height: 70px;
+  --text-muted: #64748b;
+  --glass-bg: rgba(10, 22, 46, 0.62);
+  --glass-border: rgba(148, 163, 184, 0.13);
+  --glass-hover: rgba(14, 30, 62, 0.85);
+  --sidebar-width: 262px;
+  --header-height: 68px;
   --radius: 16px;
   --radius-sm: 10px;
-  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-  --shadow-aqua: 0 0 30px rgba(0,229,255,0.15);
-  --shadow-blue: 0 0 30px rgba(26,86,219,0.3);
-  --gradient: linear-gradient(135deg, #00e5ff, #7b2fff);
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-aqua: 0 0 28px rgba(0, 229, 255, 0.12);
+  --gradient: linear-gradient(135deg, #00e5ff, #3b82f6, #7c3aed);
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   background: var(--navy-900);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Animated background grid */
+/* Architectural Grid */
 body::before {
   content: '';
-  position: fixed;
-  inset: 0;
+  position: fixed; inset: 0;
   background-image:
-    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-  pointer-events: none;
-  z-index: 0;
+    linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 25%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 25%, #000 40%, transparent 100%);
+  pointer-events: none; z-index: 0;
 }
 
-/* Orbs */
+#admin-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.55;
+}
+
 .orb {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(100px);
-  pointer-events: none;
-  z-index: 0;
-  animation: orb-drift 20s ease-in-out infinite;
+  position: fixed; border-radius: 50%; filter: blur(110px);
+  pointer-events: none; z-index: 0; animation: orb-drift 22s ease-in-out infinite;
 }
-.orb-1 { width: 600px; height: 600px; background: rgba(26,86,219,0.12); top: -200px; left: -100px; animation-delay: 0s; }
-.orb-2 { width: 400px; height: 400px; background: rgba(0,229,255,0.08); bottom: 100px; right: -100px; animation-delay: -7s; }
-.orb-3 { width: 300px; height: 300px; background: rgba(124,58,237,0.08); top: 50%; left: 40%; animation-delay: -14s; }
-
+.orb-1 { width: 580px; height: 580px; background: rgba(37, 99, 235, 0.11); top: -200px; left: -100px; }
+.orb-2 { width: 420px; height: 420px; background: rgba(0, 229, 255, 0.07); bottom: 80px; right: -100px; animation-delay: -7s; }
+.orb-3 { width: 320px; height: 320px; background: rgba(124, 58, 237, 0.07); top: 45%; left: 42%; animation-delay: -14s; }
 @keyframes orb-drift {
   0%, 100% { transform: translate(0,0) scale(1); }
-  33%       { transform: translate(30px,-20px) scale(1.05); }
-  66%       { transform: translate(-20px,30px) scale(0.95); }
+  33% { transform: translate(28px,-18px) scale(1.05); }
+  66% { transform: translate(-18px,28px) scale(0.95); }
 }
 
-h1, h2, h3, h4 { font-family: 'Orbitron', monospace; letter-spacing: 0.04em; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+.mono, code { font-family: var(--font-mono); }
 
-/* ======================================================
-   APP SHELL
-   ====================================================== */
-#app {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  overflow-x: hidden;
-  position: relative;
-  z-index: 1;
-}
+#app { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; position: relative; z-index: 1; }
 
 /* ======================================================
    SIDEBAR
    ====================================================== */
 .sidebar {
-  position: fixed;
-  left: 0; top: 0; bottom: 0;
-  width: var(--sidebar-width);
-  background: rgba(6,18,34,0.92);
+  position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width);
+  background: rgba(6, 17, 36, 0.92);
   border-right: 1px solid var(--glass-border);
-  backdrop-filter: blur(20px);
-  display: flex;
-  flex-direction: column;
-  z-index: 50;
+  backdrop-filter: blur(22px);
+  display: flex; flex-direction: column; z-index: 50;
   transition: transform 0.3s ease;
 }
 .sidebar-logo {
-  padding: 24px 24px 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  padding: 20px 20px 18px; display: flex; align-items: center; gap: 11px;
   border-bottom: 1px solid var(--glass-border);
 }
 .sidebar-logo .logo-icon {
-  width: 42px; height: 42px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(0,229,255,0.35);
-  box-shadow: 0 0 24px rgba(0,229,255,0.4);
-  animation: pulse-glow 3s ease-in-out infinite;
+  width: 38px; height: 38px; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
   flex-shrink: 0;
 }
 .sidebar-logo .logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 24px rgba(0,229,255,0.4); }
-  50%       { box-shadow: 0 0 40px rgba(0,229,255,0.7); }
-}
 .sidebar-logo .logo-text {
-  font-size: 22px; font-weight: 800;
-  background: linear-gradient(135deg, #fff 30%, var(--aqua));
+  font-family: var(--font-display); font-size: 19px; font-weight: 800;
+  background: linear-gradient(135deg, #fff 35%, var(--aqua));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 .sidebar-badge {
-  font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--aqua); background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.2);
-  border-radius: 4px; padding: 2px 6px; margin-left: auto; flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--aqua); background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 5px; padding: 2px 7px; margin-left: auto;
 }
 
-.sidebar-nav { flex: 1; padding: 20px 16px; overflow-y: auto; }
+.sidebar-nav { flex: 1; padding: 16px 14px; overflow-y: auto; }
 .nav-label {
-  font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
-  color: var(--text-muted); padding: 0 8px; margin: 20px 0 8px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text-muted); padding: 0 10px; margin: 18px 0 8px;
 }
 .nav-label:first-child { margin-top: 0; }
 .nav-item {
-  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  display: flex; align-items: center; gap: 11px; padding: 10px 12px;
   border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
-  color: var(--text-secondary); font-size: 14px; font-weight: 500;
-  position: relative; margin-bottom: 2px; user-select: none;
-  border: 1px solid transparent;
+  color: var(--text-secondary); font-size: 13.5px; font-weight: 500;
+  position: relative; margin-bottom: 2px; user-select: none; border: 1px solid transparent;
 }
-.nav-item .nav-icon { font-size: 18px; flex-shrink: 0; transition: var(--transition); }
-.nav-item:hover { background: var(--glass-hover); color: var(--text-primary); }
-.nav-item:hover .nav-icon { transform: scale(1.1); }
+.nav-item .nav-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: 0.85; transition: var(--transition); }
+.nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); }
+.nav-item:hover .nav-icon { color: var(--aqua); opacity: 1; }
 .nav-item.active {
-  background: rgba(0,229,255,0.08); color: var(--aqua); border: 1px solid rgba(0,229,255,0.15);
+  background: rgba(0, 229, 255, 0.08); color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.2); font-weight: 600;
 }
 .nav-item.active::before {
   content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
-  width: 3px; background: var(--aqua); border-radius: 0 2px 2px 0;
-  box-shadow: 0 0 10px var(--aqua);
+  width: 3px; background: var(--aqua); border-radius: 0 3px 3px 0; box-shadow: 0 0 10px var(--aqua);
 }
 .nav-badge {
-  margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 8px;
-  border-radius: 20px; background: rgba(0,229,255,0.15); color: var(--aqua);
-  border: 1px solid rgba(0,229,255,0.3); display: none;
+  margin-left: auto; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px; background: rgba(0, 229, 255, 0.14);
+  color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.3); display: none;
 }
-.nav-badge.orange { background: rgba(255,165,0,0.15); color: #f59e0b; border-color: rgba(255,165,0,0.3); }
-.nav-badge.pink   { background: rgba(255,45,155,0.15); color: #ff2d9b; border-color: rgba(255,45,155,0.3); }
+.nav-badge.orange { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+.nav-badge.pink   { background: rgba(236, 72, 153, 0.14); color: var(--pink); border-color: rgba(236, 72, 153, 0.3); }
 .nav-item.danger { color: #f87171; }
-.nav-item.danger:hover { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.1); color: var(--red); }
+.nav-item.danger:hover { background: rgba(239, 68, 68, 0.09); border-color: rgba(239, 68, 68, 0.18); color: var(--red); }
 
-.sidebar-footer { padding: 16px; border-top: 1px solid var(--glass-border); }
+.sidebar-footer { padding: 14px; border-top: 1px solid var(--glass-border); }
 .admin-profile {
-  display: flex; align-items: center; gap: 12px; padding: 12px;
-  border-radius: var(--radius-sm); background: var(--glass-bg); border: 1px solid var(--glass-border);
-  cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+  border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--glass-border); cursor: pointer; transition: var(--transition);
 }
-.admin-profile:hover { border-color: rgba(0,229,255,0.2); background: var(--glass-hover); }
+.admin-profile:hover { border-color: var(--aqua-border); background: rgba(0, 229, 255, 0.05); }
 .avatar {
-  width: 36px; height: 36px; background: linear-gradient(135deg, var(--blue-royal), var(--aqua));
+  width: 36px; height: 36px; background: linear-gradient(135deg, var(--blue-royal), var(--aqua-dim));
   border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 14px; flex-shrink: 0; color: white;
+  font-weight: 800; font-size: 13px; flex-shrink: 0; color: white; font-family: var(--font-mono);
 }
-.admin-info .name { font-size: 13px; font-weight: 600; }
+.admin-info .name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .admin-info .role { font-size: 11px; color: var(--aqua); }
 
 /* ======================================================
-   MAIN CONTENT
+   MAIN & TOPBAR
    ====================================================== */
 .main {
-  flex: 1;
-  min-width: 0;
-  width: calc(100% - var(--sidebar-width));
-  max-width: 100%;
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  flex: 1; min-width: 0; width: calc(100% - var(--sidebar-width)); max-width: 100%;
+  margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column;
 }
 
-/* ======================================================
-   TOPBAR
-   ====================================================== */
 .topbar {
-  position: sticky; top: 0; height: var(--header-height);
-  width: 100%; min-width: 0;
-  background: rgba(6,18,34,0.85); backdrop-filter: blur(20px);
+  position: sticky; top: 0; height: var(--header-height); width: 100%; min-width: 0;
+  background: rgba(6, 17, 36, 0.86); backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--glass-border);
-  display: flex; align-items: center; padding: 0 24px; gap: 14px; z-index: 40;
+  display: flex; align-items: center; padding: 0 24px; gap: 12px; z-index: 40;
 }
 .hamburger {
   display: none; background: none; border: none; color: var(--text-primary);
-  font-size: 24px; cursor: pointer; padding: 4px; flex-shrink: 0;
+  font-size: 22px; cursor: pointer; padding: 4px; flex-shrink: 0;
 }
 .page-title {
-  font-size: clamp(16px, 1.5vw, 20px); font-weight: 700; flex: 1; min-width: 0;
+  font-size: clamp(16px, 1.5vw, 19px); font-weight: 700; flex: 1; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.page-title span { color: var(--aqua); }
-.topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.page-title span { color: var(--aqua); font-weight: 600; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
-  width: 38px; height: 38px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+  width: 36px; height: 36px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
-  cursor: pointer; font-size: 17px; transition: var(--transition); position: relative;
+  cursor: pointer; transition: var(--transition); position: relative;
   color: var(--text-secondary); flex-shrink: 0; white-space: nowrap;
 }
-.topbar-btn:hover { border-color: rgba(0,229,255,0.3); color: var(--aqua); background: var(--aqua-glow); }
+.topbar-btn:hover { border-color: var(--aqua-border); color: var(--aqua); background: var(--aqua-glow); }
 .notif-dot {
-  position: absolute; top: 7px; right: 7px; width: 8px; height: 8px;
+  position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
   border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); display: none;
 }
-.search-bar {
-  display: flex; align-items: center; gap: 8px; background: var(--glass-bg);
-  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
-  padding: 8px 12px; transition: var(--transition); width: 180px;
+
+.cmd-trigger {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(2, 8, 20, 0.7); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 7px 11px; color: var(--text-secondary);
+  font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit;
 }
-.search-bar:focus-within { border-color: rgba(0,229,255,0.3); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
-.search-bar input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 13px; width: 100%; font-family: inherit; }
+.cmd-trigger:hover { border-color: var(--aqua-border); color: var(--text-primary); }
+.cmd-kbd {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); color: var(--aqua);
+}
+
+.search-bar {
+  display: flex; align-items: center; gap: 8px; background: rgba(2, 8, 20, 0.7);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 7px 11px; transition: var(--transition); width: 175px;
+}
+.search-bar:focus-within { border-color: var(--aqua-border); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
+.search-bar input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 12.5px; width: 100%; font-family: inherit; }
 .search-bar input::placeholder { color: var(--text-muted); }
+
 .startup-pill {
-  display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
-  color: var(--aqua); background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.2);
-  border-radius: 20px; padding: 5px 12px; letter-spacing: 0.5px; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  color: var(--green); background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 20px; padding: 5px 11px; white-space: nowrap;
 }
 .startup-dot {
-  width: 6px; height: 6px; background: var(--aqua); border-radius: 50%;
-  box-shadow: 0 0 6px var(--aqua); animation: blink 2s ease-in-out infinite;
+  width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+  box-shadow: 0 0 8px var(--green); animation: blink 2s ease-in-out infinite;
 }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* ======================================================
-   PAGE CONTENT
+   CONTENT & CARDS
    ====================================================== */
-.content { flex: 1; padding: 28px; min-width: 0; width: 100%; }
+.content { flex: 1; padding: 26px; min-width: 0; width: 100%; }
 .section { display: none; }
-.section.active { display: block; animation: fade-in 0.4s ease; }
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+.section.active { display: block; animation: fade-in 0.35s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ======================================================
-   GLASS CARD
-   ====================================================== */
 .card {
   background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: var(--radius); backdrop-filter: blur(10px); transition: var(--transition);
-  min-width: 0;
+  border-radius: var(--radius); backdrop-filter: blur(14px); transition: var(--transition);
+  min-width: 0; position: relative;
 }
-.card:hover { border-color: rgba(0,229,255,0.15); box-shadow: var(--shadow-aqua); }
+.card:hover { border-color: rgba(0, 229, 255, 0.22); box-shadow: var(--shadow-aqua); }
 
-/* ======================================================
-   KPI CARDS
-   ====================================================== */
-.kpi-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;
+/* Quick Action Strip */
+.quick-actions-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 12px 16px; margin-bottom: 22px;
+  background: rgba(6, 17, 36, 0.72); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
 }
-.kpi-card {
-  padding: 24px; position: relative; overflow: hidden; cursor: pointer;
+.qa-label {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  color: var(--aqua); letter-spacing: 1px; text-transform: uppercase; margin-right: 6px;
 }
+
+/* KPI Cards */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+.kpi-card { padding: 22px; position: relative; overflow: hidden; cursor: pointer; }
 .kpi-card::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: var(--accent, var(--aqua)); opacity: 0.5;
-  box-shadow: 0 0 10px var(--accent, var(--aqua));
+  background: var(--accent, var(--aqua)); opacity: 0.65;
+  box-shadow: 0 0 12px var(--accent, var(--aqua));
 }
 .kpi-card::after {
-  content: ''; position: absolute; top: -60px; right: -60px; width: 160px; height: 160px;
+  content: ''; position: absolute; top: -55px; right: -55px; width: 145px; height: 145px;
   background: radial-gradient(circle, var(--accent, var(--aqua)) 0%, transparent 70%);
-  opacity: 0.04; pointer-events: none; transition: var(--transition);
+  opacity: 0.06; pointer-events: none; transition: var(--transition);
 }
-.kpi-card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.2); }
-.kpi-card:hover::after { opacity: 0.09; }
-.kpi-icon { font-size: 28px; margin-bottom: 16px; display: block; filter: drop-shadow(0 0 8px var(--accent, var(--aqua))); }
+.kpi-card:hover { transform: translateY(-4px); border-color: rgba(0, 229, 255, 0.26); }
+.kpi-card:hover::after { opacity: 0.12; }
+.kpi-icon-box {
+  width: 40px; height: 40px; border-radius: 10px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--accent, var(--aqua));
+}
 .kpi-value {
-  font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1; margin-bottom: 6px;
+  font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em;
+  line-height: 1; margin-bottom: 6px;
   background: linear-gradient(135deg, #fff, var(--accent, var(--aqua)));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
-.kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 14px; }
-.kpi-status {
-  display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); font-style: italic;
-}
+.kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 12px; }
+.kpi-status { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
 .kpi-status::before {
   content: ''; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--accent, var(--aqua)); opacity: 0.4; flex-shrink: 0;
+  background: var(--accent, var(--aqua)); opacity: 0.6; flex-shrink: 0;
 }
 
-/* ======================================================
-   SECTION HEADERS
-   ====================================================== */
+/* Section Headers & Buttons */
 .section-header {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 12px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap;
 }
-.section-header h2 {
-  font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px;
-}
-.section-header h2 .icon { font-size: 20px; }
+.section-header h2 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.section-header h2 svg { color: var(--aqua); }
 
 .btn {
-  padding: 9px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
   cursor: pointer; transition: var(--transition); border: none;
   display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
 }
 .btn-primary {
-  background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
-  color: #fff; box-shadow: 0 4px 14px rgba(26,86,219,0.3);
+  background: linear-gradient(135deg, var(--blue-royal), #1d4ed8);
+  color: #fff; border: 1px solid rgba(59, 130, 246, 0.5);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
 }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,86,219,0.5); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(37, 99, 235, 0.55); border-color: rgba(0, 229, 255, 0.45); }
 .btn-ghost {
-  background: var(--glass-bg); color: var(--text-secondary); border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03); color: var(--text-secondary); border: 1px solid var(--glass-border);
 }
-.btn-ghost:hover { border-color: rgba(0,229,255,0.3); color: var(--aqua); background: var(--aqua-glow); }
+.btn-ghost:hover { border-color: var(--aqua-border); color: var(--aqua); background: var(--aqua-glow); }
 
-/* ======================================================
-   DASHBOARD GRID
-   ====================================================== */
-.dash-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px;
-}
+/* Dashboard Grid */
+.dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 24px; }
 .dash-row > *, .kanban > *, .kpi-grid > *, .analytics-grid > * { min-width: 0; }
 
-/* ======================================================
-   KANBAN
-   ====================================================== */
-.kanban {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;
-}
-.kanban-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 14px; padding: 0 4px;
-}
-.kanban-header .col-title {
-  font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
-}
-.col-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+/* Kanban */
+.kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
+.kanban-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; }
+.kanban-header .col-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.col-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 .col-count {
-  font-size: 11px; font-weight: 700; color: var(--text-muted);
-  background: var(--glass-bg); border: 1px solid var(--glass-border);
-  padding: 2px 8px; border-radius: 20px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-secondary);
+  background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 2px 8px; border-radius: 20px;
 }
 .kanban-empty {
-  border: 1px dashed rgba(255,255,255,0.08); border-radius: var(--radius-sm);
-  padding: 32px 16px; text-align: center; color: var(--text-muted);
-  font-size: 12px; line-height: 1.6; background: rgba(255,255,255,0.01); transition: var(--transition);
+  border: 1px dashed rgba(148, 163, 184, 0.16); border-radius: var(--radius-sm);
+  padding: 28px 14px; text-align: center; color: var(--text-muted);
+  font-size: 12px; line-height: 1.6; background: rgba(255, 255, 255, 0.01); transition: var(--transition);
 }
-.kanban-empty:hover { border-color: rgba(0,229,255,0.15); color: var(--text-secondary); }
-.kanban-empty .k-empty-icon { font-size: 24px; opacity: 0.2; display: block; margin-bottom: 8px; }
+.kanban-empty:hover { border-color: rgba(0, 229, 255, 0.22); color: var(--text-secondary); }
+.kanban-empty .k-empty-icon { display: flex; justify-content: center; opacity: 0.35; margin-bottom: 8px; color: var(--aqua); }
 .kanban-list { display: flex; flex-direction: column; gap: 10px; }
 .kanban-card {
-  background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm); padding: 14px; transition: var(--transition); cursor: pointer;
+  background: rgba(2, 8, 20, 0.65); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 13px; transition: var(--transition); cursor: pointer;
 }
-.kanban-card:hover { border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.04); transform: translateY(-2px); }
+.kanban-card:hover { border-color: var(--aqua-border); background: rgba(0, 229, 255, 0.05); transform: translateY(-2px); }
 .kanban-card-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
 .kanban-card-meta { font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .kanban-card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
-/* ======================================================
-   CHART
-   ====================================================== */
-.chart-card { padding: 28px; }
-.chart-header {
-  display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px;
-}
+/* Charts */
+.chart-card { padding: 24px; }
+.chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
 .chart-header h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
 .chart-header p { font-size: 13px; color: var(--text-secondary); }
-.chart-wrap { position: relative; height: 260px; }
+.chart-wrap { position: relative; height: 250px; }
 .chart-empty-overlay {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 10px;
-  background: rgba(2,11,24,0.6); border-radius: var(--radius-sm);
-  backdrop-filter: blur(2px); z-index: 2;
+  align-items: center; justify-content: center; gap: 8px;
+  background: rgba(2, 8, 20, 0.6); border-radius: var(--radius-sm); backdrop-filter: blur(2px); z-index: 2;
 }
-.chart-empty-overlay .ce-icon { font-size: 36px; opacity: 0.2; }
-.chart-empty-overlay .ce-text { font-size: 14px; color: var(--text-muted); }
-.chart-empty-overlay .ce-sub  { font-size: 12px; color: var(--text-muted); opacity: 0.6; }
+.chart-empty-overlay .ce-icon { opacity: 0.35; color: var(--aqua); }
+.chart-empty-overlay .ce-text { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+.chart-empty-overlay .ce-sub  { font-size: 12px; color: var(--text-muted); }
 
-/* ======================================================
-   ANALYTICS RING CARDS
-   ====================================================== */
+/* Analytics Rings */
 .analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.analytics-card { padding: 18px 12px; text-align: center; position: relative; overflow: hidden; }
-.ring-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto 16px; }
+.analytics-card { padding: 18px 12px; text-align: center; position: relative; overflow: hidden; border-radius: var(--radius-sm); }
+.ring-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto 14px; }
 .ring-wrap canvas { position: absolute; top: 0; left: 0; }
-.ring-label {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-}
-.ring-label .ring-val  { font-size: 20px; font-weight: 800; line-height: 1; }
-.ring-label .ring-unit { font-size: 11px; color: var(--text-muted); }
-.analytics-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-label .ring-val  { font-family: var(--font-mono); font-size: 18px; font-weight: 700; line-height: 1; }
+.ring-label .ring-unit { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+.analytics-card h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
 .analytics-card p  { font-size: 12px; color: var(--text-secondary); }
 
-/* ======================================================
-   MINI STATS
-   ====================================================== */
+/* Mini Stats */
 .mini-stats { padding: 24px; }
-.mini-stats h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.mini-stats h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
 .mini-stat-item {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 .mini-stat-item:last-child { border-bottom: none; }
 .mini-stat-info { display: flex; flex-direction: column; gap: 2px; }
-.mini-stat-info .ms-label { font-size: 13px; color: var(--text-secondary); }
-.mini-stat-info .ms-val   { font-size: 16px; font-weight: 700; }
-.mini-bar-wrap { flex: 1; max-width: 120px; height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin: 0 16px; }
+.mini-stat-info .ms-label { font-size: 12.5px; color: var(--text-secondary); }
+.mini-stat-info .ms-val   { font-family: var(--font-mono); font-size: 16px; font-weight: 700; }
+.mini-bar-wrap { flex: 1; max-width: 120px; height: 5px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; margin: 0 16px; }
 .mini-bar { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
 
-/* ======================================================
-   TABLE
-   ====================================================== */
+/* Table */
 .table-wrap { overflow-x: auto; border-radius: var(--radius); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 thead th {
-  text-align: left; padding: 12px 14px; font-size: 11px; font-weight: 700;
-  letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted);
+  text-align: left; padding: 12px 14px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted);
   border-bottom: 1px solid var(--glass-border); white-space: nowrap;
 }
-td { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
-tr { transition: background 0.2s ease; }
-tr:hover td { background: rgba(0,229,255,0.04); }
+td { padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, 0.045); font-size: 13px; }
+tr { transition: background 0.18s ease; }
+tr:hover td { background: rgba(0, 229, 255, 0.04); }
 .nowrap { white-space: nowrap; }
 
-/* ======================================================
-   EMPTY STATE
-   ====================================================== */
-.empty-state {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 56px 24px; text-align: center; gap: 14px;
-}
-.empty-icon {
-  font-size: 44px; opacity: 0.18; filter: drop-shadow(0 0 12px var(--aqua));
-  animation: float 4s ease-in-out infinite;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-8px); }
-}
+/* Empty State */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; gap: 12px; }
+.empty-icon { opacity: 0.35; color: var(--aqua); animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .empty-title { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
-.empty-desc { font-size: 13px; color: var(--text-muted); max-width: 320px; line-height: 1.6; }
+.empty-desc { font-size: 13px; color: var(--text-muted); max-width: 340px; line-height: 1.6; }
 .empty-badge {
-  font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--aqua);
-  background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15);
-  border-radius: 20px; padding: 5px 14px; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--aqua);
+  background: rgba(0, 229, 255, 0.07); border: 1px solid var(--aqua-border);
+  border-radius: 20px; padding: 4px 13px; text-transform: uppercase;
 }
 
-/* ======================================================
-   BADGES & BUTTONS
-   ====================================================== */
-.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
-.badge-pending, .badge-onboarding, .badge-proposal { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
-.badge-accepted, .badge-new, .badge-active, .badge-contacted { background: rgba(0,229,255,0.15); color: var(--aqua); border: 1px solid rgba(0,229,255,0.3); }
-.badge-inprogress, .badge-replied { background: rgba(124,58,237,0.15); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.35); }
-.badge-completed, .badge-read, .badge-paid, .badge-converted { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
-.badge-rejected, .badge-overdue, .badge-lost, .badge-paused { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+/* Badges & Action Buttons */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; }
+.badge-pending, .badge-onboarding, .badge-proposal { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge-accepted, .badge-new, .badge-active, .badge-contacted { background: rgba(0, 229, 255, 0.12); color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.3); }
+.badge-inprogress, .badge-replied { background: rgba(124, 58, 237, 0.15); color: var(--purple-light); border: 1px solid rgba(124, 58, 237, 0.35); }
+.badge-completed, .badge-read, .badge-paid, .badge-converted { background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-rejected, .badge-overdue, .badge-lost, .badge-paused { background: rgba(239, 68, 68, 0.14); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
 
 .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.btn-sm { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); font-family: inherit; }
-.btn-accept { background: rgba(0,229,255,0.15); color: var(--aqua); }
-.btn-accept:hover { background: rgba(0,229,255,0.3); }
-.btn-reject { background: rgba(239,68,68,0.15); color: var(--red); }
-.btn-reject:hover { background: rgba(239,68,68,0.3); }
-.btn-view { background: rgba(255,255,255,0.08); color: white; }
-.btn-view:hover { background: rgba(255,255,255,0.16); }
-.btn-delete { background: rgba(239,68,68,0.12); color: #f87171; }
-.btn-delete:hover { background: rgba(239,68,68,0.25); }
-.btn-complete { background: rgba(16,185,129,0.15); color: var(--green); }
-.btn-complete:hover { background: rgba(16,185,129,0.3); }
+.btn-sm {
+  padding: 6px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer; transition: var(--transition); font-family: inherit;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.btn-accept { background: rgba(0, 229, 255, 0.12); color: var(--aqua); border-color: rgba(0, 229, 255, 0.25); }
+.btn-accept:hover { background: rgba(0, 229, 255, 0.25); }
+.btn-reject { background: rgba(239, 68, 68, 0.12); color: var(--red); border-color: rgba(239, 68, 68, 0.25); }
+.btn-reject:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-view { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); border-color: var(--glass-border); }
+.btn-view:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--aqua-border); }
+.btn-delete { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
+.btn-delete:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-complete { background: rgba(16, 185, 129, 0.14); color: var(--green); border-color: rgba(16, 185, 129, 0.28); }
+.btn-complete:hover { background: rgba(16, 185, 129, 0.28); }
 
-/* ======================================================
-   FILTER PILLS & SEARCH
-   ====================================================== */
-.admin-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; flex-wrap: wrap; margin-bottom: 20px;
-}
-.search-box-wrap {
-  position: relative; flex: 1; min-width: 220px; max-width: 340px;
-}
+/* Toolbar, Filter Pills & Pipeline */
+.admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 18px; }
+.search-box-wrap { position: relative; flex: 1; min-width: 220px; max-width: 340px; }
 .search-box-wrap input {
-  width: 100%; padding: 10px 14px 10px 40px; font-size: 13px; border-radius: var(--radius-sm);
-  background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+  width: 100%; padding: 9px 14px 9px 36px; font-size: 13px; border-radius: var(--radius-sm);
+  background: rgba(2, 8, 20, 0.7); border: 1px solid var(--glass-border);
   color: var(--text-primary); outline: none; transition: var(--transition); font-family: inherit;
 }
-.search-box-wrap input:focus { border-color: rgba(0,229,255,0.3); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
+.search-box-wrap input:focus { border-color: var(--aqua-border); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
 .search-box-wrap input::placeholder { color: var(--text-muted); }
-.search-box-wrap::before {
-  content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-  font-size: 14px; opacity: 0.7; pointer-events: none;
-}
+.search-box-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
 .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .filter-pill {
-  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 600;
   border: 1px solid var(--glass-border); background: var(--glass-bg);
   color: var(--text-secondary); cursor: pointer; transition: var(--transition); font-family: inherit;
 }
-.filter-pill:hover { border-color: rgba(0,229,255,0.3); color: white; }
+.filter-pill:hover { border-color: var(--aqua-border); color: white; }
 .filter-pill.active {
-  background: var(--gradient); border-color: transparent; color: white;
-  box-shadow: 0 4px 14px rgba(0,229,255,0.3);
+  background: linear-gradient(135deg, var(--blue-royal), var(--purple));
+  border-color: rgba(0, 229, 255, 0.35); color: white; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
 }
 
-/* ======================================================
-   PIPELINE BAR
-   ====================================================== */
 .pipeline-card {
   background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: var(--radius); padding: 20px 24px; margin-bottom: 24px;
-  backdrop-filter: blur(10px);
+  border-radius: var(--radius); padding: 18px 22px; margin-bottom: 22px; backdrop-filter: blur(12px);
 }
-.pipeline-bar {
-  display: flex; height: 10px; border-radius: 99px; overflow: hidden;
-  background: rgba(255,255,255,0.06); margin: 12px 0 10px; gap: 2px;
-}
+.pipeline-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, 0.06); margin: 12px 0 10px; gap: 2px; }
 .pipeline-seg { height: 100%; transition: width 0.5s ease; }
 
-/* ======================================================
-   WORK CARDS
-   ====================================================== */
-.work-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
-}
+.work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 .work-card {
   background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: var(--radius); padding: 24px; position: relative;
-  overflow: hidden; transition: var(--transition); backdrop-filter: blur(10px);
+  border-radius: var(--radius); padding: 22px; position: relative;
+  overflow: hidden; transition: var(--transition); backdrop-filter: blur(12px);
 }
-.work-card::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: var(--gradient);
-}
-.work-card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.2); box-shadow: var(--shadow-aqua); }
+.work-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gradient); }
+.work-card:hover { transform: translateY(-4px); border-color: var(--aqua-border); box-shadow: var(--shadow-aqua); }
 
-/* ======================================================
-   SETTINGS FORM & TOGGLES (from reference)
-   ====================================================== */
+/* Settings Form & Toggles */
 .input-wrap { position: relative; }
 .input-wrap .input-icon {
-  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-  color: var(--text-muted); font-size: 16px; pointer-events: none; transition: var(--transition);
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); display: flex; align-items: center; pointer-events: none; transition: var(--transition);
 }
-.input-wrap input { padding-left: 44px !important; }
+.input-wrap input { padding-left: 40px !important; }
 .input-wrap:focus-within .input-icon { color: var(--aqua); }
 
 .toggle-row {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm); margin-bottom: 14px; transition: var(--transition);
+  padding: 13px 15px; background: rgba(2, 8, 20, 0.55); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); margin-bottom: 12px; transition: var(--transition);
 }
-.toggle-row:hover { border-color: rgba(0,229,255,0.15); }
-.toggle-info .toggle-label { font-size: 14px; font-weight: 600; }
+.toggle-row:hover { border-color: var(--aqua-border); }
+.toggle-info .toggle-label { font-size: 13.5px; font-weight: 600; }
 .toggle-info .toggle-desc  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 .toggle {
-  width: 44px; height: 24px; background: rgba(255,255,255,0.08);
-  border-radius: 12px; cursor: pointer; position: relative;
-  transition: var(--transition); flex-shrink: 0;
+  width: 44px; height: 24px; background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px; cursor: pointer; position: relative; transition: var(--transition); flex-shrink: 0;
 }
-.toggle.on { background: var(--aqua); box-shadow: 0 0 10px rgba(0,229,255,0.5); }
+.toggle.on { background: var(--aqua); box-shadow: 0 0 10px rgba(0, 229, 255, 0.45); }
 .toggle .knob {
   width: 18px; height: 18px; background: #fff; border-radius: 50%;
   position: absolute; top: 3px; left: 3px; transition: var(--transition);
 }
 .toggle.on .knob { left: 23px; }
 
-/* ======================================================
-   MODAL
-   ====================================================== */
+/* Modals & Command Palette */
 .modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+  position: fixed; inset: 0; background: rgba(2, 8, 20, 0.78); backdrop-filter: blur(8px);
   z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem;
   opacity: 0; pointer-events: none; transition: var(--transition);
 }
 .modal-overlay.active { opacity: 1; pointer-events: all; }
 .modal {
-  background: var(--navy-800); border: 1px solid rgba(0,229,255,0.15);
-  border-radius: 20px; padding: 32px; width: 100%; max-width: 580px;
-  transform: scale(0.92); transition: var(--transition); position: relative;
+  background: var(--navy-800); border: 1px solid var(--aqua-border);
+  border-radius: 18px; padding: 28px; width: 100%; max-width: 560px;
+  transform: scale(0.94); transition: var(--transition); position: relative;
   max-height: 90vh; overflow-y: auto;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,229,255,0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 229, 255, 0.1);
 }
 .modal-overlay.active .modal { transform: scale(1); }
-.modal h3 { font-size: 16px; margin-bottom: 20px; color: var(--aqua); }
+.modal h3 { font-size: 16px; margin-bottom: 18px; color: var(--aqua); }
 .modal-close {
-  position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.08);
-  border: none; color: white; width: 32px; height: 32px; border-radius: 50%;
-  cursor: pointer; font-size: 14px; transition: var(--transition);
+  position: absolute; top: 14px; right: 14px; background: rgba(255, 255, 255, 0.08);
+  border: none; color: white; width: 30px; height: 30px; border-radius: 50%;
+  cursor: pointer; font-size: 13px; transition: var(--transition);
 }
-.modal-close:hover { background: rgba(239,68,68,0.3); }
+.modal-close:hover { background: rgba(239, 68, 68, 0.35); }
 
-.form-group { margin-bottom: 16px; }
+.cmd-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 9px; cursor: pointer;
+  color: var(--text-primary); font-size: 13px; border: 1px solid transparent; transition: var(--transition);
+}
+.cmd-item:hover { background: rgba(0, 229, 255, 0.08); border-color: var(--aqua-border); color: var(--aqua); }
+
+.form-group { margin-bottom: 15px; }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-group label {
-  display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary);
-  letter-spacing: 0.5px; margin-bottom: 6px; text-transform: uppercase;
+  display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: 0.07em; margin-bottom: 6px; text-transform: uppercase;
 }
 .form-group input, .form-group textarea, .form-group select {
-  width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.04);
+  width: 100%; padding: 10px 13px; background: rgba(2, 8, 20, 0.65);
   border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
-  color: var(--text-primary); font-size: 14px; outline: none; transition: var(--transition);
-  font-family: inherit;
+  color: var(--text-primary); font-size: 13.5px; outline: none; transition: var(--transition); font-family: inherit;
 }
 .form-group select option { background: var(--navy-800); color: var(--text-primary); }
 .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-  border-color: var(--aqua); background: rgba(0,229,255,0.04);
-  box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+  border-color: var(--aqua); background: rgba(0, 229, 255, 0.04); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
 }
 .form-group textarea { resize: vertical; min-height: 80px; }
 
-/* ======================================================
-   TOAST
-   ====================================================== */
-.toast-container {
-  position: fixed; bottom: 24px; right: 24px; z-index: 20000;
-  display: flex; flex-direction: column; gap: 8px;
-}
+/* Toast */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 20000; display: flex; flex-direction: column; gap: 8px; }
 .toast {
-  background: rgba(6,18,34,0.96); border: 1px solid rgba(0,229,255,0.3);
-  color: white; padding: 12px 20px; border-radius: 12px; font-size: 14px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.45); animation: fade-in 0.25s ease;
-  backdrop-filter: blur(12px);
+  background: rgba(6, 17, 36, 0.96); border: 1px solid var(--aqua-border);
+  color: white; padding: 11px 18px; border-radius: 11px; font-size: 13.5px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); animation: fade-in 0.25s ease; backdrop-filter: blur(12px);
 }
-.toast.success { border-color: rgba(16,185,129,0.4); color: var(--green); }
-.toast.error   { border-color: rgba(239,68,68,0.4); color: var(--red); }
+.toast.success { border-color: rgba(16, 185, 129, 0.45); color: var(--green); }
+.toast.error   { border-color: rgba(239, 68, 68, 0.45); color: var(--red); }
 
-/* ======================================================
-   SIDEBAR OVERLAY (mobile)
-   ====================================================== */
-.sidebar-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-  z-index: 49; backdrop-filter: blur(4px);
-}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 49; backdrop-filter: blur(4px); }
 .sidebar-overlay.show { display: block; }
 
-/* ======================================================
-   SCROLLBAR
-   ====================================================== */
+.spin-anim { animation: spinIcon 0.7s linear infinite; }
+@keyframes spinIcon { to { transform: rotate(360deg); } }
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--navy-800); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.3); }
+::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.16); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.35); }
 
-/* ======================================================
-   RESPONSIVE
-   ====================================================== */
 @media (max-width: 1200px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .kanban { grid-template-columns: repeat(2, 1fr); }
@@ -687,21 +593,22 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 }
 @media (max-width: 900px) {
   :root { --sidebar-width: 0px; }
-  .sidebar { transform: translateX(-260px); width: 260px; }
-  .sidebar.open { transform: translateX(0); width: 260px; }
+  .sidebar { transform: translateX(-262px); width: 262px; }
+  .sidebar.open { transform: translateX(0); width: 262px; }
   .main { margin-left: 0; width: 100%; }
   .hamburger { display: flex; }
   .dash-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
   .admin-add-form { grid-template-columns: 1fr !important; }
+  .cmd-trigger { display: none; }
 }
 @media (max-width: 600px) {
-  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
   .kanban { grid-template-columns: 1fr; }
   .analytics-grid { grid-template-columns: 1fr; }
-  .content { padding: 20px 16px; }
-  .topbar { padding: 0 16px; }
+  .content { padding: 18px 14px; }
+  .topbar { padding: 0 14px; }
   .search-bar { display: none; }
   .startup-pill { display: none; }
   .work-grid { grid-template-columns: 1fr; }
@@ -711,12 +618,11 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 </head>
 <body>
 
-<!-- Orbs -->
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
 <div class="orb orb-3"></div>
+<canvas id="admin-canvas"></canvas>
 
-<!-- Sidebar Overlay (mobile) -->
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
 
 <div id="app">
@@ -726,50 +632,62 @@ tr:hover td { background: rgba(0,229,255,0.04); }
     <div class="sidebar-logo">
       <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
       <span class="logo-text">Nexora</span>
-      <span class="sidebar-badge">Admin</span>
+      <span class="sidebar-badge">CORE</span>
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-label">Main</div>
+      <div class="nav-label">Operations</div>
       <div class="nav-item active" data-section="dashboard" onclick="navTo(this,'dashboard')">
-        <span class="nav-icon">⊞</span> Dashboard
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+        Dashboard
       </div>
       <div class="nav-item" data-section="orders" onclick="navTo(this,'orders')">
-        <span class="nav-icon">📦</span> All Orders <span class="nav-badge orange" id="pending-badge"></span>
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+        All Orders <span class="nav-badge orange" id="pending-badge"></span>
       </div>
       <div class="nav-item" data-section="worklist" onclick="navTo(this,'worklist')">
-        <span class="nav-icon">⚙</span> Work List <span class="nav-badge" id="active-badge"></span>
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        Work List <span class="nav-badge" id="active-badge"></span>
       </div>
       <div class="nav-item" data-section="enquiries" onclick="navTo(this,'enquiries')">
-        <span class="nav-icon">📧</span> Enquiries <span class="nav-badge pink" id="new-badge"></span>
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+        Enquiries <span class="nav-badge pink" id="new-badge"></span>
       </div>
       <div class="nav-item" data-section="clients" onclick="navTo(this,'clients')">
-        <span class="nav-icon">👥</span> Clients
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        Clients
       </div>
       <div class="nav-item" data-section="leads" onclick="navTo(this,'leads')">
-        <span class="nav-icon">📡</span> Leads
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg></span>
+        Leads
       </div>
       <div class="nav-item" data-section="projects" onclick="navTo(this,'projects')">
-        <span class="nav-icon">📁</span> Projects
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+        Projects
       </div>
 
-      <div class="nav-label">Finance</div>
+      <div class="nav-label">Finance &amp; Data</div>
       <div class="nav-item" data-section="payments" onclick="navTo(this,'payments')">
-        <span class="nav-icon">💳</span> Payments
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+        Payments
       </div>
       <div class="nav-item" data-section="analytics" onclick="navTo(this,'analytics')">
-        <span class="nav-icon">📊</span> Analytics
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        Analytics
       </div>
 
       <div class="nav-label">System</div>
       <div class="nav-item" data-section="settings" onclick="navTo(this,'settings')">
-        <span class="nav-icon">⚙</span> Settings
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        Settings
       </div>
       <div class="nav-item" onclick="window.location.href='/'">
-        <span class="nav-icon">🌐</span> Public Website
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        Public Website
       </div>
       <div class="nav-item danger" onclick="doLogout()">
-        <span class="nav-icon">⏻</span> Logout
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        Logout
       </div>
     </nav>
 
@@ -793,16 +711,24 @@ tr:hover td { background: rgba(0,229,255,0.04); }
       <button class="hamburger" onclick="toggleSidebar()">☰</button>
       <h1 class="page-title" id="page-title">Dashboard <span>Overview</span></h1>
       <div class="topbar-actions">
-        <div class="startup-pill"><div class="startup-dot"></div>Startup Phase</div>
+        <div class="startup-pill"><div class="startup-dot"></div>Live Sync • 30s</div>
+        <button type="button" class="cmd-trigger" onclick="openCmdPalette()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Quick Jump
+          <span class="cmd-kbd">Ctrl K</span>
+        </button>
         <div class="search-bar">
-          <span style="color:var(--text-muted);font-size:14px;">🔍</span>
-          <input type="text" id="topbar-search" placeholder="Search..." oninput="handleTopbarSearch(this.value)" />
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="topbar-search" placeholder="Filter orders..." oninput="handleTopbarSearch(this.value)" />
         </div>
         <div class="topbar-btn" title="Notifications" onclick="jumpToNotifications()">
-          🔔<span class="notif-dot" id="notif-dot"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot" id="notif-dot"></span>
         </div>
-        <div class="topbar-btn" title="Refresh" onclick="manualRefresh()">↺</div>
-        <div class="topbar-btn" title="Current Time" id="dash-time" style="width:auto;padding:0 12px;font-size:12px;"></div>
+        <div class="topbar-btn" title="Refresh" onclick="manualRefresh()" id="refresh-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <div class="topbar-btn mono" title="System Time" id="dash-time" style="width:auto;padding:0 11px;font-size:11.5px;color:var(--aqua);"></div>
       </div>
     </header>
 
@@ -814,36 +740,48 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section active" id="section-dashboard">
 
-        <div class="section-header" style="margin-bottom:20px;">
-          <h2><span class="icon">⊞</span> Control Overview</h2>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="section-header" style="margin-bottom:14px;">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Control Overview
+          </h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="openModal('addAdminModal')">+ Add Admin</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('dashboard-admins-card').scrollIntoView({behavior:'smooth'})">👥 Manage Admins</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('dashboard-admins-card').scrollIntoView({behavior:'smooth'})">Manage Admins</button>
           </div>
+        </div>
+
+        <div class="quick-actions-bar">
+          <span class="qa-label">Quick Launch</span>
+          <button class="btn-sm btn-view" onclick="openModal('projectModal')">+ Project</button>
+          <button class="btn-sm btn-view" onclick="openModal('clientModal')">+ Client</button>
+          <button class="btn-sm btn-view" onclick="openModal('leadModal')">+ Lead</button>
+          <button class="btn-sm btn-view" onclick="openModal('paymentModal')">+ Payment</button>
+          <button class="btn-sm btn-accept" style="margin-left:auto;" onclick="exportSummaryCSV()">Export CSV</button>
         </div>
 
         <!-- KPI Cards -->
         <div class="kpi-grid">
           <div class="card kpi-card" style="--accent:#00e5ff;" onclick="navToById('clients')">
-            <span class="kpi-icon">👥</span>
+            <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
             <div class="kpi-value" id="stat-clients">0</div>
             <div class="kpi-label">Total Clients</div>
             <div class="kpi-status" id="stat-clients-sub">Awaiting First Client</div>
           </div>
           <div class="card kpi-card" style="--accent:#3b82f6;" onclick="navToById('orders')">
-            <span class="kpi-icon">📦</span>
+            <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
             <div class="kpi-value" id="stat-total-orders">0</div>
             <div class="kpi-label">Total Orders</div>
             <div class="kpi-status" id="stat-orders-sub">Portfolio Building Phase</div>
           </div>
           <div class="card kpi-card" style="--accent:#a78bfa;" onclick="navToById('enquiries')">
-            <span class="kpi-icon">📡</span>
+            <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg></div>
             <div class="kpi-value" id="stat-leads-enq">0</div>
-            <div class="kpi-label">Leads & Enquiries</div>
+            <div class="kpi-label">Leads &amp; Enquiries</div>
             <div class="kpi-status" id="stat-leads-sub">No Leads Captured Yet</div>
           </div>
           <div class="card kpi-card" style="--accent:#10b981;" onclick="navToById('payments')">
-            <span class="kpi-icon">💰</span>
+            <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
             <div class="kpi-value" id="stat-revenue">₹0</div>
             <div class="kpi-label">Total Revenue</div>
             <div class="kpi-status" id="stat-revenue-sub">Revenue Tracking Ready</div>
@@ -853,8 +791,8 @@ tr:hover td { background: rgba(0,229,255,0.04); }
         <!-- Pipeline Bar -->
         <div class="pipeline-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 style="font-size:14px;">📈 Order Pipeline Breakdown</h3>
-            <span style="font-size:12px;color:var(--text-secondary);" id="pipeline-summary">0 orders</span>
+            <h3 style="font-size:14px;">Order Pipeline Breakdown</h3>
+            <span class="mono" style="font-size:12px;color:var(--aqua);" id="pipeline-summary">0 orders</span>
           </div>
           <div class="pipeline-bar" id="pipeline-bar"></div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);" id="pipeline-legend"></div>
@@ -872,16 +810,16 @@ tr:hover td { background: rgba(0,229,255,0.04); }
             <div class="chart-wrap">
               <canvas id="revenueChart"></canvas>
               <div class="chart-empty-overlay" id="rev-empty-overlay">
-                <div class="ce-icon">📈</div>
+                <div class="ce-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
                 <div class="ce-text">Revenue data will appear here</div>
-                <div class="ce-sub">Charts will populate as payments are recorded</div>
+                <div class="ce-sub">Charts populate automatically as payments are recorded</div>
               </div>
             </div>
           </div>
 
           <!-- Recent Orders -->
-          <div class="card" style="padding:28px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div class="card" style="padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
               <h3 style="font-size:16px;font-weight:700;">Recent Orders</h3>
               <button class="btn btn-ghost" onclick="navToById('orders')">View All →</button>
             </div>
@@ -900,36 +838,36 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 
         <!-- Analytics Snapshot + Quick Stats -->
         <div class="dash-row">
-          <div class="card" style="padding:28px;">
-            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Analytics Snapshot</h3>
+          <div class="card" style="padding:24px;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;">Analytics Snapshot</h3>
             <div class="analytics-grid">
-              <div class="analytics-card card" style="border:none;box-shadow:none;background:rgba(0,229,255,0.03);">
+              <div class="analytics-card" style="background:rgba(0,229,255,0.03);border:1px solid rgba(0,229,255,0.1);">
                 <div class="ring-wrap">
                   <canvas id="ring1" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring1-val" style="color:var(--aqua);font-size:16px;">—</div>
+                    <div class="ring-val" id="ring1-val" style="color:var(--aqua);">—</div>
                     <div class="ring-unit">Conv.</div>
                   </div>
                 </div>
                 <h4>Order Acceptance</h4>
                 <p id="ring1-sub">No data yet</p>
               </div>
-              <div class="analytics-card card" style="border:none;box-shadow:none;background:rgba(59,130,246,0.03);">
+              <div class="analytics-card" style="background:rgba(59,130,246,0.03);border:1px solid rgba(59,130,246,0.12);">
                 <div class="ring-wrap">
                   <canvas id="ring2" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring2-val" style="color:var(--blue-light);font-size:16px;">—</div>
+                    <div class="ring-val" id="ring2-val" style="color:var(--blue-light);">—</div>
                     <div class="ring-unit">Done</div>
                   </div>
                 </div>
                 <h4>Delivery Rate</h4>
                 <p id="ring2-sub">No data yet</p>
               </div>
-              <div class="analytics-card card" style="border:none;box-shadow:none;background:rgba(167,139,250,0.03);">
+              <div class="analytics-card" style="background:rgba(167,139,250,0.03);border:1px solid rgba(167,139,250,0.12);">
                 <div class="ring-wrap">
                   <canvas id="ring3" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring3-val" style="color:var(--purple-light);font-size:16px;">—</div>
+                    <div class="ring-val" id="ring3-val" style="color:var(--purple-light);">—</div>
                     <div class="ring-unit">Reply</div>
                   </div>
                 </div>
@@ -940,7 +878,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
           </div>
 
           <div class="card mini-stats">
-            <h3>Quick Stats</h3>
+            <h3>Operational Metrics</h3>
             <div class="mini-stat-item">
               <div class="mini-stat-info"><span class="ms-label">Pending Orders</span><span class="ms-val" id="qs-pending" style="color:var(--amber);">0</span></div>
               <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-pending" style="width:0%;background:var(--amber);"></div></div>
@@ -966,7 +904,10 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 
         <!-- Orders Kanban Preview -->
         <div class="section-header">
-          <h2><span class="icon">📁</span> Orders & Work Board</h2>
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Orders &amp; Work Board
+          </h2>
           <button class="btn btn-ghost" onclick="navToById('worklist')">View Work List →</button>
         </div>
         <div class="kanban" id="dash-kanban">
@@ -976,7 +917,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="kc-pending">0</div>
             </div>
             <div class="kanban-list" id="kl-pending"></div>
-            <div class="kanban-empty" id="ke-pending"><span class="k-empty-icon">⏳</span>No pending orders</div>
+            <div class="kanban-empty" id="ke-pending"><span class="k-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>No pending orders</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -984,7 +925,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="kc-accepted">0</div>
             </div>
             <div class="kanban-list" id="kl-accepted"></div>
-            <div class="kanban-empty" id="ke-accepted"><span class="k-empty-icon">✅</span>No accepted orders</div>
+            <div class="kanban-empty" id="ke-accepted"><span class="k-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>No accepted orders</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -992,7 +933,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="kc-inprogress">0</div>
             </div>
             <div class="kanban-list" id="kl-inprogress"></div>
-            <div class="kanban-empty" id="ke-inprogress"><span class="k-empty-icon">💻</span>No projects in progress</div>
+            <div class="kanban-empty" id="ke-inprogress"><span class="k-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>No projects in progress</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -1000,16 +941,16 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="kc-completed">0</div>
             </div>
             <div class="kanban-list" id="kl-completed"></div>
-            <div class="kanban-empty" id="ke-completed"><span class="k-empty-icon">🏁</span>No deliveries yet</div>
+            <div class="kanban-empty" id="ke-completed"><span class="k-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>No deliveries yet</div>
           </div>
         </div>
 
-        <!-- Admin Accounts (Main Page — Shared Data Access) -->
-        <div class="card" id="dashboard-admins-card" style="padding:28px;">
+        <!-- Admin Accounts -->
+        <div class="card" id="dashboard-admins-card" style="padding:24px;">
           <div class="section-header" style="margin-bottom:14px;">
             <div>
-              <h3 style="font-size:16px;font-weight:700;color:var(--aqua);margin-bottom:4px;">👥 Admin Accounts (Shared Data Access)</h3>
-              <p style="font-size:13px;color:var(--text-secondary);">Add or delete admin accounts directly here. Every admin logs in separately and accesses the same shared data.</p>
+              <h3 style="font-size:16px;font-weight:700;color:var(--aqua);margin-bottom:4px;">Admin Accounts (Shared Workspace Access)</h3>
+              <p style="font-size:13px;color:var(--text-secondary);">Provision or revoke admin credentials directly. Every admin shares the same live dashboard state.</p>
             </div>
             <button class="btn btn-primary" onclick="openModal('addAdminModal')">+ Add Admin</button>
           </div>
@@ -1023,18 +964,14 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <label>Password *</label>
               <input type="password" id="new-admin-pass" required minlength="6" placeholder="Min 6 characters"/>
             </div>
-            <button type="submit" class="btn btn-primary" style="height:42px;">+ Add Admin</button>
+            <button type="submit" class="btn btn-primary" style="height:40px;">+ Add Admin</button>
           </form>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Username</th>
-                  <th>Access</th>
-                  <th>Created</th>
-                  <th>Delete Admin</th>
+                  <th>#</th><th>Username</th><th>Access</th><th>Created</th><th>Action</th>
                 </tr>
               </thead>
               <tbody id="admins-tbody">
@@ -1051,13 +988,14 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-orders">
         <div class="section-header">
-          <h2><span class="icon">📦</span> Customer Orders</h2>
-          <button class="btn btn-ghost" onclick="manualRefresh()">↺ Refresh</button>
+          <h2>Customer Orders</h2>
+          <button class="btn btn-ghost" onclick="manualRefresh()">Refresh</button>
         </div>
-        <p style="color:var(--text-secondary);font-size:13px;margin:-12px 0 20px;">Accepting an order moves it to Work List & updates Customer Order List</p>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Accepting an order moves it to the active Work List &amp; updates the Customer Tracker immediately.</p>
 
         <div class="admin-toolbar">
           <div class="search-box-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="order-search" placeholder="Search ID, name, phone, service..." oninput="renderOrders()"/>
           </div>
           <div class="filter-pills" id="order-filters"></div>
@@ -1067,7 +1005,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
           <div class="table-wrap">
             <table>
               <thead><tr>
-                <th>Order ID</th><th>Customer & Contact</th><th>Service & Budget</th>
+                <th>Order ID</th><th>Customer &amp; Contact</th><th>Service &amp; Budget</th>
                 <th>Status</th><th>Expected Date</th><th>Actions</th>
               </tr></thead>
               <tbody id="orders-tbody">
@@ -1083,14 +1021,14 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-worklist">
         <div class="section-header">
-          <h2><span class="icon">⚙</span> Active Work List</h2>
+          <h2>Active Work List</h2>
           <div class="filter-pills" id="work-filters">
             <button class="filter-pill active" onclick="setWorkFilter('all', this)">All Active</button>
             <button class="filter-pill" onclick="setWorkFilter('accepted', this)">Accepted</button>
             <button class="filter-pill" onclick="setWorkFilter('inprogress', this)">In Progress</button>
           </div>
         </div>
-        <p style="color:var(--text-secondary);font-size:13px;margin:-12px 0 20px;">Accepted & in-progress projects with live deadline tracking</p>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Accepted &amp; in-progress builds with live countdown deadline tracking.</p>
         <div class="work-grid" id="worklist-grid"></div>
       </div>
 
@@ -1099,13 +1037,14 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-enquiries">
         <div class="section-header">
-          <h2><span class="icon">📧</span> Enquiries</h2>
-          <button class="btn btn-ghost" onclick="manualRefresh()">↺ Refresh</button>
+          <h2>Enquiries</h2>
+          <button class="btn btn-ghost" onclick="manualRefresh()">Refresh</button>
         </div>
-        <p style="color:var(--text-secondary);font-size:13px;margin:-12px 0 20px;">All visitor enquiries with Email & Phone contact details</p>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Visitor consultations with direct Email &amp; Phone quick links.</p>
 
         <div class="admin-toolbar">
           <div class="search-box-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="enquiry-search" placeholder="Search name, email, phone, service..." oninput="renderEnquiries()"/>
           </div>
           <div class="filter-pills" id="enquiry-filters"></div>
@@ -1130,7 +1069,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-clients">
         <div class="section-header">
-          <h2><span class="icon">👥</span> Clients</h2>
+          <h2>Clients</h2>
           <button class="btn btn-primary" onclick="openModal('clientModal')">+ Add Client</button>
         </div>
         <div class="card">
@@ -1138,22 +1077,16 @@ tr:hover td { background: rgba(0,229,255,0.04); }
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Institute Name</th>
-                  <th>Owner</th>
-                  <th>Location</th>
-                  <th>Projects</th>
-                  <th>Status</th>
-                  <th>Joined</th>
-                  <th>Actions</th>
+                  <th>#</th><th>Institute Name</th><th>Owner</th><th>Location</th>
+                  <th>Projects</th><th>Status</th><th>Joined</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody id="clients-tbody"></tbody>
             </table>
             <div class="empty-state" id="clients-empty">
-              <div class="empty-icon">👥</div>
+              <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
               <div class="empty-title">No Client Data Yet</div>
-              <div class="empty-desc">Your first client will appear here. Use the "Add Client" button to register your first client once onboarded.</div>
+              <div class="empty-desc">Use "Add Client" above to register an onboarded client or institute.</div>
               <div class="empty-badge">Awaiting First Client</div>
             </div>
           </div>
@@ -1165,7 +1098,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-leads">
         <div class="section-header">
-          <h2><span class="icon">📡</span> Leads</h2>
+          <h2>Leads Pipeline</h2>
           <button class="btn btn-primary" onclick="openModal('leadModal')">+ Add Lead</button>
         </div>
         <div class="card">
@@ -1173,23 +1106,17 @@ tr:hover td { background: rgba(0,229,255,0.04); }
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Institute Name</th>
-                  <th>Owner Name</th>
-                  <th>Phone</th>
-                  <th>Location</th>
-                  <th>Source</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>#</th><th>Institute Name</th><th>Owner Name</th><th>Phone</th>
+                  <th>Location</th><th>Source</th><th>Status</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody id="leads-tbody"></tbody>
             </table>
             <div class="empty-state" id="leads-empty">
-              <div class="empty-icon">📡</div>
+              <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg></div>
               <div class="empty-title">No Leads Captured Yet</div>
-              <div class="empty-desc">Leads from your website, referrals, and campaigns will be listed here. Add your first lead manually to get started.</div>
-              <div class="empty-badge">Leads Pipeline Ready</div>
+              <div class="empty-desc">Leads from referrals, outreach, and campaigns appear here.</div>
+              <div class="empty-badge">Pipeline Ready</div>
             </div>
           </div>
         </div>
@@ -1200,7 +1127,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-projects">
         <div class="section-header">
-          <h2><span class="icon">📁</span> Projects Board</h2>
+          <h2>Projects Kanban Board</h2>
           <button class="btn btn-primary" onclick="openModal('projectModal')">+ New Project</button>
         </div>
         <div class="kanban">
@@ -1210,10 +1137,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="pc-design">0</div>
             </div>
             <div class="kanban-list" id="pl-design"></div>
-            <div class="kanban-empty" id="pe-design">
-              <span class="k-empty-icon">🎨</span>
-              Projects in the design phase will appear here
-            </div>
+            <div class="kanban-empty" id="pe-design">Projects in design phase appear here</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -1221,10 +1145,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="pc-development">0</div>
             </div>
             <div class="kanban-list" id="pl-development"></div>
-            <div class="kanban-empty" id="pe-development">
-              <span class="k-empty-icon">💻</span>
-              Active development projects will appear here
-            </div>
+            <div class="kanban-empty" id="pe-development">Active development projects appear here</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -1232,10 +1153,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="pc-testing">0</div>
             </div>
             <div class="kanban-list" id="pl-testing"></div>
-            <div class="kanban-empty" id="pe-testing">
-              <span class="k-empty-icon">🧪</span>
-              Projects under QA and testing will appear here
-            </div>
+            <div class="kanban-empty" id="pe-testing">Projects under QA appear here</div>
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
@@ -1243,17 +1161,7 @@ tr:hover td { background: rgba(0,229,255,0.04); }
               <div class="col-count" id="pc-delivered">0</div>
             </div>
             <div class="kanban-list" id="pl-delivered"></div>
-            <div class="kanban-empty" id="pe-delivered">
-              <span class="k-empty-icon">✅</span>
-              Completed and delivered projects will appear here
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="padding:24px;text-align:center;border-style:dashed;border-color:rgba(0,229,255,0.12);">
-          <div style="font-size:13px;color:var(--text-muted);line-height:1.8;">
-            💡 <strong style="color:var(--text-secondary);">How to use:</strong>
-            Add a new project using the button above. Move projects across stages directly from each card.
+            <div class="kanban-empty" id="pe-delivered">Delivered projects appear here</div>
           </div>
         </div>
       </div>
@@ -1263,32 +1171,27 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-payments">
         <div class="section-header">
-          <h2><span class="icon">💳</span> Payments</h2>
+          <h2>Payments &amp; Invoices</h2>
           <button class="btn btn-primary" onclick="openModal('paymentModal')">+ Record Payment</button>
         </div>
 
-        <!-- Summary Cards -->
         <div class="kpi-grid" style="margin-bottom:24px;">
           <div class="card kpi-card" style="--accent:#10b981;">
-            <span class="kpi-icon">✅</span>
             <div class="kpi-value" id="pay-received">₹0</div>
             <div class="kpi-label">Total Received</div>
             <div class="kpi-status" id="pay-received-sub">No payments yet</div>
           </div>
           <div class="card kpi-card" style="--accent:#f59e0b;">
-            <span class="kpi-icon">⏳</span>
             <div class="kpi-value" id="pay-pending">₹0</div>
             <div class="kpi-label">Pending</div>
             <div class="kpi-status" id="pay-pending-sub">No pending invoices</div>
           </div>
           <div class="card kpi-card" style="--accent:#3b82f6;">
-            <span class="kpi-icon">📅</span>
             <div class="kpi-value" id="pay-month">₹0</div>
             <div class="kpi-label">This Month</div>
             <div class="kpi-status" id="pay-month-sub">No data yet</div>
           </div>
           <div class="card kpi-card" style="--accent:#ef4444;">
-            <span class="kpi-icon">⚠</span>
             <div class="kpi-value" id="pay-overdue">₹0</div>
             <div class="kpi-label">Overdue</div>
             <div class="kpi-status" id="pay-overdue-sub">All clear</div>
@@ -1300,22 +1203,16 @@ tr:hover td { background: rgba(0,229,255,0.04); }
             <table>
               <thead>
                 <tr>
-                  <th>Invoice</th>
-                  <th>Client</th>
-                  <th>Project</th>
-                  <th>Amount</th>
-                  <th>Date</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>Invoice</th><th>Client</th><th>Project</th><th>Amount</th>
+                  <th>Date</th><th>Method</th><th>Status</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody id="payments-tbody"></tbody>
             </table>
             <div class="empty-state" id="payments-empty">
-              <div class="empty-icon">💳</div>
+              <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
               <div class="empty-title">No Transaction History</div>
-              <div class="empty-desc">All invoices and payment records will be listed here once you begin billing clients. Your financial history starts with the first transaction.</div>
+              <div class="empty-desc">All invoices and payment records appear here once recorded.</div>
               <div class="empty-badge">Finance Module Ready</div>
             </div>
           </div>
@@ -1327,38 +1224,38 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-analytics">
         <div class="section-header">
-          <h2><span class="icon">📊</span> Analytics</h2>
-          <button class="btn btn-ghost" onclick="exportSummaryCSV()">⬇ Export CSV</button>
+          <h2>Analytics &amp; Telemetry</h2>
+          <button class="btn btn-ghost" onclick="exportSummaryCSV()">Export CSV</button>
         </div>
 
-        <div class="analytics-grid" style="margin-bottom:28px;">
-          <div class="card analytics-card" style="padding:28px;">
-            <div class="ring-wrap" style="width:120px;height:120px;margin-bottom:20px;">
-              <canvas id="ring-a1" width="120" height="120"></canvas>
+        <div class="analytics-grid" style="margin-bottom:24px;">
+          <div class="card analytics-card" style="padding:24px;">
+            <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
+              <canvas id="ring-a1" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a1-val" style="color:var(--aqua);font-size:20px;">—</div>
+                <div class="ring-val" id="ring-a1-val" style="color:var(--aqua);">—</div>
                 <div class="ring-unit">Conv.</div>
               </div>
             </div>
             <h4>Lead Conversion Rate</h4>
             <p id="ring-a1-sub" style="margin-top:6px;">Leads analytics will appear here</p>
           </div>
-          <div class="card analytics-card" style="padding:28px;">
-            <div class="ring-wrap" style="width:120px;height:120px;margin-bottom:20px;">
-              <canvas id="ring-a2" width="120" height="120"></canvas>
+          <div class="card analytics-card" style="padding:24px;">
+            <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
+              <canvas id="ring-a2" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a2-val" style="color:var(--blue-light);font-size:20px;">—</div>
+                <div class="ring-val" id="ring-a2-val" style="color:var(--blue-light);">—</div>
                 <div class="ring-unit">Done</div>
               </div>
             </div>
             <h4>Order Completion</h4>
             <p id="ring-a2-sub" style="margin-top:6px;">Completion data will appear here</p>
           </div>
-          <div class="card analytics-card" style="padding:28px;">
-            <div class="ring-wrap" style="width:120px;height:120px;margin-bottom:20px;">
-              <canvas id="ring-a3" width="120" height="120"></canvas>
+          <div class="card analytics-card" style="padding:24px;">
+            <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
+              <canvas id="ring-a3" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a3-val" style="color:var(--purple-light);font-size:20px;">—</div>
+                <div class="ring-val" id="ring-a3-val" style="color:var(--purple-light);">—</div>
                 <div class="ring-unit">Reply</div>
               </div>
             </div>
@@ -1371,15 +1268,14 @@ tr:hover td { background: rgba(0,229,255,0.04); }
           <div class="chart-header">
             <div>
               <h3>Revenue Trend</h3>
-              <p>Monthly revenue analytics populated from recorded payments</p>
+              <p>Monthly revenue analytics from recorded payments</p>
             </div>
           </div>
-          <div class="chart-wrap" style="height:300px;">
+          <div class="chart-wrap" style="height:290px;">
             <canvas id="analyticsChart"></canvas>
             <div class="chart-empty-overlay" id="analytics-empty-overlay">
-              <div class="ce-icon">📊</div>
               <div class="ce-text">Revenue analytics will appear here</div>
-              <div class="ce-sub">Start recording payments to see your revenue trend</div>
+              <div class="ce-sub">Record payments to populate monthly revenue charts</div>
             </div>
           </div>
         </div>
@@ -1390,87 +1286,79 @@ tr:hover td { background: rgba(0,229,255,0.04); }
            =================================================== -->
       <div class="section" id="section-settings">
         <div class="section-header">
-          <h2><span class="icon">⚙</span> Settings</h2>
+          <h2>System Configuration</h2>
           <button class="btn btn-primary" id="save-settings-btn" onclick="saveSettings()">Save Changes</button>
         </div>
         <div class="dash-row">
-          <div class="card" style="padding:28px;">
-            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;color:var(--aqua);">Profile Settings</h3>
+          <div class="card" style="padding:24px;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:var(--aqua);">Profile Settings</h3>
             <div class="form-group">
               <label>Full Name</label>
               <div class="input-wrap">
                 <input type="text" id="set-name" placeholder="Your full name" />
-                <span class="input-icon">👤</span>
+                <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
               </div>
             </div>
             <div class="form-group">
               <label>Email Address</label>
               <div class="input-wrap">
                 <input type="email" id="set-email" value="nexorainnovationshub@gmail.com" />
-                <span class="input-icon">✉</span>
+                <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg></span>
               </div>
             </div>
             <div class="form-group">
               <label>Phone</label>
               <div class="input-wrap">
                 <input type="tel" id="set-phone" placeholder="+91 XXXXX XXXXX" />
-                <span class="input-icon">📱</span>
+                <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07"/></svg></span>
               </div>
             </div>
             <div class="form-group">
               <label>New Admin Password</label>
               <div class="input-wrap">
                 <input type="password" id="set-password" placeholder="Leave blank to keep current password" />
-                <span class="input-icon">🔒</span>
+                <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               </div>
             </div>
           </div>
 
-          <div class="card" style="padding:28px;">
-            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;color:var(--aqua);">Notification Settings</h3>
+          <div class="card" style="padding:24px;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:var(--aqua);">Notification Settings</h3>
             <div class="toggle-row">
               <div class="toggle-info">
                 <div class="toggle-label">Email Notifications</div>
-                <div class="toggle-desc">Receive alerts for new leads & payments</div>
+                <div class="toggle-desc">Receive alerts for new leads &amp; payments</div>
               </div>
-              <div class="toggle on" id="tog-email" onclick="this.classList.toggle('on')">
-                <div class="knob"></div>
-              </div>
+              <div class="toggle on" id="tog-email" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
             </div>
             <div class="toggle-row">
               <div class="toggle-info">
                 <div class="toggle-label">WhatsApp Alerts</div>
                 <div class="toggle-desc">Lead updates via WhatsApp</div>
               </div>
-              <div class="toggle" id="tog-whatsapp" onclick="this.classList.toggle('on')">
-                <div class="knob"></div>
-              </div>
+              <div class="toggle" id="tog-whatsapp" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
             </div>
             <div class="toggle-row">
               <div class="toggle-info">
                 <div class="toggle-label">Two-Factor Auth</div>
                 <div class="toggle-desc">Secure login with OTP</div>
               </div>
-              <div class="toggle" id="tog-2fa" onclick="this.classList.toggle('on')">
-                <div class="knob"></div>
-              </div>
+              <div class="toggle" id="tog-2fa" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
             </div>
             <div class="toggle-row">
               <div class="toggle-info">
                 <div class="toggle-label">New Lead Alerts</div>
-                <div class="toggle-desc">Instant notification when a new lead arrives</div>
+                <div class="toggle-desc">Instant alert when a new enquiry arrives</div>
               </div>
-              <div class="toggle on" id="tog-leads" onclick="this.classList.toggle('on')">
-                <div class="knob"></div>
-              </div>
+              <div class="toggle on" id="tog-leads" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
             </div>
 
-            <div style="margin-top:24px;padding:16px;background:rgba(0,229,255,0.04);border:1px dashed rgba(0,229,255,0.15);border-radius:var(--radius-sm);">
-              <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--aqua);text-transform:uppercase;margin-bottom:6px;">Company Info</div>
-              <div style="font-size:13px;color:var(--text-muted);line-height:1.8;">
+            <div style="margin-top:20px;padding:14px;background:rgba(0,229,255,0.04);border:1px dashed rgba(0,229,255,0.18);border-radius:var(--radius-sm);">
+              <div class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--aqua);text-transform:uppercase;margin-bottom:6px;">Workspace Identity</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
                 Nexora Innovations Hub<br/>
                 nexorainnovationshub@gmail.com<br/>
-                <span style="color:var(--aqua);">Startup Phase — Est. 2024</span>
+                <span class="mono" style="color:var(--aqua);font-size:12px;">CORE v4.0 • India</span>
               </div>
             </div>
           </div>
@@ -1478,8 +1366,8 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 
         <div class="card" style="padding:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <h3 style="font-size:15px;color:var(--aqua);margin-bottom:4px;">👥 Admin Accounts</h3>
-            <p style="font-size:13px;color:var(--text-secondary);">Add or delete admin accounts from the main Dashboard page.</p>
+            <h3 style="font-size:15px;color:var(--aqua);margin-bottom:4px;">Admin Accounts</h3>
+            <p style="font-size:13px;color:var(--text-secondary);">Manage administrator logins from the Overview screen.</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="openModal('addAdminModal')">+ Add Admin</button>
@@ -1491,6 +1379,18 @@ tr:hover td { background: rgba(0,229,255,0.04); }
     </div><!-- /content -->
   </main>
 </div><!-- /app -->
+
+<!-- Command Palette Modal -->
+<div class="modal-overlay" id="cmdModal">
+  <div class="modal" style="max-width:500px;padding:20px;">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);margin-bottom:12px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--aqua)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="cmd-input" placeholder="Type a command or section name..." oninput="renderCmdList(this.value)" style="background:none;border:none;outline:none;color:#fff;font-size:14px;width:100%;"/>
+      <span class="cmd-kbd">ESC</span>
+    </div>
+    <div id="cmd-list" style="display:grid;gap:4px;max-height:320px;overflow-y:auto;"></div>
+  </div>
+</div>
 
 <!-- Order Manage Modal -->
 <div class="modal-overlay" id="orderModal">
@@ -1505,17 +1405,17 @@ tr:hover td { background: rgba(0,229,255,0.04); }
     </div>
     <div class="form-group">
       <label>Admin Notes (shown to customer)</label>
-      <textarea id="modal-admin-notes" rows="3" placeholder="Optional update or milestone note for the customer..."></textarea>
+      <textarea id="modal-admin-notes" rows="3" placeholder="Optional milestone note visible in customer portal..."></textarea>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      <button class="btn-sm btn-accept" onclick="updateOrderStatus('accepted')">✅ Accept</button>
-      <button class="btn-sm btn-view" onclick="updateOrderStatus('inprogress')">🔄 In Progress</button>
-      <button class="btn-sm btn-complete" onclick="updateOrderStatus('completed')">🏁 Completed</button>
-      <button class="btn-sm btn-reject" onclick="updateOrderStatus('rejected')">❌ Reject</button>
+      <button class="btn-sm btn-accept" onclick="updateOrderStatus('accepted')">Accept</button>
+      <button class="btn-sm btn-view" onclick="updateOrderStatus('inprogress')">In Progress</button>
+      <button class="btn-sm btn-complete" onclick="updateOrderStatus('completed')">Completed</button>
+      <button class="btn-sm btn-reject" onclick="updateOrderStatus('rejected')">Reject</button>
     </div>
 
-    <button class="btn btn-primary" onclick="saveOrderUpdates()" style="margin-top:16px;width:100%;justify-content:center;">💾 Save Date & Notes</button>
+    <button class="btn btn-primary" onclick="saveOrderUpdates()" style="margin-top:16px;width:100%;justify-content:center;">Save Date &amp; Notes</button>
   </div>
 </div>
 
@@ -1526,10 +1426,10 @@ tr:hover td { background: rgba(0,229,255,0.04); }
     <h3>Enquiry Details</h3>
     <div id="enquiry-modal-body"></div>
     <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-sm btn-accept" onclick="setEnquiryStatus('read')">✅ Mark Read</button>
-      <button class="btn-sm btn-view" onclick="setEnquiryStatus('replied')">📨 Mark Replied</button>
-      <a id="enquiry-reply-mail" href="#" class="btn-sm btn-view" style="text-decoration:none;background:rgba(0,229,255,0.12);color:var(--aqua);">✉️ Reply via Email</a>
-      <button class="btn-sm btn-delete" onclick="deleteEnquiry()">🗑 Delete</button>
+      <button class="btn-sm btn-accept" onclick="setEnquiryStatus('read')">Mark Read</button>
+      <button class="btn-sm btn-view" onclick="setEnquiryStatus('replied')">Mark Replied</button>
+      <a id="enquiry-reply-mail" href="#" class="btn-sm btn-accept" style="text-decoration:none;">Reply via Email</a>
+      <button class="btn-sm btn-delete" onclick="deleteEnquiry()">Delete</button>
     </div>
   </div>
 </div>
@@ -1538,51 +1438,25 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 <div class="modal-overlay" id="clientModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('clientModal')">✕</button>
-    <h3>👥 Add New Client</h3>
+    <h3>Add New Client</h3>
     <form onsubmit="submitClient(event)">
-      <div class="form-group">
-        <label>Institute / Company Name *</label>
-        <input type="text" id="cl-institute" required placeholder="e.g. Apex Academy"/>
+      <div class="form-group"><label>Institute / Company Name *</label><input type="text" id="cl-institute" required placeholder="e.g. Apex Academy"/></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Owner Name *</label><input type="text" id="cl-owner" required placeholder="e.g. Rahul Sharma"/></div>
+        <div class="form-group"><label>Location</label><input type="text" id="cl-location" placeholder="e.g. Delhi, India"/></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Owner Name *</label>
-          <input type="text" id="cl-owner" required placeholder="e.g. Rahul Sharma"/>
-        </div>
-        <div class="form-group">
-          <label>Location</label>
-          <input type="text" id="cl-location" placeholder="e.g. Delhi, India"/>
-        </div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="cl-phone" placeholder="+91 XXXXX XXXXX"/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="cl-email" placeholder="client@example.com"/></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Phone</label>
-          <input type="tel" id="cl-phone" placeholder="+91 XXXXX XXXXX"/>
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="cl-email" placeholder="client@example.com"/>
-        </div>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Projects Count</label>
-          <input type="number" id="cl-projects" value="1" min="0"/>
-        </div>
+        <div class="form-group"><label>Projects Count</label><input type="number" id="cl-projects" value="1" min="0"/></div>
         <div class="form-group">
           <label>Status</label>
-          <select id="cl-status">
-            <option value="active">Active</option>
-            <option value="onboarding">Onboarding</option>
-            <option value="completed">Completed</option>
-            <option value="paused">Paused</option>
-          </select>
+          <select id="cl-status"><option value="active">Active</option><option value="onboarding">Onboarding</option><option value="completed">Completed</option><option value="paused">Paused</option></select>
         </div>
       </div>
-      <div class="form-group">
-        <label>Joined Date</label>
-        <input type="date" id="cl-joined"/>
-      </div>
+      <div class="form-group"><label>Joined Date</label><input type="date" id="cl-joined"/></div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Client</button>
     </form>
   </div>
@@ -1592,47 +1466,23 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 <div class="modal-overlay" id="leadModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('leadModal')">✕</button>
-    <h3>📡 Add New Lead</h3>
+    <h3>Add New Lead</h3>
     <form onsubmit="submitLead(event)">
-      <div class="form-group">
-        <label>Institute / Business Name *</label>
-        <input type="text" id="ld-institute" required placeholder="e.g. Bright Future Coaching"/>
+      <div class="form-group"><label>Institute / Business Name *</label><input type="text" id="ld-institute" required placeholder="e.g. Bright Future Coaching"/></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Owner Name *</label><input type="text" id="ld-owner" required placeholder="Owner name"/></div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="ld-phone" required placeholder="+91 XXXXX XXXXX"/></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Owner Name *</label>
-          <input type="text" id="ld-owner" required placeholder="Owner name"/>
-        </div>
-        <div class="form-group">
-          <label>Phone *</label>
-          <input type="tel" id="ld-phone" required placeholder="+91 XXXXX XXXXX"/>
-        </div>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Location</label>
-          <input type="text" id="ld-location" placeholder="City / Area"/>
-        </div>
+        <div class="form-group"><label>Location</label><input type="text" id="ld-location" placeholder="City / Area"/></div>
         <div class="form-group">
           <label>Source</label>
-          <select id="ld-source">
-            <option value="Website">Website</option>
-            <option value="Referral">Referral</option>
-            <option value="Instagram">Instagram</option>
-            <option value="WhatsApp">WhatsApp</option>
-            <option value="Cold Outreach">Cold Outreach</option>
-          </select>
+          <select id="ld-source"><option value="Website">Website</option><option value="Referral">Referral</option><option value="Instagram">Instagram</option><option value="WhatsApp">WhatsApp</option><option value="Cold Outreach">Cold Outreach</option></select>
         </div>
       </div>
       <div class="form-group">
         <label>Status</label>
-        <select id="ld-status">
-          <option value="new">New</option>
-          <option value="contacted">Contacted</option>
-          <option value="proposal">Proposal Sent</option>
-          <option value="converted">Converted</option>
-          <option value="lost">Lost</option>
-        </select>
+        <select id="ld-status"><option value="new">New</option><option value="contacted">Contacted</option><option value="proposal">Proposal Sent</option><option value="converted">Converted</option><option value="lost">Lost</option></select>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Lead</button>
     </form>
@@ -1643,41 +1493,21 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 <div class="modal-overlay" id="projectModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('projectModal')">✕</button>
-    <h3>📁 New Project</h3>
+    <h3>New Project</h3>
     <form onsubmit="submitProject(event)">
-      <div class="form-group">
-        <label>Project Title *</label>
-        <input type="text" id="pr-title" required placeholder="e.g. Coaching Portal & LMS"/>
-      </div>
+      <div class="form-group"><label>Project Title *</label><input type="text" id="pr-title" required placeholder="e.g. Coaching Portal & LMS"/></div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Client Name *</label>
-          <input type="text" id="pr-client" required placeholder="Client or institute"/>
-        </div>
-        <div class="form-group">
-          <label>Service</label>
-          <input type="text" id="pr-service" value="Web Development"/>
-        </div>
+        <div class="form-group"><label>Client Name *</label><input type="text" id="pr-client" required placeholder="Client or institute"/></div>
+        <div class="form-group"><label>Service</label><input type="text" id="pr-service" value="Web Development"/></div>
       </div>
       <div class="form-row-2">
         <div class="form-group">
           <label>Stage</label>
-          <select id="pr-stage">
-            <option value="design">Design</option>
-            <option value="development">Development</option>
-            <option value="testing">Testing</option>
-            <option value="delivered">Delivered</option>
-          </select>
+          <select id="pr-stage"><option value="design">Design</option><option value="development">Development</option><option value="testing">Testing</option><option value="delivered">Delivered</option></select>
         </div>
-        <div class="form-group">
-          <label>Due Date</label>
-          <input type="date" id="pr-due"/>
-        </div>
+        <div class="form-group"><label>Due Date</label><input type="date" id="pr-due"/></div>
       </div>
-      <div class="form-group">
-        <label>Notes</label>
-        <textarea id="pr-notes" rows="2" placeholder="Optional project summary..."></textarea>
-      </div>
+      <div class="form-group"><label>Notes</label><textarea id="pr-notes" rows="2" placeholder="Optional project summary..."></textarea></div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Project</button>
     </form>
   </div>
@@ -1687,50 +1517,26 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 <div class="modal-overlay" id="paymentModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
-    <h3>💳 Record Payment</h3>
+    <h3>Record Payment</h3>
     <form onsubmit="submitPayment(event)">
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Invoice No (optional)</label>
-          <input type="text" id="py-invoice" placeholder="Auto-generated if blank"/>
-        </div>
-        <div class="form-group">
-          <label>Client Name *</label>
-          <input type="text" id="py-client" required placeholder="Client name"/>
-        </div>
+        <div class="form-group"><label>Invoice No (optional)</label><input type="text" id="py-invoice" placeholder="Auto-generated if blank"/></div>
+        <div class="form-group"><label>Client Name *</label><input type="text" id="py-client" required placeholder="Client name"/></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Project</label>
-          <input type="text" id="py-project" placeholder="Project name"/>
-        </div>
-        <div class="form-group">
-          <label>Amount (₹) *</label>
-          <input type="number" id="py-amount" required min="1" step="0.01" placeholder="15000"/>
-        </div>
+        <div class="form-group"><label>Project</label><input type="text" id="py-project" placeholder="Project name"/></div>
+        <div class="form-group"><label>Amount (₹) *</label><input type="number" id="py-amount" required min="1" step="0.01" placeholder="15000"/></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label>Payment Date</label>
-          <input type="date" id="py-date"/>
-        </div>
+        <div class="form-group"><label>Payment Date</label><input type="date" id="py-date"/></div>
         <div class="form-group">
           <label>Method</label>
-          <select id="py-method">
-            <option value="UPI">UPI</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="Card">Card</option>
-            <option value="Cash">Cash</option>
-          </select>
+          <select id="py-method"><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option><option value="Cash">Cash</option></select>
         </div>
       </div>
       <div class="form-group">
         <label>Status</label>
-        <select id="py-status">
-          <option value="paid">Paid</option>
-          <option value="pending">Pending</option>
-          <option value="overdue">Overdue</option>
-        </select>
+        <select id="py-status"><option value="paid">Paid</option><option value="pending">Pending</option><option value="overdue">Overdue</option></select>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Record Payment</button>
     </form>
@@ -1741,26 +1547,112 @@ tr:hover td { background: rgba(0,229,255,0.04); }
 <div class="modal-overlay" id="addAdminModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('addAdminModal')">✕</button>
-    <h3>👥 Add New Admin (Shared Data Access)</h3>
-    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">New admin will log in with these credentials and access the same shared dashboard data.</p>
+    <h3>Add New Admin (Shared Workspace)</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">New admin logs in separately and accesses the same shared data.</p>
     <form onsubmit="addAdminAccount(event, 'modal')">
-      <div class="form-group">
-        <label>Admin Username *</label>
-        <input type="text" id="modal-admin-user" required minlength="3" placeholder="e.g. NexoraPartner"/>
-      </div>
-      <div class="form-group">
-        <label>Password *</label>
-        <input type="password" id="modal-admin-pass" required minlength="6" placeholder="Min 6 characters"/>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">+ Create Admin Account</button>
+      <div class="form-group"><label>Admin Username *</label><input type="text" id="modal-admin-user" required minlength="3" placeholder="e.g. NexoraPartner"/></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="modal-admin-pass" required minlength="6" placeholder="Min 6 characters"/></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Admin Account</button>
     </form>
   </div>
 </div>
 
-<!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
+/* ======================================================
+   BACKGROUND NEURAL CANVAS
+   ====================================================== */
+(function () {
+  const c = document.getElementById('admin-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  const pts = Array.from({ length: 36 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.4 + 0.9
+  }));
+  window.addEventListener('resize', () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; });
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,229,255,0.35)'; ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
+        if (d < 120) {
+          ctx.strokeStyle = `rgba(0,229,255,${(1 - d / 120) * 0.12})`;
+          ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ======================================================
+   COMMAND PALETTE (Ctrl + K)
+   ====================================================== */
+const CMD_ACTIONS = [
+  { label: 'Go to Dashboard Overview', tag: 'NAV', fn: () => navToById('dashboard') },
+  { label: 'Go to All Orders', tag: 'NAV', fn: () => navToById('orders') },
+  { label: 'Go to Active Work List', tag: 'NAV', fn: () => navToById('worklist') },
+  { label: 'Go to Enquiries', tag: 'NAV', fn: () => navToById('enquiries') },
+  { label: 'Go to Clients', tag: 'NAV', fn: () => navToById('clients') },
+  { label: 'Go to Leads Pipeline', tag: 'NAV', fn: () => navToById('leads') },
+  { label: 'Go to Projects Kanban', tag: 'NAV', fn: () => navToById('projects') },
+  { label: 'Go to Payments & Invoices', tag: 'NAV', fn: () => navToById('payments') },
+  { label: 'Go to Analytics & Charts', tag: 'NAV', fn: () => navToById('analytics') },
+  { label: 'Go to System Settings', tag: 'NAV', fn: () => navToById('settings') },
+  { label: 'Action: Add New Client', tag: 'MODAL', fn: () => openModal('clientModal') },
+  { label: 'Action: Add New Lead', tag: 'MODAL', fn: () => openModal('leadModal') },
+  { label: 'Action: Create New Project', tag: 'MODAL', fn: () => openModal('projectModal') },
+  { label: 'Action: Record Payment', tag: 'MODAL', fn: () => openModal('paymentModal') },
+  { label: 'Action: Add Admin Account', tag: 'MODAL', fn: () => openModal('addAdminModal') },
+  { label: 'Action: Filter Pending Orders', tag: 'FILTER', fn: () => jumpOrdersFilter('pending') },
+  { label: 'Action: Export CSV Report', tag: 'EXPORT', fn: () => exportSummaryCSV() },
+  { label: 'Action: Refresh All Data', tag: 'SYNC', fn: () => manualRefresh() },
+];
+
+function openCmdPalette() {
+  openModal('cmdModal');
+  const inp = document.getElementById('cmd-input');
+  inp.value = '';
+  renderCmdList('');
+  setTimeout(() => inp.focus(), 60);
+}
+
+function renderCmdList(q) {
+  const list = document.getElementById('cmd-list');
+  const term = q.trim().toLowerCase();
+  const matches = CMD_ACTIONS.filter(a => !term || a.label.toLowerCase().includes(term) || a.tag.toLowerCase().includes(term));
+  list.innerHTML = matches.map((a, idx) => `
+    <div class="cmd-item" onclick="runCmdAction(${CMD_ACTIONS.indexOf(a)})">
+      <span>${esc(a.label)}</span>
+      <span class="cmd-kbd">${esc(a.tag)}</span>
+    </div>
+  `).join('') || '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:13px;">No matching command</div>';
+}
+
+function runCmdAction(i) {
+  closeModal('cmdModal');
+  CMD_ACTIONS[i]?.fn();
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openCmdPalette();
+  } else if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+  }
+});
+
 /* ======================================================
    STATE & HELPERS
    ====================================================== */
@@ -1879,8 +1771,11 @@ function jumpToNotifications() {
    DATA LOADING
    ====================================================== */
 async function manualRefresh() {
+  const icon = document.querySelector('#refresh-btn svg');
+  if (icon) icon.classList.add('spin-anim');
   await loadAll();
-  showToast('Dashboard refreshed!');
+  if (icon) setTimeout(() => icon.classList.remove('spin-anim'), 400);
+  showToast('Dashboard synchronized!');
 }
 
 async function fetchJson(url) {
@@ -1948,11 +1843,9 @@ function updateDashboard() {
   const totalLeadsAndEnq = allLeads.length + allEnquiries.length;
   const paidRevenue = allPayments.filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount || 0), 0);
 
-  // Overdue calculation across orders & projects
   const todayMid = new Date().setHours(0,0,0,0);
   const overdueOrders = allOrders.filter(o => ['accepted','inprogress'].includes(o.status) && o.expected_completion_date && new Date(o.expected_completion_date) < todayMid).length;
 
-  // KPI cards
   document.getElementById('stat-clients').textContent = allClients.length;
   document.getElementById('stat-clients-sub').textContent = allClients.length ? `${allClients.filter(c => c.status === 'active').length} active client(s)` : 'Awaiting First Client';
   document.getElementById('stat-total-orders').textContent = allOrders.length;
@@ -1962,7 +1855,6 @@ function updateDashboard() {
   document.getElementById('stat-revenue').textContent = formatINR(paidRevenue);
   document.getElementById('stat-revenue-sub').textContent = paidRevenue > 0 ? `${allPayments.filter(p => p.status === 'paid').length} paid invoice(s)` : 'Revenue Tracking Ready';
 
-  // Nav badges & Notification dot
   const pb = document.getElementById('pending-badge');
   const ab = document.getElementById('active-badge');
   const nb = document.getElementById('new-badge');
@@ -1971,7 +1863,6 @@ function updateDashboard() {
   nb.textContent = newEnqCount;    nb.style.display = newEnqCount ? 'inline-block' : 'none';
   document.getElementById('notif-dot').style.display = (counts.pending + newEnqCount) > 0 ? 'block' : 'none';
 
-  // Quick Stats
   const total = allOrders.length || 1;
   document.getElementById('qs-pending').textContent = counts.pending;
   document.getElementById('qs-inprogress').textContent = activeCount;
@@ -1985,7 +1876,6 @@ function updateDashboard() {
   document.getElementById('qsb-overdue').style.width = (overdueOrders / total * 100) + '%';
   document.getElementById('qsb-enquiries').style.width = (newEnqCount / Math.max(allEnquiries.length, 1) * 100) + '%';
 
-  // Dashboard Kanban (renders actual order cards inside each column)
   ['pending','accepted','inprogress','completed'].forEach(st => {
     const items = allOrders.filter(o => o.status === st);
     document.getElementById('kc-' + st).textContent = items.length;
@@ -1997,10 +1887,10 @@ function updateDashboard() {
         <div class="kanban-card" onclick="openOrderModal(${o.id})">
           <div class="kanban-card-title">${esc(o.name)}</div>
           <div class="kanban-card-meta">
-            <span style="color:var(--aqua);">${esc(o.order_id)}</span>
+            <span class="mono" style="color:var(--aqua);">${esc(o.order_id)}</span>
             <span>${esc(o.service)}</span>
           </div>
-          ${o.expected_completion_date ? `<div style="font-size:11px;color:var(--green);margin-top:6px;">📅 ${esc(o.expected_completion_date)}</div>` : ''}
+          ${o.expected_completion_date ? `<div class="mono" style="font-size:11px;color:var(--green);margin-top:6px;">ETA ${esc(o.expected_completion_date)}</div>` : ''}
         </div>
       `).join('');
     } else {
@@ -2009,7 +1899,6 @@ function updateDashboard() {
     }
   });
 
-  // Pipeline Bar
   const segs = [
     { key: 'pending', label: 'Pending', color: '#f59e0b', count: counts.pending },
     { key: 'accepted', label: 'Accepted', color: '#00e5ff', count: counts.accepted },
@@ -2021,10 +1910,9 @@ function updateDashboard() {
     ? segs.filter(s => s.count > 0).map(s => `<div class="pipeline-seg" title="${s.label}: ${s.count}" style="width:${(s.count/total)*100}%;background:${s.color};"></div>`).join('')
     : '<div class="pipeline-seg" style="width:100%;background:rgba(255,255,255,0.06);"></div>';
   document.getElementById('pipeline-legend').innerHTML = segs.map(s =>
-    `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>${s.label}: <b style="color:white;">${s.count}</b></span>`
+    `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>${s.label}: <b class="mono" style="color:white;">${s.count}</b></span>`
   ).join('');
 
-  // Recent orders
   const tbody = document.getElementById('recent-orders-tbody');
   const recent = allOrders.slice(0, 5);
   tbody.innerHTML = recent.length ? recent.map(o => `
@@ -2035,9 +1923,8 @@ function updateDashboard() {
       <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
       <td class="nowrap"><button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button></td>
     </tr>
-  `).join('') : '<tr><td colspan="5" class="empty-state" style="padding:40px;"><div class="empty-icon">📭</div><div class="empty-title">No orders yet</div></td></tr>';
+  `).join('') : '<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">No orders yet</td></tr>';
 
-  // Rings & Revenue Chart on Dashboard
   const acceptPct   = allOrders.length ? Math.round(((counts.accepted + counts.inprogress + counts.completed) / allOrders.length) * 100) : null;
   const completePct = allOrders.length ? Math.round((counts.completed / allOrders.length) * 100) : null;
   const repliedCnt  = allEnquiries.filter(e => e.status !== 'new').length;
@@ -2055,12 +1942,9 @@ function updateDashboard() {
    ====================================================== */
 function renderOrderFilterPills() {
   const statuses = [
-    { key: 'all', label: 'All' },
-    { key: 'pending', label: 'Pending' },
-    { key: 'accepted', label: 'Accepted' },
-    { key: 'inprogress', label: 'In Progress' },
-    { key: 'completed', label: 'Completed' },
-    { key: 'rejected', label: 'Rejected' },
+    { key: 'all', label: 'All' }, { key: 'pending', label: 'Pending' },
+    { key: 'accepted', label: 'Accepted' }, { key: 'inprogress', label: 'In Progress' },
+    { key: 'completed', label: 'Completed' }, { key: 'rejected', label: 'Rejected' },
   ];
   document.getElementById('order-filters').innerHTML = statuses.map(s => {
     const cnt = s.key === 'all' ? allOrders.length : allOrders.filter(o => o.status === s.key).length;
@@ -2068,18 +1952,8 @@ function renderOrderFilterPills() {
   }).join('');
 }
 
-function setOrderFilter(status) {
-  orderFilter = status;
-  renderOrderFilterPills();
-  renderOrders();
-}
-
-function jumpOrdersFilter(status) {
-  orderFilter = status;
-  navToById('orders');
-  renderOrderFilterPills();
-  renderOrders();
-}
+function setOrderFilter(status) { orderFilter = status; renderOrderFilterPills(); renderOrders(); }
+function jumpOrdersFilter(status) { orderFilter = status; navToById('orders'); renderOrderFilterPills(); renderOrders(); }
 
 function renderOrders() {
   const tbody = document.getElementById('orders-tbody');
@@ -2102,16 +1976,16 @@ function renderOrders() {
         <div style="color:var(--text-muted);font-size:12px;">${esc(o.budget)}</div>
       </td>
       <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
-      <td class="nowrap">${o.expected_completion_date ? esc(o.expected_completion_date) : '<span style="color:var(--text-muted)">Not set</span>'}</td>
+      <td class="nowrap mono" style="font-size:12px;">${o.expected_completion_date ? esc(o.expected_completion_date) : '<span style="color:var(--text-muted)">Not set</span>'}</td>
       <td class="nowrap">
         <div class="action-btns">
-          <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">👁 Manage</button>
-          ${o.status === 'pending' ? `<button class="btn-sm btn-accept" onclick="openOrderModal(${o.id}, true)">✅ Accept</button>` : ''}
-          <button class="btn-sm btn-delete" onclick="deleteOrder(${o.id})" title="Delete">🗑</button>
+          <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
+          ${o.status === 'pending' ? `<button class="btn-sm btn-accept" onclick="openOrderModal(${o.id}, true)">Accept</button>` : ''}
+          <button class="btn-sm btn-delete" onclick="deleteOrder(${o.id})" title="Delete">Delete</button>
         </div>
       </td>
     </tr>
-  `).join('') : '<tr><td colspan="6" class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No matching orders found</div></td></tr>';
+  `).join('') : '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">No matching orders found</td></tr>';
 }
 
 /* ======================================================
@@ -2119,10 +1993,8 @@ function renderOrders() {
    ====================================================== */
 function renderEnquiryFilterPills() {
   const statuses = [
-    { key: 'all', label: 'All' },
-    { key: 'new', label: 'New' },
-    { key: 'read', label: 'Read' },
-    { key: 'replied', label: 'Replied' },
+    { key: 'all', label: 'All' }, { key: 'new', label: 'New' },
+    { key: 'read', label: 'Read' }, { key: 'replied', label: 'Replied' },
   ];
   document.getElementById('enquiry-filters').innerHTML = statuses.map(s => {
     const cnt = s.key === 'all' ? allEnquiries.length : allEnquiries.filter(e => e.status === s.key).length;
@@ -2130,11 +2002,7 @@ function renderEnquiryFilterPills() {
   }).join('');
 }
 
-function setEnquiryFilter(status) {
-  enquiryFilter = status;
-  renderEnquiryFilterPills();
-  renderEnquiries();
-}
+function setEnquiryFilter(status) { enquiryFilter = status; renderEnquiryFilterPills(); renderEnquiries(); }
 
 function renderEnquiries() {
   const tbody = document.getElementById('enquiries-tbody');
@@ -2153,19 +2021,19 @@ function renderEnquiries() {
       </td>
       <td>
         <div><a href="mailto:${esc(e.email)}" style="color:var(--aqua);text-decoration:none;">${esc(e.email)}</a></div>
-        <div style="font-size:12px;"><a href="tel:${esc(e.phone)}" style="color:var(--text-muted);text-decoration:none;">📞 ${esc(e.phone)}</a></div>
+        <div style="font-size:12px;"><a href="tel:${esc(e.phone)}" style="color:var(--text-muted);text-decoration:none;">${esc(e.phone)}</a></div>
       </td>
       <td>${esc(e.service)}</td>
       <td class="nowrap"><span class="badge badge-${esc(e.status)}">${esc(e.status).toUpperCase()}</span></td>
-      <td class="nowrap" style="color:var(--text-muted);font-size:12px;">${esc(e.created_at)}</td>
+      <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(e.created_at)}</td>
       <td class="nowrap">
         <div class="action-btns">
-          <button class="btn-sm btn-view" onclick="openEnquiryModal(${e.id})">👁 View</button>
-          <button class="btn-sm btn-delete" onclick="deleteEnquiry(${e.id})">🗑</button>
+          <button class="btn-sm btn-view" onclick="openEnquiryModal(${e.id})">View</button>
+          <button class="btn-sm btn-delete" onclick="deleteEnquiry(${e.id})">Delete</button>
         </div>
       </td>
     </tr>
-  `).join('') : '<tr><td colspan="6" class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No matching enquiries found</div></td></tr>';
+  `).join('') : '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">No matching enquiries found</td></tr>';
 }
 
 /* ======================================================
@@ -2179,12 +2047,12 @@ function setWorkFilter(status, btn) {
 }
 
 function getDaysRemainingBadge(dateStr) {
-  if (!dateStr) return '<p style="color:#f59e0b;font-size:12px;margin-top:12px;">⚠ Expected completion date not set</p>';
+  if (!dateStr) return '<p style="color:var(--amber);font-size:12px;margin-top:12px;">Expected completion date not set</p>';
   const diff = Math.ceil((new Date(dateStr) - new Date().setHours(0,0,0,0)) / 86400000);
-  const note = diff > 0 ? `${diff} day${diff === 1 ? '' : 's'} left` : diff === 0 ? 'Due today!' : `${Math.abs(diff)} day(s) overdue`;
-  return `<div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-    <span style="color:var(--green);font-size:12px;font-weight:600;">📅 ${esc(dateStr)}</span>
-    <span style="font-size:11px;color:${diff < 0 ? 'var(--red)' : 'var(--aqua)'};font-weight:600;">${note}</span>
+  const note = diff > 0 ? `${diff} day${diff === 1 ? '' : 's'} left` : diff === 0 ? 'Due today' : `${Math.abs(diff)} day(s) overdue`;
+  return `<div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:9px;padding:9px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <span class="mono" style="color:var(--green);font-size:12px;font-weight:600;">ETA ${esc(dateStr)}</span>
+    <span class="mono" style="font-size:11px;color:${diff < 0 ? 'var(--red)' : 'var(--aqua)'};font-weight:700;">${note}</span>
   </div>`;
 }
 
@@ -2195,45 +2063,41 @@ function renderWorkList() {
 
   grid.innerHTML = active.length ? active.map(o => `
     <div class="work-card">
-      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
-        <code style="color:var(--aqua);font-size:14px;font-weight:700;">${esc(o.order_id)}</code>
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px;">
+        <code style="color:var(--aqua);font-size:13.5px;font-weight:700;">${esc(o.order_id)}</code>
         <span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span>
       </div>
       <h4 style="font-size:16px;margin-bottom:4px;color:white;">${esc(o.name)}</h4>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:6px;">${esc(o.service)} • 📞 ${esc(o.phone)}</p>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:6px;">${esc(o.service)} • ${esc(o.phone)}</p>
       <p style="color:var(--text-muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(o.project_details)}</p>
       ${getDaysRemainingBadge(o.expected_completion_date)}
-      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
-        ${o.status === 'accepted' ? `<button class="btn-sm btn-accept" onclick="quickSetStatus(${o.id}, 'inprogress')">🔄 Start Work</button>` : ''}
-        <button class="btn-sm btn-complete" onclick="quickSetStatus(${o.id}, 'completed')">🏁 Complete</button>
+        ${o.status === 'accepted' ? `<button class="btn-sm btn-accept" onclick="quickSetStatus(${o.id}, 'inprogress')">Start Work</button>` : ''}
+        <button class="btn-sm btn-complete" onclick="quickSetStatus(${o.id}, 'completed')">Complete</button>
       </div>
     </div>
-  `).join('') : '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📭</div><div class="empty-title">No active work items in this filter</div><div class="empty-desc">Accept an order to add it here.</div></div>';
+  `).join('') : '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-title">No active work items</div><div class="empty-desc">Accept a customer order to schedule it into the active Work List.</div></div>';
 }
 
 /* ======================================================
-   CLIENTS TAB
+   CLIENTS, LEADS, PROJECTS, PAYMENTS, SETTINGS, ADMINS
    ====================================================== */
 function renderClients() {
   const tbody = document.getElementById('clients-tbody');
   const empty = document.getElementById('clients-empty');
-  if (!allClients.length) {
-    tbody.innerHTML = '';
-    empty.style.display = 'flex';
-    return;
-  }
+  if (!allClients.length) { tbody.innerHTML = ''; empty.style.display = 'flex'; return; }
   empty.style.display = 'none';
   tbody.innerHTML = allClients.map((c, idx) => `
     <tr>
-      <td>${idx + 1}</td>
+      <td class="mono">${idx + 1}</td>
       <td><div style="font-weight:600;color:#fff;">${esc(c.institute_name)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(c.email)}</div></td>
       <td><div>${esc(c.owner_name)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(c.phone)}</div></td>
       <td>${esc(c.location || '—')}</td>
-      <td><b style="color:var(--aqua);">${c.projects_count}</b></td>
+      <td><b class="mono" style="color:var(--aqua);">${c.projects_count}</b></td>
       <td><span class="badge badge-${esc(c.status)}">${esc(c.status).toUpperCase()}</span></td>
-      <td class="nowrap" style="color:var(--text-muted);font-size:12px;">${esc(c.joined_date)}</td>
-      <td class="nowrap"><button class="btn-sm btn-delete" onclick="deleteClient(${c.id})">🗑</button></td>
+      <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(c.joined_date)}</td>
+      <td class="nowrap"><button class="btn-sm btn-delete" onclick="deleteClient(${c.id})">Delete</button></td>
     </tr>
   `).join('');
 }
@@ -2241,8 +2105,7 @@ function renderClients() {
 async function submitClient(e) {
   e.preventDefault();
   const res = await fetch('/api/admin/clients', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       institute_name: document.getElementById('cl-institute').value,
       owner_name: document.getElementById('cl-owner').value,
@@ -2256,45 +2119,34 @@ async function submitClient(e) {
   });
   const json = await res.json();
   if (!json.success) { showToast(json.message || 'Failed to add client', 'error'); return; }
-  e.target.reset();
-  closeModal('clientModal');
-  await loadAll();
-  showToast('Client added!');
+  e.target.reset(); closeModal('clientModal'); await loadAll(); showToast('Client added!');
 }
 
 async function deleteClient(id) {
   if (!confirm('Remove this client?')) return;
   await fetch(`/api/admin/client/${id}`, { method: 'DELETE' });
-  await loadAll();
-  showToast('Client removed', 'error');
+  await loadAll(); showToast('Client removed', 'error');
 }
 
-/* ======================================================
-   LEADS TAB
-   ====================================================== */
 function renderLeads() {
   const tbody = document.getElementById('leads-tbody');
   const empty = document.getElementById('leads-empty');
-  if (!allLeads.length) {
-    tbody.innerHTML = '';
-    empty.style.display = 'flex';
-    return;
-  }
+  if (!allLeads.length) { tbody.innerHTML = ''; empty.style.display = 'flex'; return; }
   empty.style.display = 'none';
   tbody.innerHTML = allLeads.map((l, idx) => `
     <tr>
-      <td>${idx + 1}</td>
+      <td class="mono">${idx + 1}</td>
       <td style="font-weight:600;color:#fff;">${esc(l.institute_name)}</td>
       <td>${esc(l.owner_name)}</td>
-      <td><a href="tel:${esc(l.phone)}" style="color:var(--aqua);text-decoration:none;">${esc(l.phone)}</a></td>
+      <td><a href="tel:${esc(l.phone)}" class="mono" style="color:var(--aqua);text-decoration:none;font-size:12.5px;">${esc(l.phone)}</a></td>
       <td>${esc(l.location || '—')}</td>
       <td>${esc(l.source)}</td>
       <td>
-        <select onchange="updateLeadStatus(${l.id}, this.value)" style="background:rgba(255,255,255,0.05);color:#fff;border:1px solid var(--glass-border);border-radius:8px;padding:4px 8px;font-size:12px;">
+        <select onchange="updateLeadStatus(${l.id}, this.value)" style="background:rgba(2,8,20,0.7);color:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:4px 8px;font-size:11.5px;">
           ${['new','contacted','proposal','converted','lost'].map(s => `<option value="${s}" ${l.status===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}
         </select>
       </td>
-      <td class="nowrap"><button class="btn-sm btn-delete" onclick="deleteLead(${l.id})">🗑</button></td>
+      <td class="nowrap"><button class="btn-sm btn-delete" onclick="deleteLead(${l.id})">Delete</button></td>
     </tr>
   `).join('');
 }
@@ -2302,8 +2154,7 @@ function renderLeads() {
 async function submitLead(e) {
   e.preventDefault();
   const res = await fetch('/api/admin/leads', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       institute_name: document.getElementById('ld-institute').value,
       owner_name: document.getElementById('ld-owner').value,
@@ -2315,32 +2166,20 @@ async function submitLead(e) {
   });
   const json = await res.json();
   if (!json.success) { showToast(json.message || 'Failed to add lead', 'error'); return; }
-  e.target.reset();
-  closeModal('leadModal');
-  await loadAll();
-  showToast('Lead added!');
+  e.target.reset(); closeModal('leadModal'); await loadAll(); showToast('Lead added!');
 }
 
 async function updateLeadStatus(id, status) {
-  await fetch(`/api/admin/lead/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
-  });
-  await loadAll();
-  showToast('Lead status updated');
+  await fetch(`/api/admin/lead/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+  await loadAll(); showToast('Lead status updated');
 }
 
 async function deleteLead(id) {
   if (!confirm('Delete this lead?')) return;
   await fetch(`/api/admin/lead/${id}`, { method: 'DELETE' });
-  await loadAll();
-  showToast('Lead deleted', 'error');
+  await loadAll(); showToast('Lead deleted', 'error');
 }
 
-/* ======================================================
-   PROJECTS KANBAN TAB
-   ====================================================== */
 const PROJECT_STAGES = ['design', 'development', 'testing', 'delivered'];
 
 function renderProjectsBoard() {
@@ -2349,11 +2188,7 @@ function renderProjectsBoard() {
     document.getElementById('pc-' + stage).textContent = items.length;
     const listEl = document.getElementById('pl-' + stage);
     const emptyEl = document.getElementById('pe-' + stage);
-    if (!items.length) {
-      listEl.innerHTML = '';
-      emptyEl.style.display = 'block';
-      return;
-    }
+    if (!items.length) { listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
     emptyEl.style.display = 'none';
     const nextStage = PROJECT_STAGES[i + 1];
     listEl.innerHTML = items.map(p => `
@@ -2363,10 +2198,10 @@ function renderProjectsBoard() {
           <span style="color:var(--aqua);">${esc(p.client_name)}</span>
           <span>${esc(p.service)}</span>
         </div>
-        ${p.due_date ? `<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">📅 Due ${esc(p.due_date)}</div>` : ''}
+        ${p.due_date ? `<div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">Due ${esc(p.due_date)}</div>` : ''}
         <div class="kanban-card-actions">
           ${nextStage ? `<button class="btn-sm btn-accept" onclick="moveProject(${p.id}, '${nextStage}')">→ ${nextStage[0].toUpperCase() + nextStage.slice(1)}</button>` : ''}
-          <button class="btn-sm btn-delete" onclick="deleteProject(${p.id})">🗑</button>
+          <button class="btn-sm btn-delete" onclick="deleteProject(${p.id})">Delete</button>
         </div>
       </div>
     `).join('');
@@ -2376,8 +2211,7 @@ function renderProjectsBoard() {
 async function submitProject(e) {
   e.preventDefault();
   const res = await fetch('/api/admin/projects', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       title: document.getElementById('pr-title').value,
       client_name: document.getElementById('pr-client').value,
@@ -2389,36 +2223,23 @@ async function submitProject(e) {
   });
   const json = await res.json();
   if (!json.success) { showToast(json.message || 'Failed to create project', 'error'); return; }
-  e.target.reset();
-  closeModal('projectModal');
-  await loadAll();
-  showToast('Project created!');
+  e.target.reset(); closeModal('projectModal'); await loadAll(); showToast('Project created!');
 }
 
 async function moveProject(id, stage) {
-  await fetch(`/api/admin/project/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ stage })
-  });
-  await loadAll();
-  showToast(`Moved to ${stage}`);
+  await fetch(`/api/admin/project/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage }) });
+  await loadAll(); showToast(`Moved to ${stage}`);
 }
 
 async function deleteProject(id) {
   if (!confirm('Delete this project?')) return;
   await fetch(`/api/admin/project/${id}`, { method: 'DELETE' });
-  await loadAll();
-  showToast('Project deleted', 'error');
+  await loadAll(); showToast('Project deleted', 'error');
 }
 
-/* ======================================================
-   PAYMENTS TAB
-   ====================================================== */
 function renderPayments() {
   const now = new Date();
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
   const paid = allPayments.filter(p => p.status === 'paid').reduce((s, p) => s + p.amount, 0);
   const pending = allPayments.filter(p => p.status === 'pending').reduce((s, p) => s + p.amount, 0);
   const overdue = allPayments.filter(p => p.status === 'overdue').reduce((s, p) => s + p.amount, 0);
@@ -2435,25 +2256,21 @@ function renderPayments() {
 
   const tbody = document.getElementById('payments-tbody');
   const empty = document.getElementById('payments-empty');
-  if (!allPayments.length) {
-    tbody.innerHTML = '';
-    empty.style.display = 'flex';
-    return;
-  }
+  if (!allPayments.length) { tbody.innerHTML = ''; empty.style.display = 'flex'; return; }
   empty.style.display = 'none';
   tbody.innerHTML = allPayments.map(p => `
     <tr>
       <td class="nowrap"><code style="color:var(--aqua);font-weight:700;">${esc(p.invoice_no)}</code></td>
       <td style="font-weight:600;color:#fff;">${esc(p.client_name)}</td>
       <td>${esc(p.project_name || '—')}</td>
-      <td class="nowrap" style="font-weight:700;color:var(--green);">${formatINR(p.amount)}</td>
-      <td class="nowrap" style="color:var(--text-muted);font-size:12px;">${esc(p.payment_date)}</td>
+      <td class="nowrap mono" style="font-weight:700;color:var(--green);">${formatINR(p.amount)}</td>
+      <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(p.payment_date)}</td>
       <td>${esc(p.method)}</td>
       <td><span class="badge badge-${esc(p.status)}">${esc(p.status).toUpperCase()}</span></td>
       <td class="nowrap">
         <div class="action-btns">
-          ${p.status !== 'paid' ? `<button class="btn-sm btn-complete" onclick="markPaymentPaid(${p.id})">✓ Mark Paid</button>` : ''}
-          <button class="btn-sm btn-delete" onclick="deletePayment(${p.id})">🗑</button>
+          ${p.status !== 'paid' ? `<button class="btn-sm btn-complete" onclick="markPaymentPaid(${p.id})">Mark Paid</button>` : ''}
+          <button class="btn-sm btn-delete" onclick="deletePayment(${p.id})">Delete</button>
         </div>
       </td>
     </tr>
@@ -2463,8 +2280,7 @@ function renderPayments() {
 async function submitPayment(e) {
   e.preventDefault();
   const res = await fetch('/api/admin/payments', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       invoice_no: document.getElementById('py-invoice').value,
       client_name: document.getElementById('py-client').value,
@@ -2477,39 +2293,26 @@ async function submitPayment(e) {
   });
   const json = await res.json();
   if (!json.success) { showToast(json.message || 'Failed to record payment', 'error'); return; }
-  e.target.reset();
-  closeModal('paymentModal');
-  await loadAll();
-  showToast('Payment recorded!');
+  e.target.reset(); closeModal('paymentModal'); await loadAll(); showToast('Payment recorded!');
 }
 
 async function markPaymentPaid(id) {
-  await fetch(`/api/admin/payment/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: 'paid' })
-  });
-  await loadAll();
-  showToast('Payment marked as PAID');
+  await fetch(`/api/admin/payment/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'paid' }) });
+  await loadAll(); showToast('Payment marked as PAID');
 }
 
 async function deletePayment(id) {
   if (!confirm('Delete this payment record?')) return;
   await fetch(`/api/admin/payment/${id}`, { method: 'DELETE' });
-  await loadAll();
-  showToast('Payment deleted', 'error');
+  await loadAll(); showToast('Payment deleted', 'error');
 }
 
-/* ======================================================
-   SETTINGS TAB
-   ====================================================== */
 let settingsInitialized = false;
 
 function applySettingsToUI(s, force = false) {
   const activeAdmin = s.current_admin || s.full_name || 'Nexora Admin';
   document.getElementById('sidebar-admin-name').textContent = activeAdmin;
-  const initials = activeAdmin.slice(0, 2).toUpperCase() || 'NA';
-  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-avatar').textContent = activeAdmin.slice(0, 2).toUpperCase() || 'NA';
 
   const editingSettings = document.getElementById('section-settings')?.classList.contains('active');
   if (!settingsInitialized || force || !editingSettings) {
@@ -2528,22 +2331,22 @@ function renderAdmins() {
   const tbody = document.getElementById('admins-tbody');
   if (!tbody) return;
   if (!allAdmins.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No admin accounts loaded. Make sure the Flask server is restarted.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No admin accounts loaded.</td></tr>';
     return;
   }
   tbody.innerHTML = allAdmins.map((a, idx) => `
     <tr>
-      <td>${idx + 1}</td>
+      <td class="mono">${idx + 1}</td>
       <td style="font-weight:600;color:#fff;">
         ${esc(a.username)}
         ${a.is_current ? '<span class="badge badge-accepted" style="margin-left:8px;">ACTIVE</span>' : ''}
       </td>
       <td><span class="badge badge-completed">Full Shared Access</span></td>
-      <td class="nowrap" style="color:var(--text-muted);font-size:12px;">${esc(a.created_at)}</td>
+      <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(a.created_at)}</td>
       <td class="nowrap">
         ${a.is_current
-          ? '<button class="btn-sm btn-delete" disabled title="Cannot delete currently logged-in admin" style="opacity:0.4;cursor:not-allowed;">🗑 Delete</button>'
-          : `<button class="btn-sm btn-delete" onclick="removeAdminAccount(${a.id}, '${esc(a.username)}')">🗑 Delete</button>`}
+          ? '<button class="btn-sm btn-delete" disabled style="opacity:0.4;cursor:not-allowed;">Delete</button>'
+          : `<button class="btn-sm btn-delete" onclick="removeAdminAccount(${a.id}, '${esc(a.username)}')">Delete</button>`}
       </td>
     </tr>
   `).join('');
@@ -2559,24 +2362,19 @@ async function addAdminAccount(e, source = 'dash') {
 
   try {
     const res = await fetch('/api/admin/admins', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: userEl.value.trim(), password: passEl.value })
     });
     if (res.status === 401) { location.href = '/admin/login'; return; }
     const text = await res.text();
     let json = {};
-    try { json = JSON.parse(text); } catch { json = { success: false, message: `Server returned ${res.status}. Restart python app.py.` }; }
-
-    if (!res.ok || !json.success) {
-      showToast(json.message || 'Could not add admin', 'error');
-      return;
-    }
+    try { json = JSON.parse(text); } catch { json = { success: false, message: `Server returned ${res.status}.` }; }
+    if (!res.ok || !json.success) { showToast(json.message || 'Could not add admin', 'error'); return; }
     e.target.reset();
     if (source === 'modal') closeModal('addAdminModal');
     await loadAll();
     showToast(json.message || 'Admin account added!');
-  } catch (err) {
+  } catch {
     showToast('Network error while adding admin.', 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = origText; }
@@ -2591,13 +2389,10 @@ async function removeAdminAccount(id, username) {
     const text = await res.text();
     let json = {};
     try { json = JSON.parse(text); } catch { json = { success: false, message: `Server returned ${res.status}.` }; }
-    if (!res.ok || !json.success) {
-      showToast(json.message || 'Could not delete admin', 'error');
-      return;
-    }
+    if (!res.ok || !json.success) { showToast(json.message || 'Could not delete admin', 'error'); return; }
     await loadAll();
     showToast(`Admin "${username}" deleted`, 'error');
-  } catch (err) {
+  } catch {
     showToast('Network error while deleting admin.', 'error');
   }
 }
@@ -2607,8 +2402,7 @@ async function saveSettings() {
   if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
   try {
     const res = await fetch('/api/admin/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         full_name: document.getElementById('set-name').value,
         email: document.getElementById('set-email').value,
@@ -2623,16 +2417,16 @@ async function saveSettings() {
     if (res.status === 401) { location.href = '/admin/login'; return; }
     const text = await res.text();
     let json = {};
-    try { json = JSON.parse(text); } catch { json = { success: false, message: `Server returned ${res.status}. Restart python app.py.` }; }
+    try { json = JSON.parse(text); } catch { json = { success: false, message: `Server returned ${res.status}.` }; }
     if (res.ok && json.success) {
       document.getElementById('set-password').value = '';
       settingsInitialized = false;
       await loadAll();
-      showToast(json.message || 'Settings saved successfully!');
+      showToast(json.message || 'Settings saved!');
     } else {
       showToast(json.message || 'Failed to save settings', 'error');
     }
-  } catch (err) {
+  } catch {
     showToast('Network error while saving settings.', 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
@@ -2658,13 +2452,13 @@ function openOrderModal(id, focusDate = false) {
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Budget</span><p style="margin-top:4px;">${esc(o.budget)}</p></div>
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Timeline</span><p style="margin-top:4px;">${esc(o.timeline)}</p></div>
     </div>
-    <div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:16px;">
+    <div style="background:rgba(2,8,20,0.6);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
       <span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Project Details</span>
-      <p style="margin-top:6px;font-size:14px;line-height:1.6;">${esc(o.project_details)}</p>
+      <p style="margin-top:6px;font-size:13.5px;line-height:1.6;">${esc(o.project_details)}</p>
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
       <span>Status: <span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></span>
-      <span style="color:var(--text-muted);font-size:12px;">Submitted: ${esc(o.created_at)}</span>
+      <span class="mono" style="color:var(--text-muted);font-size:12px;">Submitted: ${esc(o.created_at)}</span>
     </div>
   `;
   openModal('orderModal');
@@ -2676,13 +2470,10 @@ async function updateOrderStatus(status) {
   const date = document.getElementById('modal-completion-date').value || null;
   const notes = document.getElementById('modal-admin-notes').value;
   await fetch(`/api/admin/order/${currentOrderId}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status, expected_completion_date: date, admin_notes: notes })
   });
-  closeModal('orderModal');
-  await loadAll();
-  showToast(`Order updated to ${status.toUpperCase()}!`);
+  closeModal('orderModal'); await loadAll(); showToast(`Order updated to ${status.toUpperCase()}!`);
 }
 
 async function saveOrderUpdates() {
@@ -2694,23 +2485,18 @@ async function saveOrderUpdates() {
 async function quickSetStatus(id, status) {
   const o = allOrders.find(x => x.id === id);
   await fetch(`/api/admin/order/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      status,
-      expected_completion_date: o ? o.expected_completion_date : null,
-      admin_notes: o ? (o.admin_notes || '') : ''
+      status, expected_completion_date: o ? o.expected_completion_date : null, admin_notes: o ? (o.admin_notes || '') : ''
     })
   });
-  await loadAll();
-  showToast(`Project marked as ${status.toUpperCase()}!`);
+  await loadAll(); showToast(`Project marked as ${status.toUpperCase()}!`);
 }
 
 async function deleteOrder(id) {
   if (!confirm('Delete this order permanently?')) return;
   await fetch(`/api/admin/order/${id}`, { method: 'DELETE' });
-  await loadAll();
-  showToast('Order deleted', 'error');
+  await loadAll(); showToast('Order deleted', 'error');
 }
 
 function openEnquiryModal(id) {
@@ -2726,11 +2512,11 @@ function openEnquiryModal(id) {
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Phone</span><p style="margin-top:4px;"><a href="tel:${esc(e.phone)}" style="color:var(--aqua)">${esc(e.phone)}</a></p></div>
     </div>
     ${e.subject ? `<div style="margin-bottom:12px;"><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Subject</span><p style="font-weight:600;margin-top:4px;">${esc(e.subject)}</p></div>` : ''}
-    <div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:16px;">
+    <div style="background:rgba(2,8,20,0.6);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
       <span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Message</span>
-      <p style="margin-top:6px;font-size:14px;line-height:1.6;">${esc(e.message)}</p>
+      <p style="margin-top:6px;font-size:13.5px;line-height:1.6;">${esc(e.message)}</p>
     </div>
-    <p style="color:var(--text-muted);font-size:12px;margin-top:12px;">Received: ${esc(e.created_at)}</p>
+    <p class="mono" style="color:var(--text-muted);font-size:12px;margin-top:12px;">Received: ${esc(e.created_at)}</p>
   `;
   openModal('enquiryModal');
   if (e.status === 'new') setEnquiryStatus('read', true);
@@ -2739,14 +2525,9 @@ function openEnquiryModal(id) {
 async function setEnquiryStatus(status, keepOpen = false) {
   if (!currentEnquiryId) return;
   await fetch(`/api/admin/enquiry/${currentEnquiryId}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
   });
-  if (!keepOpen) {
-    closeModal('enquiryModal');
-    showToast(`Enquiry marked as ${status.toUpperCase()}!`);
-  }
+  if (!keepOpen) { closeModal('enquiryModal'); showToast(`Enquiry marked as ${status.toUpperCase()}!`); }
   await loadAll();
 }
 
@@ -2754,14 +2535,10 @@ async function deleteEnquiry(id) {
   const targetId = id || currentEnquiryId;
   if (!targetId || !confirm('Delete this enquiry?')) return;
   await fetch(`/api/admin/enquiry/${targetId}`, { method: 'DELETE' });
-  closeModal('enquiryModal');
-  await loadAll();
-  showToast('Enquiry deleted', 'error');
+  closeModal('enquiryModal'); await loadAll(); showToast('Enquiry deleted', 'error');
 }
 
-function openModal(id) {
-  document.getElementById(id).classList.add('active');
-}
+function openModal(id) { document.getElementById(id).classList.add('active'); }
 function closeModal(id) {
   document.getElementById(id).classList.remove('active');
   if (id === 'orderModal') currentOrderId = null;
@@ -2779,25 +2556,21 @@ async function doLogout() {
 }
 
 /* ======================================================
-   CHARTS & RINGS (Dynamic + Empty-State Fallback)
+   CHARTS & RINGS
    ====================================================== */
 function getMonthlyRevenueSeries() {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const now = new Date();
-  const labels = [];
-  const keys = [];
+  const labels = [], keys = [];
   for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     labels.push(months[d.getMonth()]);
     keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }
   const totals = keys.map(k =>
-    allPayments
-      .filter(p => p.status === 'paid' && (p.payment_date || '').startsWith(k))
-      .reduce((s, p) => s + Number(p.amount || 0), 0)
+    allPayments.filter(p => p.status === 'paid' && (p.payment_date || '').startsWith(k)).reduce((s, p) => s + Number(p.amount || 0), 0)
   );
-  const hasData = totals.some(v => v > 0);
-  return { labels, totals, hasData };
+  return { labels, totals, hasData: totals.some(v => v > 0) };
 }
 
 function renderRevenueLineChart() {
@@ -2817,24 +2590,18 @@ function renderRevenueLineChart() {
         backgroundColor: hasData ? 'rgba(0,229,255,0.12)' : 'rgba(0,229,255,0.03)',
         borderWidth: hasData ? 2.5 : 1.5,
         borderDash: hasData ? [] : [6,4],
-        fill: true,
-        tension: 0.4,
-        pointRadius: hasData ? 4 : 0,
-        pointBackgroundColor: '#00e5ff',
+        fill: true, tension: 0.4, pointRadius: hasData ? 4 : 0, pointBackgroundColor: '#00e5ff',
       }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
+      responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false }, tooltip: { enabled: hasData } },
       scales: {
         x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
         y: {
           grid: { color: 'rgba(255,255,255,0.05)' },
           ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
-          min: 0,
-          suggestedMax: hasData ? undefined : 10000
+          min: 0, suggestedMax: hasData ? undefined : 10000
         }
       }
     }
@@ -2848,20 +2615,14 @@ function drawRing(id, pct, color, lineWidth = 8) {
   const size = el.width;
   const cx = size / 2, cy = size / 2, r = size / 2 - lineWidth;
   ctx.clearRect(0, 0, size, size);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-  ctx.lineWidth = lineWidth;
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = lineWidth; ctx.stroke();
 
   const angle = pct === null ? 0.4 : (Math.max(0, Math.min(100, pct)) / 100) * 2 * Math.PI;
   if (angle > 0) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + angle);
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + angle);
     ctx.strokeStyle = pct === null ? color + '33' : color;
-    ctx.lineWidth = lineWidth;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+    ctx.lineWidth = lineWidth; ctx.lineCap = 'round'; ctx.stroke();
   }
 }
 
@@ -2895,24 +2656,20 @@ function renderAnalyticsSection() {
       labels,
       datasets: [{
         data: totals,
-        backgroundColor: hasData ? 'rgba(0,229,255,0.35)' : 'rgba(26,86,219,0.08)',
-        borderColor: hasData ? '#00e5ff' : 'rgba(26,86,219,0.2)',
-        borderWidth: 1,
-        borderRadius: 6,
+        backgroundColor: hasData ? 'rgba(0,229,255,0.35)' : 'rgba(37,99,235,0.08)',
+        borderColor: hasData ? '#00e5ff' : 'rgba(37,99,235,0.2)',
+        borderWidth: 1, borderRadius: 6,
       }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
+      responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false }, tooltip: { enabled: hasData } },
       scales: {
         x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
         y: {
           grid: { color: 'rgba(255,255,255,0.05)' },
           ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
-          min: 0,
-          suggestedMax: hasData ? undefined : 10000
+          min: 0, suggestedMax: hasData ? undefined : 10000
         }
       }
     }

@@ -8,9 +8,16 @@
 <link rel="stylesheet" href="/static/css/style.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 </head>
 <body>
+
+<div id="scroll-progress"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<canvas id="bg-canvas"></canvas>
 
 <nav class="navbar scrolled" id="navbar">
   <div class="nav-container">
@@ -25,28 +32,37 @@
       <li><a href="/track" class="nav-link active">My Orders</a></li>
     </ul>
     <div class="nav-actions">
+      <a href="/order" class="btn-nav-cta">New Order</a>
       <button class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
-      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </nav>
 
-<div class="page-hero">
-  <span class="section-tag">Customer Order List</span>
-  <h1>Track Your <span class="accent-text">Orders</span></h1>
-  <p>Check your order status and see the Expected Project Completion Date set by our team once accepted.</p>
+<div class="page-hero" data-aos="fade-up">
+  <span class="section-tag">Live Telemetry Portal</span>
+  <h1>Track Your <span class="gradient-text">Orders</span></h1>
+  <p>Inspect real-time project milestones, team updates, and the Expected Completion Date assigned by our engineers.</p>
 </div>
 
 <section class="form-section">
-  <div class="form-container" style="max-width:720px;">
+  <div class="form-container" style="max-width:740px;">
 
     <!-- Track by Order ID -->
-    <div class="glass-form" style="margin-bottom:1.75rem;">
-      <h3 style="font-size:1.1rem;margin-bottom:1rem;">Track by Order ID</h3>
+    <div class="glass-form spotlight-card" style="margin-bottom:1.75rem;" data-aos="fade-up">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+        <div class="capability-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:1.1rem;margin:0;">Track by Order ID</h3>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Instant lookup for any NL-XXXXXX order</p>
+        </div>
+      </div>
       <form id="track-form" style="display:flex;gap:0.9rem;align-items:flex-end;flex-wrap:wrap;">
         <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
-          <label for="track-id">Order ID</label>
-          <input type="text" id="track-id" placeholder="e.g. NL-123456" style="text-transform:uppercase;letter-spacing:0.08em;"/>
+          <label for="track-id">Your Order ID</label>
+          <input type="text" id="track-id" class="mono" placeholder="e.g. NL-123456" style="text-transform:uppercase;letter-spacing:0.08em;font-weight:700;"/>
         </div>
         <button type="submit" class="btn-primary" style="padding:0.78rem 1.5rem;">Track Order</button>
       </form>
@@ -54,10 +70,17 @@
     </div>
 
     <!-- Customer Order List by Email -->
-    <div class="glass-form">
-      <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">View Your Full Order List</h3>
-      <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:1.15rem;">Enter the email address you used when placing your order(s) to view all of them.</p>
-      <form id="email-track-form" style="display:flex;gap:0.9rem;align-items:flex-end;flex-wrap:wrap;">
+    <div class="glass-form spotlight-card" data-aos="fade-up" data-aos-delay="120">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+        <div class="capability-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:1.1rem;margin:0;">View All Your Orders</h3>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Fetch every order linked to your email address</p>
+        </div>
+      </div>
+      <form id="email-track-form" style="display:flex;gap:0.9rem;align-items:flex-end;flex-wrap:wrap;margin-top:1rem;">
         <div class="form-group" style="flex:1;min-width:220px;margin-bottom:0;">
           <label for="customer-email">Your Email Address</label>
           <input type="email" id="customer-email" placeholder="your@email.com" required/>
@@ -67,13 +90,20 @@
       <div id="customer-orders-list" style="display:none;margin-top:1.5rem;"></div>
     </div>
 
+    <!-- Help box -->
+    <div style="margin-top:1.5rem;padding:1.25rem;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.22);border-radius:12px;font-size:0.88rem;color:var(--text-secondary);" data-aos="fade-up" data-aos-delay="220">
+      <strong style="color:var(--aqua);">Need assistance?</strong> Reach our engineering team at
+      <a href="mailto:nexorainnovationshub@gmail.com" style="color:var(--aqua);text-decoration:none;font-weight:600;">nexorainnovationshub@gmail.com</a>
+      or call <a href="tel:+917017096272" class="mono" style="color:var(--aqua);text-decoration:none;font-weight:600;">+91 7017096272</a>
+    </div>
+
   </div>
 </section>
 
 <footer class="footer">
   <div class="container">
     <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--accent-primary);text-decoration:none;font-weight:600;">← Back to Home</a></p>
+      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--aqua);text-decoration:none;font-weight:600;">← Back to Home</a></p>
     </div>
   </div>
 </footer>

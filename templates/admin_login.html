@@ -3,284 +3,339 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Admin Login – Nexora Labs</title>
+<title>Admin Auth Console – Nexora Labs</title>
 <link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --navy-900: #020b18;
-  --navy-800: #061222;
-  --blue-royal: #1a56db;
-  --blue-bright: #2563eb;
+  --bg-900: #020814;
+  --bg-800: #061124;
+  --blue: #2563eb;
+  --blue-bright: #3b82f6;
   --aqua: #00e5ff;
+  --purple: #7c3aed;
   --red: #ef4444;
   --green: #10b981;
-  --text-primary: #f0f9ff;
+  --amber: #f59e0b;
+  --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #475569;
-  --glass-bg: rgba(255,255,255,0.03);
-  --glass-border: rgba(255,255,255,0.08);
-  --radius: 16px;
+  --text-muted: #64748b;
+  --glass-bg: rgba(6, 17, 36, 0.84);
+  --glass-border: rgba(148, 163, 184, 0.14);
+  --aqua-border: rgba(0, 229, 255, 0.25);
+  --radius: 18px;
   --radius-sm: 10px;
-  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: var(--navy-900);
+  font-family: var(--font-body);
+  background: var(--bg-900);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.02em; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
+.mono { font-family: var(--font-mono); }
 
-/* Animated background grid */
+/* Architectural Cyber Grid */
 body::before {
   content: '';
   position: fixed; inset: 0;
   background-image:
-    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
+    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
   pointer-events: none; z-index: 0;
 }
 
-/* Orbs */
-.orb {
-  position: fixed; border-radius: 50%; filter: blur(100px);
+#auth-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 0;
+}
+
+.cursor-spotlight {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 40%), rgba(0, 229, 255, 0.06), transparent 60%);
+}
+
+.orb {
+  position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0;
   animation: orb-drift 20s ease-in-out infinite;
 }
-.orb-1 { width: 600px; height: 600px; background: rgba(26,86,219,0.12); top: -200px; left: -100px; }
-.orb-2 { width: 400px; height: 400px; background: rgba(0,229,255,0.08); bottom: 100px; right: -100px; animation-delay: -7s; }
-.orb-3 { width: 300px; height: 300px; background: rgba(124,58,237,0.08); top: 50%; left: 40%; animation-delay: -14s; }
-
+.orb-1 { width: 580px; height: 580px; background: rgba(37, 99, 235, 0.12); top: -180px; left: -120px; }
+.orb-2 { width: 420px; height: 420px; background: rgba(0, 229, 255, 0.08); bottom: 60px; right: -100px; animation-delay: -7s; }
+.orb-3 { width: 320px; height: 320px; background: rgba(124, 58, 237, 0.09); top: 48%; left: 42%; animation-delay: -14s; }
 @keyframes orb-drift {
   0%, 100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(30px,-20px) scale(1.05); }
-  66% { transform: translate(-20px,30px) scale(0.95); }
+  33% { transform: translate(28px,-18px) scale(1.05); }
+  66% { transform: translate(-18px,26px) scale(0.95); }
 }
 
-/* Login Page */
 .login-page {
   min-height: 100vh;
   display: flex; align-items: center; justify-content: center;
   position: relative; z-index: 10; padding: 28px 16px;
 }
 
-.login-container {
-  position: relative; z-index: 1;
-  width: 100%; max-width: 470px;
-}
+.login-container { width: 100%; max-width: 490px; position: relative; z-index: 1; }
 
-.login-logo { text-align: center; margin-bottom: 28px; }
-.login-logo .logo-mark {
-  display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px;
+.telemetry-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: fit-content; margin: 0 auto 20px;
+  padding: 5px 14px; border-radius: 999px;
+  background: rgba(0, 229, 255, 0.07); border: 1px solid var(--aqua-border);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--aqua);
+  letter-spacing: 0.06em;
 }
+.telemetry-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 8px var(--green); animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.35); } }
+
+.login-logo { text-align: center; margin-bottom: 24px; }
+.login-logo .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .logo-icon {
-  width: 52px; height: 52px;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(0,229,255,0.35);
-  box-shadow: 0 0 24px rgba(0,229,255,0.4);
-  animation: pulse-glow 3s ease-in-out infinite;
-  flex-shrink: 0;
+  width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.35);
+  animation: pulse-glow 3s ease-in-out infinite; flex-shrink: 0;
 }
 .logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 24px rgba(0,229,255,0.4); }
-  50% { box-shadow: 0 0 40px rgba(0,229,255,0.7); }
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.32); }
+  50% { box-shadow: 0 0 36px rgba(0, 229, 255, 0.6); }
 }
 .logo-text {
-  font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #fff 30%, var(--aqua));
+  font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #fff 35%, var(--aqua));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 .login-logo p {
-  color: var(--text-secondary); font-size: 13px;
+  color: var(--text-secondary); font-size: 12px; font-family: var(--font-mono);
   letter-spacing: 2px; text-transform: uppercase;
 }
 
 .login-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 32px;
-  backdrop-filter: blur(20px);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  padding: 30px;
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 229, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.login-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--aqua), var(--blue-bright), transparent);
+}
+.login-card:hover {
+  border-color: rgba(0, 229, 255, 0.24);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(0, 229, 255, 0.08);
 }
 
 /* Mode Tabs */
 .auth-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  background: rgba(2, 8, 20, 0.65); border: 1px solid var(--glass-border);
   padding: 5px; border-radius: 12px; margin-bottom: 24px;
 }
 .auth-tab {
-  padding: 9px 10px; border: none; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
   background: transparent; color: var(--text-secondary);
-  font-size: 12px; font-weight: 600; font-family: inherit;
-  transition: var(--transition);
+  font-size: 12px; font-weight: 600; font-family: inherit; transition: var(--transition);
 }
-.auth-tab:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.auth-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
 .auth-tab.active {
-  background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
-  color: #fff; box-shadow: 0 4px 14px rgba(26,86,219,0.4);
+  background: linear-gradient(135deg, var(--blue), #1d4ed8);
+  border-color: rgba(0, 229, 255, 0.35);
+  color: #fff; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
 }
 .auth-tab.danger-tab.active {
   background: linear-gradient(135deg, #b91c1c, #ef4444);
-  box-shadow: 0 4px 14px rgba(239,68,68,0.35);
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
 }
 
-.auth-panel { display: none; }
+.auth-panel { display: none; animation: fadeSlide 0.25s ease; }
 .auth-panel.active { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .login-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-.login-card p.sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; line-height: 1.5; }
+.login-card p.sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; line-height: 1.55; }
 
 .form-group { margin-bottom: 16px; }
 .form-group label {
   display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary);
-  letter-spacing: 0.6px; margin-bottom: 7px; text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 7px; text-transform: uppercase;
 }
 .input-wrap { position: relative; }
 .input-wrap .input-icon {
-  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-  color: var(--text-muted); font-size: 15px; pointer-events: none; transition: var(--transition);
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); display: flex; align-items: center; pointer-events: none; transition: var(--transition);
 }
 .form-group input, .form-group select {
-  width: 100%;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
+  width: 100%; background: rgba(2, 8, 20, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: var(--radius-sm);
-  padding: 12px 14px 12px 42px;
+  padding: 12px 14px 12px 40px;
   color: var(--text-primary); font-size: 14px; outline: none;
   transition: var(--transition); font-family: inherit;
 }
-.form-group select { padding-left: 14px; }
-.form-group select option { background: var(--navy-800); color: var(--text-primary); }
 .form-group input::placeholder { color: var(--text-muted); }
-.form-group input:focus, .form-group select:focus {
-  border-color: var(--aqua); background: rgba(0,229,255,0.04);
-  box-shadow: 0 0 0 3px rgba(0,229,255,0.1), 0 0 20px rgba(0,229,255,0.1);
+.form-group input:focus {
+  border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.04);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
 }
 .input-wrap:focus-within .input-icon { color: var(--aqua); }
 
+.pwd-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; padding: 4px; transition: var(--transition);
+}
+.pwd-toggle:hover { color: var(--aqua); }
+
 .divider-label {
-  font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: var(--aqua); margin: 14px 0 12px; padding-top: 12px;
-  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--aqua); margin: 16px 0 12px; padding-top: 14px;
+  border-top: 1px solid var(--glass-border);
 }
 
 .btn-login {
   width: 100%; padding: 13px;
-  background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
-  border: none; border-radius: var(--radius-sm);
-  color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
-  letter-spacing: 0.4px; margin-top: 6px; position: relative;
-  overflow: hidden; transition: var(--transition);
-  box-shadow: 0 4px 20px rgba(26,86,219,0.4); font-family: inherit;
+  background: linear-gradient(135deg, var(--blue), #1d4ed8);
+  border: 1px solid rgba(59, 130, 246, 0.55); border-radius: var(--radius-sm);
+  color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  letter-spacing: 0.3px; margin-top: 6px; position: relative; overflow: hidden;
+  transition: var(--transition); box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+  font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,86,219,0.6); }
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37, 99, 235, 0.6); border-color: rgba(0, 229, 255, 0.5); }
 .btn-login:active { transform: translateY(0); }
 .btn-danger {
   background: linear-gradient(135deg, #b91c1c, #ef4444);
-  box-shadow: 0 4px 20px rgba(239,68,68,0.35);
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
 }
-.btn-danger:hover { box-shadow: 0 8px 30px rgba(239,68,68,0.55); }
+.btn-danger:hover { box-shadow: 0 8px 30px rgba(239, 68, 68, 0.55); border-color: #fca5a5; }
+
 .btn-secondary-mini {
-  padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0,229,255,0.25);
-  background: rgba(0,229,255,0.08); color: var(--aqua);
-  font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
-  transition: var(--transition); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 8px; border: 1px solid var(--aqua-border);
+  background: rgba(0, 229, 255, 0.08); color: var(--aqua);
+  font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition);
 }
-.btn-secondary-mini:hover { background: rgba(0,229,255,0.18); }
+.btn-secondary-mini:hover { background: rgba(0, 229, 255, 0.18); }
 
 .status-msg {
   font-size: 13px; margin-top: 14px; text-align: center;
   display: none; border-radius: var(--radius-sm); padding: 10px 12px; line-height: 1.5;
 }
-.status-msg.error {
-  color: var(--red); background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
-}
-.status-msg.success {
-  color: var(--green); background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25);
-}
+.status-msg.error { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
+.status-msg.success { color: #6ee7b7; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); }
 
-.admin-chip-list {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
-}
+.admin-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .admin-chip {
-  font-size: 12px; padding: 5px 10px; border-radius: 20px; cursor: pointer;
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
-  color: var(--text-primary); transition: var(--transition);
+  font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+  color: var(--text-primary); transition: var(--transition); font-family: inherit;
 }
-.admin-chip:hover { border-color: var(--red); color: #fca5a5; }
+.admin-chip:hover { border-color: var(--red); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
 
 .restricted-notice {
-  margin-top: 20px; padding: 13px;
-  background: rgba(255,165,0,0.06); border: 1px solid rgba(255,165,0,0.15);
-  border-radius: var(--radius-sm); text-align: center;
+  margin-top: 18px; padding: 12px 14px;
+  background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-.restricted-notice p { color: #f59e0b; font-size: 12px; }
+.restricted-notice p { color: var(--amber); font-size: 12px; font-weight: 500; }
 
 .back-link { text-align: center; margin-top: 18px; }
 .back-link a {
-  color: var(--text-secondary); font-size: 14px; text-decoration: none;
-  transition: var(--transition);
+  color: var(--text-secondary); font-size: 13px; text-decoration: none;
+  transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
 }
 .back-link a:hover { color: var(--aqua); }
 
 .spinner {
-  width: 15px; height: 15px;
-  border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
-  border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle;
+  width: 15px; height: 15px; border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--navy-800); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-track { background: var(--bg-800); }
+::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.18); border-radius: 3px; }
 </style>
 </head>
 <body>
 
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
 <div class="orb orb-3"></div>
+<canvas id="auth-canvas"></canvas>
 
 <div class="login-page">
   <div class="login-container">
+
+    <div class="telemetry-bar">
+      <span class="telemetry-dot"></span>
+      NEXORA AUTH GATEWAY • SHARED CONTROL ACCESS
+    </div>
+
     <div class="login-logo">
       <div class="logo-mark">
         <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
-        <span class="logo-text">Nexora</span>
+        <span class="logo-text">NEXORA LABS</span>
       </div>
-      <p>Admin Control Center</p>
+      <p>Executive Control Center</p>
     </div>
 
     <div class="login-card">
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" onclick="switchAuthTab('signin', this)">🔑 Sign In</button>
-        <button type="button" class="auth-tab" onclick="switchAuthTab('add', this)">➕ Add Admin</button>
-        <button type="button" class="auth-tab danger-tab" onclick="switchAuthTab('delete', this)">🗑 Delete Admin</button>
+        <button type="button" class="auth-tab active" onclick="switchAuthTab('signin', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Sign In
+        </button>
+        <button type="button" class="auth-tab" onclick="switchAuthTab('add', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Add Admin
+        </button>
+        <button type="button" class="auth-tab danger-tab" onclick="switchAuthTab('delete', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Delete
+        </button>
       </div>
 
       <!-- SIGN IN PANEL -->
       <div class="auth-panel active" id="panel-signin">
-        <h2>Welcome back</h2>
-        <p class="sub">Sign in with your admin username & password. All admins share the same Nexora dashboard data.</p>
+        <h2>Authenticate Session</h2>
+        <p class="sub">Sign in with your administrator credentials. All authorized admins operate on the same live Nexora workspace.</p>
 
         <form id="login-form" novalidate>
           <div class="form-group">
             <label for="username">Admin Username</label>
             <div class="input-wrap">
               <input type="text" id="username" name="username" placeholder="Enter admin username" autocomplete="username" required/>
-              <span class="input-icon">👤</span>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
             </div>
           </div>
 
@@ -288,35 +343,45 @@ body::before {
             <label for="password">Password</label>
             <div class="input-wrap">
               <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:44px;"/>
-              <span class="input-icon">🔒</span>
-              <button type="button" onclick="togglePwd('password')" aria-label="Toggle password visibility" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('password')" aria-label="Toggle password visibility">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
           </div>
 
-          <button type="submit" class="btn-login">Sign In to Dashboard →</button>
+          <button type="submit" class="btn-login">Sign In to Control Center →</button>
           <div class="status-msg error" id="login-msg"></div>
         </form>
       </div>
 
       <!-- ADD ADMIN PANEL -->
       <div class="auth-panel" id="panel-add">
-        <h2>Add New Admin</h2>
-        <p class="sub">Verify with an existing admin to create another admin account with shared dashboard access.</p>
+        <h2>Provision Admin Account</h2>
+        <p class="sub">Authorize with an existing admin account to create a new administrator with shared dashboard access.</p>
 
         <form id="add-admin-form" novalidate>
           <div class="form-group">
-            <label for="add-auth-user">Existing Admin Username</label>
+            <label for="add-auth-user">Authorizing Admin Username</label>
             <div class="input-wrap">
               <input type="text" id="add-auth-user" placeholder="e.g. Tanmay Mittal" required/>
-              <span class="input-icon">🛡</span>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
             </div>
           </div>
           <div class="form-group">
-            <label for="add-auth-pass">Existing Admin Password</label>
+            <label for="add-auth-pass">Authorizing Admin Password</label>
             <div class="input-wrap">
               <input type="password" id="add-auth-pass" placeholder="Enter existing admin password" required style="padding-right:44px;"/>
-              <span class="input-icon">🔑</span>
-              <button type="button" onclick="togglePwd('add-auth-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              </span>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('add-auth-pass')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
           </div>
 
@@ -326,48 +391,60 @@ body::before {
             <label for="add-new-user">New Admin Username</label>
             <div class="input-wrap">
               <input type="text" id="add-new-user" placeholder="Min 3 characters" minlength="3" required/>
-              <span class="input-icon">👤</span>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
             </div>
           </div>
           <div class="form-group">
             <label for="add-new-pass">New Admin Password</label>
             <div class="input-wrap">
               <input type="password" id="add-new-pass" placeholder="Min 6 characters" minlength="6" required style="padding-right:44px;"/>
-              <span class="input-icon">🔒</span>
-              <button type="button" onclick="togglePwd('add-new-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('add-new-pass')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
           </div>
 
-          <button type="submit" class="btn-login">➕ Add Admin Account</button>
+          <button type="submit" class="btn-login">Create Admin Account</button>
           <div class="status-msg" id="add-msg"></div>
         </form>
       </div>
 
       <!-- DELETE ADMIN PANEL -->
       <div class="auth-panel" id="panel-delete">
-        <h2>Delete Admin</h2>
-        <p class="sub">Verify with an admin account, then choose or type the admin username to delete.</p>
+        <h2>Revoke Admin Account</h2>
+        <p class="sub">Verify with an authorizing admin, then select or enter the target username to remove permanently.</p>
 
         <form id="delete-admin-form" novalidate>
           <div class="form-group">
             <label for="del-auth-user">Authorizing Admin Username</label>
             <div class="input-wrap">
               <input type="text" id="del-auth-user" placeholder="e.g. Tanmay Mittal" required/>
-              <span class="input-icon">🛡</span>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
             </div>
           </div>
           <div class="form-group">
             <label for="del-auth-pass">Authorizing Admin Password</label>
             <div class="input-wrap">
               <input type="password" id="del-auth-pass" placeholder="Enter your password" required style="padding-right:44px;"/>
-              <span class="input-icon">🔑</span>
-              <button type="button" onclick="togglePwd('del-auth-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              </span>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('del-auth-pass')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--aqua);">Target Admin</span>
-            <button type="button" class="btn-secondary-mini" onclick="loadAdminChips()">🔍 Load Admin List</button>
+            <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--aqua);">Target Admin</span>
+            <button type="button" class="btn-secondary-mini" onclick="loadAdminChips()">Load Admin List</button>
           </div>
 
           <div class="admin-chip-list" id="del-admin-chips"></div>
@@ -375,29 +452,70 @@ body::before {
           <div class="form-group">
             <label for="del-target-user">Admin Username to Delete</label>
             <div class="input-wrap">
-              <input type="text" id="del-target-user" placeholder="Click a chip above or enter username" required/>
-              <span class="input-icon">🗑</span>
+              <input type="text" id="del-target-user" placeholder="Click a chip above or type username" required/>
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </span>
             </div>
           </div>
 
-          <button type="submit" class="btn-login btn-danger">🗑 Delete Admin Account</button>
+          <button type="submit" class="btn-login btn-danger">Delete Admin Account</button>
           <div class="status-msg" id="del-msg"></div>
         </form>
       </div>
     </div>
 
     <div class="restricted-notice">
-      <p>🔒 Restricted Access — Auto-locks when admin page is closed</p>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <p>Restricted Session — Auto-locks when admin tab closes</p>
     </div>
 
     <div class="back-link">
-      <a href="/">← Back to Public Website</a>
+      <a href="/">← Return to Public Website</a>
     </div>
   </div>
 </div>
 
 <script>
 sessionStorage.removeItem('nexora_admin_tab');
+
+// Spotlight & Neural Canvas
+const sp = document.getElementById('cursorSpotlight');
+document.addEventListener('mousemove', e => {
+  if (sp) { sp.style.setProperty('--mx', e.clientX + 'px'); sp.style.setProperty('--my', e.clientY + 'px'); }
+}, { passive: true });
+
+(function () {
+  const c = document.getElementById('auth-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  const pts = Array.from({ length: 42 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 1.6 + 1
+  }));
+  window.addEventListener('resize', () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; });
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,229,255,0.4)'; ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
+        if (d < 130) {
+          ctx.strokeStyle = `rgba(0,229,255,${(1 - d / 130) * 0.16})`;
+          ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
 
 function togglePwd(id) {
   const inp = document.getElementById(id);
@@ -423,7 +541,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button[type=submit]');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Signing in...';
+  btn.innerHTML = '<span class="spinner"></span> Authenticating...';
 
   try {
     const res = await fetch('/admin/login', {
@@ -437,17 +555,17 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     const json = await res.json();
     if (json.success) {
       sessionStorage.setItem('nexora_admin_tab', 'unlocked');
-      showMsg('login-msg', '✅ Login successful! Redirecting...', true);
-      setTimeout(() => location.href = '/admin', 450);
+      showMsg('login-msg', 'Authenticated! Entering Control Center...', true);
+      setTimeout(() => location.href = '/admin', 420);
     } else {
-      showMsg('login-msg', '⚠ ' + (json.message || 'Invalid credentials.'), false);
+      showMsg('login-msg', json.message || 'Invalid credentials.', false);
       btn.disabled = false;
-      btn.textContent = 'Sign In to Dashboard →';
+      btn.textContent = 'Sign In to Control Center →';
     }
   } catch {
     showMsg('login-msg', 'Network error. Please try again.', false);
     btn.disabled = false;
-    btn.textContent = 'Sign In to Dashboard →';
+    btn.textContent = 'Sign In to Control Center →';
   }
 });
 
@@ -471,17 +589,17 @@ document.getElementById('add-admin-form').addEventListener('submit', async (e) =
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      showMsg('add-msg', '✅ ' + json.message, true);
+      showMsg('add-msg', json.message, true);
       document.getElementById('add-new-user').value = '';
       document.getElementById('add-new-pass').value = '';
     } else {
-      showMsg('add-msg', '⚠ ' + (json.message || 'Could not add admin.'), false);
+      showMsg('add-msg', json.message || 'Could not add admin.', false);
     }
   } catch {
     showMsg('add-msg', 'Network error. Please ensure server is running.', false);
   } finally {
     btn.disabled = false;
-    btn.textContent = '➕ Add Admin Account';
+    btn.textContent = 'Create Admin Account';
   }
 });
 
@@ -490,7 +608,7 @@ async function loadAdminChips() {
   const auth_username = document.getElementById('del-auth-user').value.trim();
   const auth_password = document.getElementById('del-auth-pass').value;
   if (!auth_username || !auth_password) {
-    showMsg('del-msg', '⚠ Enter Authorizing Admin Username & Password first.', false);
+    showMsg('del-msg', 'Enter Authorizing Admin Username & Password first.', false);
     return;
   }
   try {
@@ -501,12 +619,12 @@ async function loadAdminChips() {
     });
     const json = await res.json();
     if (!res.ok || !json.success) {
-      showMsg('del-msg', '⚠ ' + (json.message || 'Authorization failed.'), false);
+      showMsg('del-msg', json.message || 'Authorization failed.', false);
       return;
     }
     const listEl = document.getElementById('del-admin-chips');
     listEl.innerHTML = json.admins.map(a =>
-      `<button type="button" class="admin-chip" onclick="document.getElementById('del-target-user').value='${a.username.replace(/'/g, "\\'")}'">👤 ${a.username}</button>`
+      `<button type="button" class="admin-chip" onclick="document.getElementById('del-target-user').value='${a.username.replace(/'/g, "\\'")}'">@${a.username}</button>`
     ).join('');
     document.getElementById('del-msg').style.display = 'none';
   } catch {
@@ -519,7 +637,7 @@ document.getElementById('delete-admin-form').addEventListener('submit', async (e
   e.preventDefault();
   const target = document.getElementById('del-target-user').value.trim();
   if (!target) {
-    showMsg('del-msg', '⚠ Enter the admin username to delete.', false);
+    showMsg('del-msg', 'Enter the admin username to delete.', false);
     return;
   }
   if (!confirm(`Delete admin account "${target}" permanently?`)) return;
@@ -540,17 +658,17 @@ document.getElementById('delete-admin-form').addEventListener('submit', async (e
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      showMsg('del-msg', '✅ ' + json.message, true);
+      showMsg('del-msg', json.message, true);
       document.getElementById('del-target-user').value = '';
       loadAdminChips();
     } else {
-      showMsg('del-msg', '⚠ ' + (json.message || 'Could not delete admin.'), false);
+      showMsg('del-msg', json.message || 'Could not delete admin.', false);
     }
   } catch {
     showMsg('del-msg', 'Network error. Please ensure server is running.', false);
   } finally {
     btn.disabled = false;
-    btn.textContent = '🗑 Delete Admin Account';
+    btn.textContent = 'Delete Admin Account';
   }
 });
 
