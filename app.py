@@ -345,6 +345,11 @@ def track():
     return render_template('track.html')
 
 
+@app.route('/google1213d62f2cebf45a.html')
+def google_verification():
+    return 'google-site-verification: google1213d62f2cebf45a.html'
+
+
 # ═════════════════════════════════════════════
 #  ENQUIRY API
 # ═════════════════════════════════════════════
