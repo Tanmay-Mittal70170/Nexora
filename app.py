@@ -21,8 +21,9 @@ from flask import (
     url_for, session, jsonify
 )
 from werkzeug.security import generate_password_hash, check_password_hash
-import mysql.connector
-from mysql.connector import Error
+import psycopg2
+import psycopg2.extras
+from psycopg2 import Error
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -37,22 +38,13 @@ app.secret_key = os.environ.get('SECRET_KEY', 'nexora-labs-secret-key-2026-chang
 app.config['SESSION_PERMANENT'] = False
 
 # ─────────────────────────────────────────────
-#  MySQL Configuration (XAMPP default / .env override)
+#  PostgreSQL Configuration (Supabase / .env override)
 # ─────────────────────────────────────────────
 DB_HOST = os.environ.get('DB_HOST', 'localhost')
-DB_PORT = int(os.environ.get('DB_PORT', 3306))
-DB_USER = os.environ.get('DB_USER', 'root')
-DB_PASS = os.environ.get('DB_PASS', 'Tanmay@123')
-DB_NAME = os.environ.get('DB_NAME', 'nexora_db')
-
-DB_CONFIG = {
-    'host': DB_HOST,
-    'port': DB_PORT,
-    'user': DB_USER,
-    'password': DB_PASS,
-    'database': DB_NAME,
-    'autocommit': True,
-}
+DB_PORT = int(os.environ.get('DB_PORT', 5432))
+DB_USER = os.environ.get('DB_USER', 'postgres')
+DB_PASS = os.environ.get('DB_PASS', '')
+DB_NAME = os.environ.get('DB_NAME', 'postgres')
 
 # ─────────────────────────────────────────────
 #  Email Configuration
@@ -71,14 +63,17 @@ DEFAULT_ADMIN_PASS = 'Tanmay@123'
 LAST_DB_ERROR = ""
 
 
-def get_db(use_db=True):
-    """Return a fresh MySQL connection."""
+def get_db():
+    """Return a fresh PostgreSQL connection."""
     global LAST_DB_ERROR
-    cfg = dict(DB_CONFIG)
-    if not use_db:
-        cfg.pop('database', None)
     try:
-        conn = mysql.connector.connect(**cfg)
+        conn = psycopg2.connect(
+            host=DB_HOST,
+            port=DB_PORT,
+            user=DB_USER,
+            password=DB_PASS,
+            dbname=DB_NAME
+        )
         LAST_DB_ERROR = ""
         return conn
     except Error as e:
@@ -93,14 +88,24 @@ def query_db(sql, args=(), one=False, commit=False):
     if not conn:
         return None
     try:
-        cur = conn.cursor(dictionary=True)
+        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(sql, args)
         if commit:
             conn.commit()
-            return cur.lastrowid
+            try:
+                row = cur.fetchone()
+                if row is not None:
+                    return dict(row).get('id', cur.rowcount)
+            except psycopg2.ProgrammingError:
+                pass
+            return cur.rowcount
         return cur.fetchone() if one else cur.fetchall()
     except Error as e:
         print(f"[QUERY ERROR] {e}")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
         return None
     finally:
         conn.close()
@@ -110,30 +115,16 @@ def query_db(sql, args=(), one=False, commit=False):
 #  INIT DATABASE ON STARTUP
 # ═════════════════════════════════════════════
 def init_db():
-    """Auto-create database, tables, and default admin if missing."""
-    root_conn = get_db(use_db=False)
-    if not root_conn:
-        print("[WARNING] Cannot connect to MySQL. Start XAMPP MySQL (or check DB_CONFIG)!")
-        return
-    try:
-        rcur = root_conn.cursor()
-        rcur.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        )
-        root_conn.commit()
-    except Error as e:
-        print(f"[DB CREATE ERROR] {e}")
-    finally:
-        root_conn.close()
-
+    """Auto-create tables and default admin if missing."""
     conn = get_db()
     if not conn:
+        print("[WARNING] Cannot connect to PostgreSQL. Check DB_CONFIG!")
         return
     try:
         cur = conn.cursor()
         cur.execute("""
             CREATE TABLE IF NOT EXISTS admin (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 username VARCHAR(100) NOT NULL UNIQUE,
                 password VARCHAR(255) NOT NULL,
                 full_name VARCHAR(150) DEFAULT '',
@@ -147,25 +138,28 @@ def init_db():
             ('email', "VARCHAR(200) DEFAULT ''"),
             ('phone', "VARCHAR(30) DEFAULT ''"),
         ]:
-            cur.execute("SHOW COLUMNS FROM admin LIKE %s", (col_name,))
+            cur.execute("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_name='admin' AND column_name=%s
+            """, (col_name,))
             if not cur.fetchone():
                 cur.execute(f"ALTER TABLE admin ADD COLUMN {col_name} {col_def}")
         cur.execute("""
             CREATE TABLE IF NOT EXISTS enquiries (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 name VARCHAR(150) NOT NULL,
                 email VARCHAR(200) NOT NULL,
                 phone VARCHAR(20) NOT NULL,
                 service VARCHAR(100) DEFAULT 'General',
                 subject VARCHAR(255) DEFAULT '',
                 message TEXT NOT NULL,
-                status ENUM('new','read','replied') DEFAULT 'new',
+                status VARCHAR(10) DEFAULT 'new' CHECK (status IN ('new','read','replied')),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         cur.execute("""
             CREATE TABLE IF NOT EXISTS orders (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 order_id VARCHAR(20) NOT NULL UNIQUE,
                 name VARCHAR(150) NOT NULL,
                 email VARCHAR(200) NOT NULL,
@@ -174,47 +168,47 @@ def init_db():
                 project_details TEXT NOT NULL,
                 budget VARCHAR(100) DEFAULT 'To be discussed',
                 timeline VARCHAR(100) DEFAULT 'To be discussed',
-                status ENUM('pending','accepted','inprogress','completed','rejected') DEFAULT 'pending',
+                status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','accepted','inprogress','completed','rejected')),
                 expected_completion_date DATE DEFAULT NULL,
                 admin_notes TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         cur.execute("""
             CREATE TABLE IF NOT EXISTS clients (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 institute_name VARCHAR(200) NOT NULL,
                 owner_name VARCHAR(150) NOT NULL,
                 email VARCHAR(200) DEFAULT '',
                 phone VARCHAR(30) DEFAULT '',
                 location VARCHAR(150) DEFAULT '',
                 projects_count INT DEFAULT 1,
-                status ENUM('active','onboarding','completed','paused') DEFAULT 'active',
+                status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','onboarding','completed','paused')),
                 joined_date DATE DEFAULT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         cur.execute("""
             CREATE TABLE IF NOT EXISTS leads (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 institute_name VARCHAR(200) NOT NULL,
                 owner_name VARCHAR(150) NOT NULL,
                 phone VARCHAR(30) NOT NULL,
                 location VARCHAR(150) DEFAULT '',
                 source VARCHAR(100) DEFAULT 'Website',
-                status ENUM('new','contacted','proposal','converted','lost') DEFAULT 'new',
+                status VARCHAR(20) DEFAULT 'new' CHECK (status IN ('new','contacted','proposal','converted','lost')),
                 notes TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         cur.execute("""
             CREATE TABLE IF NOT EXISTS projects (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 title VARCHAR(200) NOT NULL,
                 client_name VARCHAR(150) NOT NULL,
                 service VARCHAR(100) DEFAULT 'Web Development',
-                stage ENUM('design','development','testing','delivered') DEFAULT 'design',
+                stage VARCHAR(20) DEFAULT 'design' CHECK (stage IN ('design','development','testing','delivered')),
                 due_date DATE DEFAULT NULL,
                 notes TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -222,14 +216,14 @@ def init_db():
         """)
         cur.execute("""
             CREATE TABLE IF NOT EXISTS payments (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
                 invoice_no VARCHAR(40) NOT NULL UNIQUE,
                 client_name VARCHAR(150) NOT NULL,
                 project_name VARCHAR(200) DEFAULT '',
                 amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
                 payment_date DATE DEFAULT NULL,
                 method VARCHAR(60) DEFAULT 'UPI',
-                status ENUM('paid','pending','overdue') DEFAULT 'paid',
+                status VARCHAR(10) DEFAULT 'paid' CHECK (status IN ('paid','pending','overdue')),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -239,16 +233,17 @@ def init_db():
                 full_name VARCHAR(150) DEFAULT 'Nexora Admin',
                 email VARCHAR(200) DEFAULT 'nexorainnovationshub@gmail.com',
                 phone VARCHAR(30) DEFAULT '+91 7017096272',
-                email_notifications TINYINT(1) DEFAULT 1,
-                whatsapp_alerts TINYINT(1) DEFAULT 0,
-                two_factor_auth TINYINT(1) DEFAULT 0,
-                new_lead_alerts TINYINT(1) DEFAULT 1,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                email_notifications SMALLINT DEFAULT 1,
+                whatsapp_alerts SMALLINT DEFAULT 0,
+                two_factor_auth SMALLINT DEFAULT 0,
+                new_lead_alerts SMALLINT DEFAULT 1,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         cur.execute("""
-            INSERT IGNORE INTO admin_settings (id, full_name, email, phone)
+            INSERT INTO admin_settings (id, full_name, email, phone)
             VALUES (1, 'Nexora Admin', 'nexorainnovationshub@gmail.com', '+91 7017096272')
+            ON CONFLICT (id) DO NOTHING
         """)
         conn.commit()
 
@@ -273,9 +268,13 @@ def init_db():
                 cur.execute("UPDATE admin SET full_name = %s WHERE id = %s", (DEFAULT_ADMIN_USER, row[0]))
             conn.commit()
 
-        print("[✓] MySQL database & tables ready!")
+        print("[✓] PostgreSQL database & tables ready!")
     except Error as e:
         print(f"[DB INIT ERROR] {e}")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
     finally:
         conn.close()
 
@@ -363,7 +362,7 @@ def submit_enquiry():
         return jsonify({'success': False, 'message': 'Please fill all required fields (Name, Email, Phone, Message).'}), 400
 
     res = query_db(
-        "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s)",
+        "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
         (name, email, phone, service, subject, message),
         commit=True
     )
@@ -413,7 +412,7 @@ def submit_order():
     res = query_db(
         """INSERT INTO orders
            (order_id,name,email,phone,service,project_details,budget,timeline)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (order_id, name, email, phone, service, project_details, budget, timeline),
         commit=True
     )
@@ -620,7 +619,7 @@ def manage_order(oid):
         ecd    = data.get('expected_completion_date') or None
         notes  = data.get('admin_notes', '')
         query_db(
-            "UPDATE orders SET status=%s, expected_completion_date=%s, admin_notes=%s WHERE id=%s",
+            "UPDATE orders SET status=%s, expected_completion_date=%s, admin_notes=%s, updated_at=CURRENT_TIMESTAMP WHERE id=%s",
             (status, ecd, notes, oid), commit=True
         )
         return jsonify({'success': True})
@@ -650,7 +649,7 @@ def admin_clients():
         return jsonify({'success': False, 'message': 'Institute name and owner name are required.'}), 400
     cid = query_db(
         """INSERT INTO clients (institute_name, owner_name, email, phone, location, projects_count, status, joined_date)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             institute_name,
             owner_name,
@@ -698,7 +697,7 @@ def admin_leads():
         return jsonify({'success': False, 'message': 'Institute name, owner name, and phone are required.'}), 400
     lid = query_db(
         """INSERT INTO leads (institute_name, owner_name, phone, location, source, status, notes)
-           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             institute_name,
             owner_name,
@@ -742,7 +741,7 @@ def admin_projects():
         return jsonify({'success': False, 'message': 'Project title and client name are required.'}), 400
     pid = query_db(
         """INSERT INTO projects (title, client_name, service, stage, due_date, notes)
-           VALUES (%s,%s,%s,%s,%s,%s)""",
+           VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             title,
             client_name,
@@ -791,7 +790,7 @@ def admin_payments():
     invoice_no = data.get('invoice_no', '').strip() or f"INV-{''.join(random.choices(string.digits, k=5))}"
     pay_id = query_db(
         """INSERT INTO payments (invoice_no, client_name, project_name, amount, payment_date, method, status)
-           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             invoice_no,
             client_name,
@@ -872,14 +871,14 @@ def admin_settings_api():
         """INSERT INTO admin_settings
                (id, full_name, email, phone, email_notifications, whatsapp_alerts, two_factor_auth, new_lead_alerts)
            VALUES (1, %s, %s, %s, %s, %s, %s, %s)
-           ON DUPLICATE KEY UPDATE
-               full_name=VALUES(full_name),
-               email=VALUES(email),
-               phone=VALUES(phone),
-               email_notifications=VALUES(email_notifications),
-               whatsapp_alerts=VALUES(whatsapp_alerts),
-               two_factor_auth=VALUES(two_factor_auth),
-               new_lead_alerts=VALUES(new_lead_alerts)""",
+           ON CONFLICT (id) DO UPDATE SET
+               full_name=EXCLUDED.full_name,
+               email=EXCLUDED.email,
+               phone=EXCLUDED.phone,
+               email_notifications=EXCLUDED.email_notifications,
+               whatsapp_alerts=EXCLUDED.whatsapp_alerts,
+               two_factor_auth=EXCLUDED.two_factor_auth,
+               new_lead_alerts=EXCLUDED.new_lead_alerts""",
         (
             full_name,
             email,
@@ -947,7 +946,7 @@ def admin_manage_add():
 
     hashed = generate_password_hash(new_pass, method='pbkdf2:sha256')
     aid = query_db(
-        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s)",
+        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (new_user, hashed, new_user, EMAIL_ADDRESS, ''),
         commit=True
     )
@@ -1007,7 +1006,7 @@ def admin_accounts_api():
 
     hashed = generate_password_hash(password, method='pbkdf2:sha256')
     aid = query_db(
-        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s)",
+        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (username, hashed, username, EMAIL_ADDRESS, ''),
         commit=True
     )
@@ -1042,7 +1041,7 @@ def reset_default_admin():
     if existing:
         query_db("UPDATE admin SET password=%s WHERE id=%s", (hashed, existing['id']), commit=True)
     else:
-        query_db("INSERT INTO admin (username, password) VALUES (%s, %s)", (DEFAULT_ADMIN_USER, hashed), commit=True)
+        query_db("INSERT INTO admin (username, password) VALUES (%s, %s) RETURNING id", (DEFAULT_ADMIN_USER, hashed), commit=True)
     print(f"[✓] Admin '{DEFAULT_ADMIN_USER}' reset with password '{DEFAULT_ADMIN_PASS}'")
 
 
