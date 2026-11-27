@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nexora Labs – Building Digital Futures</title>
+<link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="particles"></div>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/>
+      </div>
+      <span class="logo-text">NEXORA<span class="accent">LABS</span></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="nav-link active">Home</a></li>
+      <li><a href="#services" class="nav-link">Services</a></li>
+      <li><a href="#portfolio" class="nav-link">Demo Work</a></li>
+      <li><a href="#process" class="nav-link">Process</a></li>
+      <li><a href="/enquiry" class="nav-link">Enquiry</a></li>
+      <li><a href="/order" class="nav-link">Place Order</a></li>
+      <li><a href="/track" class="nav-link">My Orders</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🚀 Nexora Labs • Technology & Digital Solutions</div>
+    <h1 class="hero-title">
+      <span class="line1">Building</span>
+      <span class="line2 gradient-text">Digital Futures</span>
+      <span class="line3">For Your Business</span>
+    </h1>
+    <p class="hero-desc">
+      Nexora Labs helps coaching institutes, local businesses, and startup founders launch modern websites, AI automation, UI/UX designs, and graphic branding — online 24/7.
+    </p>
+    <div class="hero-buttons">
+      <a href="/order" class="btn-primary">⚡ Start Your Project</a>
+      <a href="#portfolio" class="btn-secondary">🔍 Explore Our Work</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-number">4</div>
+        <div class="stat-label">Core Services</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">5</div>
+        <div class="stat-label">Delivery Steps</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Portal Access</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="floating-card card-1">
+      <span class="card-icon">🌐</span>
+      <span>Web Development</span>
+    </div>
+    <div class="floating-card card-2">
+      <span class="card-icon">🤖</span>
+      <span>AI & Automation</span>
+    </div>
+    <div class="floating-card card-3">
+      <span class="card-icon">🎨</span>
+      <span>UI/UX Design</span>
+    </div>
+    <div class="floating-card card-4">
+      <span class="card-icon">✨</span>
+      <span>Graphic Design</span>
+    </div>
+    <div class="central-orb">
+      <div class="orb-ring ring-1"></div>
+      <div class="orb-ring ring-2"></div>
+      <div class="orb-ring ring-3"></div>
+      <div class="orb-core" style="padding:0;overflow:hidden;">
+        <img src="/static/images/nexora-logo.jpg" alt="Nexora" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;"/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="services">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">What We Offer</span>
+      <h2 class="section-title">Our <span class="gradient-text">Services</span></h2>
+      <p class="section-desc">Focused digital capabilities designed to take your idea from concept to launch</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card featured" data-tilt>
+        <div class="featured-badge">Core</div>
+        <div class="service-icon-wrap"><div class="service-icon">🌐</div></div>
+        <h3>Web Development</h3>
+        <p>Business websites, coaching portals, e-commerce stores, and custom web applications built for speed and security.</p>
+        <ul class="service-features">
+          <li>Starter Landing Pages</li>
+          <li>Business & Coaching Websites</li>
+          <li>E-Commerce & Dashboards</li>
+        </ul>
+        <a href="/enquiry?service=Web+Development" class="service-cta">Enquire Now →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <div class="service-icon-wrap"><div class="service-icon">🤖</div></div>
+        <h3>AI & Automation</h3>
+        <p>Smart chatbots, automated lead capture, and workflow automation tools that save hours of manual work.</p>
+        <ul class="service-features">
+          <li>AI Chatbots & Assistants</li>
+          <li>Lead Management Flows</li>
+          <li>Business Process Automation</li>
+        </ul>
+        <a href="/enquiry?service=AI+%26+Automation" class="service-cta">Enquire Now →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <div class="service-icon-wrap"><div class="service-icon">🎨</div></div>
+        <h3>UI/UX Design</h3>
+        <p>Clean, modern interfaces, wireframes, and Figma-to-website prototypes that turn visitors into customers.</p>
+        <ul class="service-features">
+          <li>Landing Page UI Design</li>
+          <li>Website Redesigns</li>
+          <li>Figma Prototyping</li>
+        </ul>
+        <a href="/enquiry?service=UI%2FUX+Design" class="service-cta">Enquire Now →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <div class="service-icon-wrap"><div class="service-icon">✨</div></div>
+        <h3>Graphic Design</h3>
+        <p>Standout visual branding, logos, social media creatives, and promotional graphics tailored to your brand.</p>
+        <ul class="service-features">
+          <li>Brand Identity & Logos</li>
+          <li>Social Media Creatives</li>
+          <li>Marketing Posters & Decks</li>
+        </ul>
+        <a href="/enquiry?service=Graphic+Design" class="service-cta">Enquire Now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo Portfolio Section (Clearly Labeled Demo Projects) -->
+<section id="portfolio" class="services" style="padding-top:3rem;">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Digital Showroom</span>
+      <h2 class="section-title">Demo <span class="gradient-text">Projects</span></h2>
+      <p class="section-desc">Concept showcase models demonstrating what Nexora Labs builds for clients</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card" data-tilt>
+        <span class="demo-badge">Demo Project</span>
+        <div class="service-icon-wrap"><div class="service-icon">🎓</div></div>
+        <h3>Coaching Institute Website</h3>
+        <p>Course catalog, batch schedules, online enquiry capture, and student registration portal concept.</p>
+        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <span class="demo-badge">Demo Project</span>
+        <div class="service-icon-wrap"><div class="service-icon">🍽️</div></div>
+        <h3>Restaurant Website</h3>
+        <p>Interactive menu showcase, table booking enquiry form, and mobile-first local discovery layout.</p>
+        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <span class="demo-badge">Demo Project</span>
+        <div class="service-icon-wrap"><div class="service-icon">🛒</div></div>
+        <h3>E-Commerce Website</h3>
+        <p>Product catalog, category filtering, cart flow, and order status tracking concept.</p>
+        <a href="/order?service=Web+Development" class="service-cta">Order Similar →</a>
+      </div>
+
+      <div class="service-card" data-tilt>
+        <span class="demo-badge">Demo Project</span>
+        <div class="service-icon-wrap"><div class="service-icon">📊</div></div>
+        <h3>Business Dashboard</h3>
+        <p>Private admin portal with enquiry management, order approval, work list, and delivery dates.</p>
+        <a href="/order?service=AI+%26+Automation" class="service-cta">Order Similar →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5-Step Process Section -->
+<section id="process" class="services" style="padding-top:3rem;">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">How We Work</span>
+      <h2 class="section-title">5-Step <span class="gradient-text">Delivery Process</span></h2>
+      <p class="section-desc">Simple, transparent workflow from enquiry to project completion</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-step">
+        <div class="process-num">01</div>
+        <h3>Enquire</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0.5rem;">Share what you want to build with your email & phone.</p>
+      </div>
+      <div class="process-step">
+        <div class="process-num">02</div>
+        <h3>Place Order</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0.5rem;">Apply for your project in our dedicated order portal.</p>
+      </div>
+      <div class="process-step">
+        <div class="process-num">03</div>
+        <h3>Approval & Date</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0.5rem;">We accept your order into our work list & set completion date.</p>
+      </div>
+      <div class="process-step">
+        <div class="process-num">04</div>
+        <h3>Build & Track</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0.5rem;">Track live progress & expected date anytime in My Orders.</p>
+      </div>
+      <div class="process-step">
+        <div class="process-num">05</div>
+        <h3>Launch</h3>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0.5rem;">Final delivery, deployment, and ongoing support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual">
+        <div class="about-3d">
+          <div class="about-cube">
+            <div class="ab-face ab-front">🚀</div>
+            <div class="ab-face ab-back">💡</div>
+            <div class="ab-face ab-left">⚡</div>
+            <div class="ab-face ab-right">🌐</div>
+            <div class="ab-face ab-top">🎨</div>
+            <div class="ab-face ab-bottom">🤖</div>
+          </div>
+        </div>
+        <div class="about-rings">
+          <div class="ab-ring r1"></div>
+          <div class="ab-ring r2"></div>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <span class="section-tag">About Nexora Labs</span>
+        <h2 class="section-title">Building <span class="gradient-text">Digital Futures</span></h2>
+        <p>
+          Based in India, Nexora Labs is a technology and digital solutions studio built for growing businesses, educators, and founders. From high-converting websites to smart AI workflows and brand design, we keep everything clear, structured, and reliable.
+        </p>
+        <div class="about-features">
+          <div class="feature-item"><span class="feature-icon">✅</span><span>Dedicated Enquiry & Project Order Portals</span></div>
+          <div class="feature-item"><span class="feature-icon">✅</span><span>Live Customer Order List with Expected Completion Dates</span></div>
+          <div class="feature-item"><span class="feature-icon">✅</span><span>Direct Email & Phone Support (+91 7017096272 / 7015993958)</span></div>
+          <div class="feature-item"><span class="feature-icon">✅</span><span>Role-Separated Private Admin Dashboard</span></div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <a href="/order" class="btn-primary">Place an Order</a>
+          <a href="/enquiry" class="btn-secondary">Send Enquiry</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Start Your <span class="gradient-text">Next Project?</span></h2>
+      <p>Have a question? Send an enquiry. Ready to start? Place your order directly.</p>
+      <div class="cta-buttons">
+        <a href="/order" class="btn-primary">⚡ Place Order Now</a>
+        <a href="/enquiry" class="btn-secondary">📧 Make an Enquiry</a>
+        <a href="/track" class="btn-outline">📍 Track My Order</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">
+            <img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/>
+          </div>
+          <span class="logo-text">NEXORA<span class="accent">LABS</span></span>
+        </div>
+        <p>Building Digital Futures. Modern Web Development, AI & Automation, UI/UX Design, and Graphic Design studio in India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="/enquiry?service=Web+Development">Web Development</a></li>
+          <li><a href="/enquiry?service=AI+%26+Automation">AI & Automation</a></li>
+          <li><a href="/enquiry?service=UI%2FUX+Design">UI/UX Design</a></li>
+          <li><a href="/enquiry?service=Graphic+Design">Graphic Design</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Portals</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/enquiry">Enquiry Form</a></li>
+          <li><a href="/order">Place Order</a></li>
+          <li><a href="/track">My Orders / Track</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li>📧 <a href="mailto:nexorainnovationshub@gmail.com">nexorainnovationshub@gmail.com</a></li>
+          <li>📞 <a href="tel:+917017096272">+91 7017096272</a></li>
+          <li>📞 <a href="tel:+917015993958">+91 7015993958</a></li>
+          <li>🌍 India • 24/7 Online</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Nexora Labs • Building Digital Futures. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/three-bg.js"></script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

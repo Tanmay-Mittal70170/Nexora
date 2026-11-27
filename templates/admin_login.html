@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Login – Nexora Labs</title>
+<link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy-900: #020b18;
+  --navy-800: #061222;
+  --blue-royal: #1a56db;
+  --blue-bright: #2563eb;
+  --aqua: #00e5ff;
+  --red: #ef4444;
+  --green: #10b981;
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --glass-bg: rgba(255,255,255,0.03);
+  --glass-border: rgba(255,255,255,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--navy-900);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-family: 'Orbitron', monospace; letter-spacing: 0.04em; }
+
+/* Animated background grid */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none; z-index: 0;
+}
+
+/* Orbs */
+.orb {
+  position: fixed; border-radius: 50%; filter: blur(100px);
+  pointer-events: none; z-index: 0;
+  animation: orb-drift 20s ease-in-out infinite;
+}
+.orb-1 { width: 600px; height: 600px; background: rgba(26,86,219,0.12); top: -200px; left: -100px; }
+.orb-2 { width: 400px; height: 400px; background: rgba(0,229,255,0.08); bottom: 100px; right: -100px; animation-delay: -7s; }
+.orb-3 { width: 300px; height: 300px; background: rgba(124,58,237,0.08); top: 50%; left: 40%; animation-delay: -14s; }
+
+@keyframes orb-drift {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-20px) scale(1.05); }
+  66% { transform: translate(-20px,30px) scale(0.95); }
+}
+
+/* Login Page */
+.login-page {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 10; padding: 28px 16px;
+}
+
+.login-container {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 470px;
+}
+
+.login-logo { text-align: center; margin-bottom: 28px; }
+.login-logo .logo-mark {
+  display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.logo-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(0,229,255,0.35);
+  box-shadow: 0 0 24px rgba(0,229,255,0.4);
+  animation: pulse-glow 3s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 24px rgba(0,229,255,0.4); }
+  50% { box-shadow: 0 0 40px rgba(0,229,255,0.7); }
+}
+.logo-text {
+  font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff 30%, var(--aqua));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.login-logo p {
+  color: var(--text-secondary); font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+
+.login-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 32px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Mode Tabs */
+.auth-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+  padding: 5px; border-radius: 12px; margin-bottom: 24px;
+}
+.auth-tab {
+  padding: 9px 10px; border: none; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--text-secondary);
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  transition: var(--transition);
+}
+.auth-tab:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.auth-tab.active {
+  background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
+  color: #fff; box-shadow: 0 4px 14px rgba(26,86,219,0.4);
+}
+.auth-tab.danger-tab.active {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  box-shadow: 0 4px 14px rgba(239,68,68,0.35);
+}
+
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+.login-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-card p.sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; line-height: 1.5; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: 0.6px; margin-bottom: 7px; text-transform: uppercase;
+}
+.input-wrap { position: relative; }
+.input-wrap .input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 15px; pointer-events: none; transition: var(--transition);
+}
+.form-group input, .form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px 12px 42px;
+  color: var(--text-primary); font-size: 14px; outline: none;
+  transition: var(--transition); font-family: inherit;
+}
+.form-group select { padding-left: 14px; }
+.form-group select option { background: var(--navy-800); color: var(--text-primary); }
+.form-group input::placeholder { color: var(--text-muted); }
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--aqua); background: rgba(0,229,255,0.04);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.1), 0 0 20px rgba(0,229,255,0.1);
+}
+.input-wrap:focus-within .input-icon { color: var(--aqua); }
+
+.divider-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--aqua); margin: 14px 0 12px; padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.btn-login {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+  letter-spacing: 0.4px; margin-top: 6px; position: relative;
+  overflow: hidden; transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(26,86,219,0.4); font-family: inherit;
+}
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,86,219,0.6); }
+.btn-login:active { transform: translateY(0); }
+.btn-danger {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  box-shadow: 0 4px 20px rgba(239,68,68,0.35);
+}
+.btn-danger:hover { box-shadow: 0 8px 30px rgba(239,68,68,0.55); }
+.btn-secondary-mini {
+  padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0,229,255,0.25);
+  background: rgba(0,229,255,0.08); color: var(--aqua);
+  font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: var(--transition); white-space: nowrap;
+}
+.btn-secondary-mini:hover { background: rgba(0,229,255,0.18); }
+
+.status-msg {
+  font-size: 13px; margin-top: 14px; text-align: center;
+  display: none; border-radius: var(--radius-sm); padding: 10px 12px; line-height: 1.5;
+}
+.status-msg.error {
+  color: var(--red); background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+}
+.status-msg.success {
+  color: var(--green); background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25);
+}
+
+.admin-chip-list {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+}
+.admin-chip {
+  font-size: 12px; padding: 5px 10px; border-radius: 20px; cursor: pointer;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-primary); transition: var(--transition);
+}
+.admin-chip:hover { border-color: var(--red); color: #fca5a5; }
+
+.restricted-notice {
+  margin-top: 20px; padding: 13px;
+  background: rgba(255,165,0,0.06); border: 1px solid rgba(255,165,0,0.15);
+  border-radius: var(--radius-sm); text-align: center;
+}
+.restricted-notice p { color: #f59e0b; font-size: 12px; }
+
+.back-link { text-align: center; margin-top: 18px; }
+.back-link a {
+  color: var(--text-secondary); font-size: 14px; text-decoration: none;
+  transition: var(--transition);
+}
+.back-link a:hover { color: var(--aqua); }
+
+.spinner {
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
+  border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy-800); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="login-page">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="logo-mark">
+        <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
+        <span class="logo-text">Nexora</span>
+      </div>
+      <p>Admin Control Center</p>
+    </div>
+
+    <div class="login-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" onclick="switchAuthTab('signin', this)">🔑 Sign In</button>
+        <button type="button" class="auth-tab" onclick="switchAuthTab('add', this)">➕ Add Admin</button>
+        <button type="button" class="auth-tab danger-tab" onclick="switchAuthTab('delete', this)">🗑 Delete Admin</button>
+      </div>
+
+      <!-- SIGN IN PANEL -->
+      <div class="auth-panel active" id="panel-signin">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in with your admin username & password. All admins share the same Nexora dashboard data.</p>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="username">Admin Username</label>
+            <div class="input-wrap">
+              <input type="text" id="username" name="username" placeholder="Enter admin username" autocomplete="username" required/>
+              <span class="input-icon">👤</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:44px;"/>
+              <span class="input-icon">🔒</span>
+              <button type="button" onclick="togglePwd('password')" aria-label="Toggle password visibility" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login">Sign In to Dashboard →</button>
+          <div class="status-msg error" id="login-msg"></div>
+        </form>
+      </div>
+
+      <!-- ADD ADMIN PANEL -->
+      <div class="auth-panel" id="panel-add">
+        <h2>Add New Admin</h2>
+        <p class="sub">Verify with an existing admin to create another admin account with shared dashboard access.</p>
+
+        <form id="add-admin-form" novalidate>
+          <div class="form-group">
+            <label for="add-auth-user">Existing Admin Username</label>
+            <div class="input-wrap">
+              <input type="text" id="add-auth-user" placeholder="e.g. Tanmay Mittal" required/>
+              <span class="input-icon">🛡</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="add-auth-pass">Existing Admin Password</label>
+            <div class="input-wrap">
+              <input type="password" id="add-auth-pass" placeholder="Enter existing admin password" required style="padding-right:44px;"/>
+              <span class="input-icon">🔑</span>
+              <button type="button" onclick="togglePwd('add-auth-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+            </div>
+          </div>
+
+          <div class="divider-label">New Admin Credentials</div>
+
+          <div class="form-group">
+            <label for="add-new-user">New Admin Username</label>
+            <div class="input-wrap">
+              <input type="text" id="add-new-user" placeholder="Min 3 characters" minlength="3" required/>
+              <span class="input-icon">👤</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="add-new-pass">New Admin Password</label>
+            <div class="input-wrap">
+              <input type="password" id="add-new-pass" placeholder="Min 6 characters" minlength="6" required style="padding-right:44px;"/>
+              <span class="input-icon">🔒</span>
+              <button type="button" onclick="togglePwd('add-new-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login">➕ Add Admin Account</button>
+          <div class="status-msg" id="add-msg"></div>
+        </form>
+      </div>
+
+      <!-- DELETE ADMIN PANEL -->
+      <div class="auth-panel" id="panel-delete">
+        <h2>Delete Admin</h2>
+        <p class="sub">Verify with an admin account, then choose or type the admin username to delete.</p>
+
+        <form id="delete-admin-form" novalidate>
+          <div class="form-group">
+            <label for="del-auth-user">Authorizing Admin Username</label>
+            <div class="input-wrap">
+              <input type="text" id="del-auth-user" placeholder="e.g. Tanmay Mittal" required/>
+              <span class="input-icon">🛡</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="del-auth-pass">Authorizing Admin Password</label>
+            <div class="input-wrap">
+              <input type="password" id="del-auth-pass" placeholder="Enter your password" required style="padding-right:44px;"/>
+              <span class="input-icon">🔑</span>
+              <button type="button" onclick="togglePwd('del-auth-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:15px;">👁</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--aqua);">Target Admin</span>
+            <button type="button" class="btn-secondary-mini" onclick="loadAdminChips()">🔍 Load Admin List</button>
+          </div>
+
+          <div class="admin-chip-list" id="del-admin-chips"></div>
+
+          <div class="form-group">
+            <label for="del-target-user">Admin Username to Delete</label>
+            <div class="input-wrap">
+              <input type="text" id="del-target-user" placeholder="Click a chip above or enter username" required/>
+              <span class="input-icon">🗑</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login btn-danger">🗑 Delete Admin Account</button>
+          <div class="status-msg" id="del-msg"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="restricted-notice">
+      <p>🔒 Restricted Access — Auto-locks when admin page is closed</p>
+    </div>
+
+    <div class="back-link">
+      <a href="/">← Back to Public Website</a>
+    </div>
+  </div>
+</div>
+
+<script>
+sessionStorage.removeItem('nexora_admin_tab');
+
+function togglePwd(id) {
+  const inp = document.getElementById(id);
+  if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function switchAuthTab(tab, btn) {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function showMsg(elId, msg, isSuccess) {
+  const el = document.getElementById(elId);
+  el.style.display = 'block';
+  el.className = 'status-msg ' + (isSuccess ? 'success' : 'error');
+  el.textContent = msg;
+}
+
+/* SIGN IN */
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Signing in...';
+
+  try {
+    const res = await fetch('/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value
+      })
+    });
+    const json = await res.json();
+    if (json.success) {
+      sessionStorage.setItem('nexora_admin_tab', 'unlocked');
+      showMsg('login-msg', '✅ Login successful! Redirecting...', true);
+      setTimeout(() => location.href = '/admin', 450);
+    } else {
+      showMsg('login-msg', '⚠ ' + (json.message || 'Invalid credentials.'), false);
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Dashboard →';
+    }
+  } catch {
+    showMsg('login-msg', 'Network error. Please try again.', false);
+    btn.disabled = false;
+    btn.textContent = 'Sign In to Dashboard →';
+  }
+});
+
+/* ADD ADMIN */
+document.getElementById('add-admin-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Creating...';
+
+  try {
+    const res = await fetch('/api/admin/manage/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        auth_username: document.getElementById('add-auth-user').value.trim(),
+        auth_password: document.getElementById('add-auth-pass').value,
+        new_username: document.getElementById('add-new-user').value.trim(),
+        new_password: document.getElementById('add-new-pass').value,
+      })
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      showMsg('add-msg', '✅ ' + json.message, true);
+      document.getElementById('add-new-user').value = '';
+      document.getElementById('add-new-pass').value = '';
+    } else {
+      showMsg('add-msg', '⚠ ' + (json.message || 'Could not add admin.'), false);
+    }
+  } catch {
+    showMsg('add-msg', 'Network error. Please ensure server is running.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '➕ Add Admin Account';
+  }
+});
+
+/* LOAD ADMIN LIST FOR DELETE */
+async function loadAdminChips() {
+  const auth_username = document.getElementById('del-auth-user').value.trim();
+  const auth_password = document.getElementById('del-auth-pass').value;
+  if (!auth_username || !auth_password) {
+    showMsg('del-msg', '⚠ Enter Authorizing Admin Username & Password first.', false);
+    return;
+  }
+  try {
+    const res = await fetch('/api/admin/manage/list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ auth_username, auth_password })
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      showMsg('del-msg', '⚠ ' + (json.message || 'Authorization failed.'), false);
+      return;
+    }
+    const listEl = document.getElementById('del-admin-chips');
+    listEl.innerHTML = json.admins.map(a =>
+      `<button type="button" class="admin-chip" onclick="document.getElementById('del-target-user').value='${a.username.replace(/'/g, "\\'")}'">👤 ${a.username}</button>`
+    ).join('');
+    document.getElementById('del-msg').style.display = 'none';
+  } catch {
+    showMsg('del-msg', 'Network error while loading admin list.', false);
+  }
+}
+
+/* DELETE ADMIN */
+document.getElementById('delete-admin-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const target = document.getElementById('del-target-user').value.trim();
+  if (!target) {
+    showMsg('del-msg', '⚠ Enter the admin username to delete.', false);
+    return;
+  }
+  if (!confirm(`Delete admin account "${target}" permanently?`)) return;
+
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Deleting...';
+
+  try {
+    const res = await fetch('/api/admin/manage/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        auth_username: document.getElementById('del-auth-user').value.trim(),
+        auth_password: document.getElementById('del-auth-pass').value,
+        target_username: target,
+      })
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      showMsg('del-msg', '✅ ' + json.message, true);
+      document.getElementById('del-target-user').value = '';
+      loadAdminChips();
+    } else {
+      showMsg('del-msg', '⚠ ' + (json.message || 'Could not delete admin.'), false);
+    }
+  } catch {
+    showMsg('del-msg', 'Network error. Please ensure server is running.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🗑 Delete Admin Account';
+  }
+});
+
+document.getElementById('username').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('password').focus();
+});
+</script>
+</body>
+</html>
