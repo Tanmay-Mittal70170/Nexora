@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>My Orders & Track Project – Nexora Labs</title>
+<title>My Orders &amp; Track Project – Nexora Labs</title>
 <link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
 <link rel="stylesheet" href="/static/css/style.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 </head>
 <body>
-<canvas id="bg-canvas"></canvas>
-<div id="particles"></div>
 
 <nav class="navbar scrolled" id="navbar">
   <div class="nav-container">
@@ -34,36 +33,36 @@
 
 <div class="page-hero">
   <span class="section-tag">Customer Order List</span>
-  <h1>Track Your <span class="gradient-text">Orders</span></h1>
+  <h1>Track Your <span class="accent-text">Orders</span></h1>
   <p>Check your order status and see the Expected Project Completion Date set by our team once accepted.</p>
 </div>
 
 <section class="form-section">
-  <div class="form-container" style="max-width:700px;">
+  <div class="form-container" style="max-width:720px;">
 
     <!-- Track by Order ID -->
-    <div class="glass-form" style="margin-bottom:2rem;">
-      <h3 style="font-size:1.05rem;margin-bottom:1.2rem;">🔍 Track by Order ID</h3>
-      <form id="track-form" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+    <div class="glass-form" style="margin-bottom:1.75rem;">
+      <h3 style="font-size:1.1rem;margin-bottom:1rem;">Track by Order ID</h3>
+      <form id="track-form" style="display:flex;gap:0.9rem;align-items:flex-end;flex-wrap:wrap;">
         <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
           <label for="track-id">Order ID</label>
-          <input type="text" id="track-id" placeholder="e.g. NL-123456" style="text-transform:uppercase;letter-spacing:0.1em;"/>
+          <input type="text" id="track-id" placeholder="e.g. NL-123456" style="text-transform:uppercase;letter-spacing:0.08em;"/>
         </div>
-        <button type="submit" class="btn-primary" style="padding:0.95rem 1.6rem;border-radius:10px;">Track Order</button>
+        <button type="submit" class="btn-primary" style="padding:0.78rem 1.5rem;">Track Order</button>
       </form>
       <div id="track-result" class="track-result"></div>
     </div>
 
     <!-- Customer Order List by Email -->
     <div class="glass-form">
-      <h3 style="font-size:1.05rem;margin-bottom:0.4rem;">📋 View Your Full Order List</h3>
-      <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:1.2rem;">Enter the email address you used when placing your order(s) to view all of them.</p>
-      <form id="email-track-form" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+      <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">View Your Full Order List</h3>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:1.15rem;">Enter the email address you used when placing your order(s) to view all of them.</p>
+      <form id="email-track-form" style="display:flex;gap:0.9rem;align-items:flex-end;flex-wrap:wrap;">
         <div class="form-group" style="flex:1;min-width:220px;margin-bottom:0;">
           <label for="customer-email">Your Email Address</label>
           <input type="email" id="customer-email" placeholder="your@email.com" required/>
         </div>
-        <button type="submit" class="btn-secondary" style="padding:0.9rem 1.5rem;border-radius:10px;">Load My Orders</button>
+        <button type="submit" class="btn-secondary" style="padding:0.78rem 1.4rem;">Load My Orders</button>
       </form>
       <div id="customer-orders-list" style="display:none;margin-top:1.5rem;"></div>
     </div>
@@ -74,12 +73,11 @@
 <footer class="footer">
   <div class="container">
     <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--accent-primary);">← Back to Home</a></p>
+      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:var(--accent-primary);text-decoration:none;font-weight:600;">← Back to Home</a></p>
     </div>
   </div>
 </footer>
 
-<script src="/static/js/three-bg.js"></script>
 <script src="/static/js/main.js"></script>
 </body>
 </html>

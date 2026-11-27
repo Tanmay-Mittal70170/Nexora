@@ -149,13 +149,13 @@ function buildOrderCardHTML(o) {
   const curIdx = statuses.indexOf(o.status);
 
   const timelineHTML = isRejected
-    ? `<p style="color:var(--accent-pink);margin-top:0.8rem;">❌ This order could not be accepted. Please contact us for details.</p>`
+    ? `<p style="color:var(--accent-red);margin-top:0.8rem;">This order could not be accepted. Please contact us for details.</p>`
     : statuses.map((s, i) => `
       <div class="timeline-step">
         <div class="timeline-dot ${i < curIdx ? 'done' : i === curIdx ? 'active' : ''}"></div>
         <div>
           <h4 style="font-size:0.9rem;">${statusLabels[s]}</h4>
-          <p style="font-size:0.8rem;color:var(--text-secondary);">${i < curIdx ? '✅ Done' : i === curIdx ? '🔄 Current Stage' : '⏳ Upcoming'}</p>
+          <p style="font-size:0.8rem;color:var(--text-secondary);">${i < curIdx ? 'Completed' : i === curIdx ? 'Current Stage' : 'Upcoming'}</p>
         </div>
       </div>
     `).join('');
@@ -173,15 +173,15 @@ function buildOrderCardHTML(o) {
       <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
     </div>
     ${dateStr ? `
-      <div style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);border-radius:10px;padding:1rem;margin-bottom:1.2rem;">
-        <p style="color:var(--accent-green);font-weight:600;font-size:0.85rem;">📅 Expected Project Completion Date</p>
-        <p style="font-size:1.1rem;font-weight:700;margin-top:0.25rem;color:white;">${dateStr}</p>
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:1rem;margin-bottom:1.2rem;">
+        <p style="color:var(--accent-green);font-weight:600;font-size:0.85rem;">Expected Project Completion Date</p>
+        <p style="font-size:1.1rem;font-weight:700;margin-top:0.25rem;color:var(--text-primary);">${dateStr}</p>
       </div>
-    ` : `<p style="color:var(--text-secondary);margin-bottom:1.2rem;font-size:0.88rem;">⏳ Expected completion date will appear here once Nexora Labs accepts your order.</p>`}
+    ` : `<p style="color:var(--text-secondary);margin-bottom:1.2rem;font-size:0.88rem;">Expected completion date will appear here once Nexora Labs accepts your order.</p>`}
     ${o.admin_notes ? `
-      <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.22);border-radius:10px;padding:1rem;margin-bottom:1.2rem;">
-        <p style="color:var(--accent-primary);font-size:0.82rem;font-weight:600;">📋 Team Notes</p>
-        <p style="font-size:0.9rem;margin-top:0.25rem;">${o.admin_notes}</p>
+      <div style="background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:10px;padding:1rem;margin-bottom:1.2rem;">
+        <p style="color:var(--accent-primary);font-size:0.82rem;font-weight:600;">Team Notes</p>
+        <p style="font-size:0.9rem;margin-top:0.25rem;color:var(--text-primary);">${o.admin_notes}</p>
       </div>
     ` : ''}
     <div class="timeline">${timelineHTML}</div>
@@ -191,7 +191,7 @@ function buildOrderCardHTML(o) {
 function renderSingleOrder(json, resultEl) {
   resultEl.classList.add('show');
   if (!json.success) {
-    resultEl.innerHTML = `<p style="color:var(--accent-pink);">❌ ${json.message}</p>`;
+    resultEl.innerHTML = `<p style="color:var(--accent-red);">${json.message}</p>`;
     return;
   }
   resultEl.innerHTML = buildOrderCardHTML(json.data);
@@ -217,12 +217,12 @@ if (emailTrackForm) {
         return;
       }
       listEl.innerHTML = json.orders.map((o) => `
-        <div style="margin-top:1.2rem;padding:1.5rem;background:rgba(0,212,255,0.04);border:1px solid var(--border-glow);border-radius:14px;">
+        <div style="margin-top:1.2rem;padding:1.5rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:12px;">
           ${buildOrderCardHTML(o)}
         </div>
       `).join('');
     } catch {
-      listEl.innerHTML = '<p style="color:var(--accent-pink);">Network error loading orders.</p>';
+      listEl.innerHTML = '<p style="color:var(--accent-red);">Network error loading orders.</p>';
     }
   });
 }
