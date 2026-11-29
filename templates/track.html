@@ -73,7 +73,7 @@
     </div>
 
     <!-- Customer Order List by Email -->
-    <div class="glass-form spotlight-card" data-aos="fade-up" data-aos-delay="120">
+    <div class="glass-form spotlight-card" style="margin-bottom:1.75rem;" data-aos="fade-up" data-aos-delay="120">
       <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
         <div class="capability-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -91,6 +91,66 @@
         <button type="submit" class="btn-secondary" style="padding:0.78rem 1.4rem;">Load My Orders</button>
       </form>
       <div id="customer-orders-list" style="display:none;margin-top:1.5rem;"></div>
+    </div>
+
+    <!-- Share Client Review -->
+    <div class="glass-form spotlight-card" id="submit-review-card" data-aos="fade-up" data-aos-delay="180">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div class="capability-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size:1.1rem;margin:0;">Share Your Experience</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);">Worked with Nexora Labs? Submit your client review (published after admin verification).</p>
+          </div>
+        </div>
+      </div>
+      <form id="customer-review-form" novalidate style="margin-top:1rem;">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required" for="rev-name">Your Name</label>
+            <input type="text" id="rev-name" name="name" placeholder="e.g. Rohan Verma" required/>
+          </div>
+          <div class="form-group">
+            <label class="required" for="rev-role">Business / Role</label>
+            <input type="text" id="rev-role" name="business_role" placeholder="e.g. Owner, Urban Bistro / Retail Brand" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rev-category">Industry</label>
+            <select id="rev-category" name="category">
+              <option value="Restaurant & Cafe">Restaurant &amp; Cafe</option>
+              <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
+              <option value="Business & Startup">Business &amp; Startup</option>
+              <option value="Healthcare & Clinic">Healthcare &amp; Clinic</option>
+              <option value="Coaching & Education">Coaching &amp; Education</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rev-rating">Rating</label>
+            <select id="rev-rating" name="rating">
+              <option value="5">★★★★★ (5 / 5)</option>
+              <option value="4">★★★★☆ (4 / 5)</option>
+              <option value="3">★★★☆☆ (3 / 5)</option>
+              <option value="2">★★☆☆☆ (2 / 5)</option>
+              <option value="1">★☆☆☆☆ (1 / 5)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rev-order-id">Order ID (Optional)</label>
+          <input type="text" id="rev-order-id" name="order_id" class="mono" placeholder="e.g. NL-123456" style="text-transform:uppercase;"/>
+        </div>
+        <div class="form-group">
+          <label class="required" for="rev-text">Your Review</label>
+          <textarea id="rev-text" name="review_text" rows="3" placeholder="Tell others how Nexora Labs helped build and ship your project..." required></textarea>
+        </div>
+        <button type="submit" class="btn-secondary" data-label="Submit Review →" style="width:100%;">Submit Review →</button>
+        <div class="alert"></div>
+      </form>
     </div>
 
     <!-- Help box -->

@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS orders (
     service VARCHAR(100) NOT NULL,
     project_details TEXT NOT NULL,
     budget VARCHAR(100) DEFAULT 'To be discussed',
+    final_amount VARCHAR(100) DEFAULT '',
     timeline VARCHAR(100) DEFAULT 'To be discussed',
     status ENUM('pending','accepted','inprogress','completed','rejected') DEFAULT 'pending',
     expected_completion_date DATE DEFAULT NULL,
@@ -90,6 +91,18 @@ CREATE TABLE IF NOT EXISTS payments (
     payment_date DATE DEFAULT NULL,
     method VARCHAR(60) DEFAULT 'UPI',
     status ENUM('paid','pending','overdue') DEFAULT 'paid',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    business_role VARCHAR(200) NOT NULL,
+    category VARCHAR(80) DEFAULT 'Business',
+    rating INT DEFAULT 5,
+    review_text TEXT NOT NULL,
+    order_id VARCHAR(20) DEFAULT '',
+    is_visible TINYINT(1) DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -590,14 +590,20 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
 
   const state = {
     service: 'Web Development',
-    base: 2999,
+    base: 7999,
     tier: 'Starter',
     mult: 1,
     days: '5–7 Days',
-    budget: 'Starter (From Rs. 2,999)',
     timeline: '1-2 weeks',
     addons: new Map(),
   };
+
+  function resolveBudgetOption(total) {
+    if (total <= 4999) return 'Graphic / Starter (From ₹4,999)';
+    if (total <= 5999) return 'UI/UX Design (From ₹5,999)';
+    if (total <= 12999) return 'Web Development (From ₹7,999)';
+    return 'Pro / Full Custom (₹14,999+)';
+  }
 
   function renderEstimate() {
     let addonSum = 0;
@@ -619,7 +625,7 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
       ` — Est. ₹${total.toLocaleString('en-IN')}`;
     const q = new URLSearchParams({
       service: state.service,
-      budget: state.budget,
+      budget: resolveBudgetOption(total),
       timeline: state.timeline,
       details: summaryText,
     });
@@ -628,6 +634,7 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
 
   document.querySelectorAll('#est-services .est-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.disabled || btn.classList.contains('is-soon')) return;
       document.querySelectorAll('#est-services .est-pill').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.service = btn.dataset.service;
@@ -643,7 +650,6 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
       state.tier = btn.dataset.tier;
       state.mult = parseFloat(btn.dataset.mult);
       state.days = btn.dataset.days;
-      state.budget = btn.dataset.budget;
       state.timeline = btn.dataset.timeline;
       renderEstimate();
     });
@@ -680,9 +686,9 @@ window.triggerDemoBot = function (topic) {
   const botEl = document.getElementById('demo-bot-reply');
   if (!userEl || !botEl) return;
   const responses = {
-    leads: ['How do you capture leads?', 'Our AI bot qualifies visitor budget & service needs and saves them straight into your Admin Dashboard!'],
-    whatsapp: ['Do you integrate WhatsApp?', 'Yes! Instant WhatsApp & Gmail alerts trigger whenever a customer submits an enquiry or order.'],
-    pricing: ['How fast is delivery?', 'Most AI chatbots & landing pages launch within 5–10 days with live progress tracking.'],
+    leads: ['How do you capture leads?', 'Our upcoming AI bot qualifies visitor budget & service needs and saves them straight into your Admin Dashboard!'],
+    whatsapp: ['Do you integrate WhatsApp?', 'Planned for launch: instant WhatsApp & Gmail routing whenever a customer books a table or submits an order.'],
+    pricing: ['When does AI & Automation launch?', 'AI & Automation is currently marked Coming Soon (est. from ₹7,999). You can join early access via Enquiry!'],
   };
   const [q, a] = responses[topic] || responses.leads;
   userEl.textContent = q;
@@ -691,8 +697,34 @@ window.triggerDemoBot = function (topic) {
 
 // ── Portfolio Blueprint Specs Modal ────────────────────
 const DEMO_SPECS = {
+  restaurant: {
+    tag: 'RESTAURANT & HOSPITALITY BLUEPRINT',
+    title: 'Restaurant Ordering & Table Hub',
+    desc: 'Designed for restaurants, cafes, and cloud kitchens to manage digital menus, QR table bookings, and direct customer orders.',
+    features: [
+      'Mobile-First Digital Menu & Category Filters',
+      'Instant Table Reservation & Dining Slots',
+      'Direct Cart Checkout & Order Tracking (NL-ID)',
+      'Admin Order Dashboard with Final ₹ & ETA Controls'
+    ],
+    eta: 'Typical Delivery: 7–14 Days',
+    service: 'Web Development',
+  },
+  clinic: {
+    tag: 'LOCAL BUSINESS & SERVICE BLUEPRINT',
+    title: 'Clinic, Salon & Business Portal',
+    desc: 'Built for clinics, salons, agencies, and local businesses needing effortless booking, service menus, and client enquiries.',
+    features: [
+      'Service Catalog & Transparent Pricing Display',
+      'Online Appointment & Consultation Booking',
+      'Automated Email Confirmations & Follow-Ups',
+      'Mobile-Responsive UI & Google Search Ready'
+    ],
+    eta: 'Typical Delivery: 7–12 Days',
+    service: 'Web Development',
+  },
   coaching: {
-    tag: 'WEB PLATFORM BLUEPRINT',
+    tag: 'EDUCATION & INSTITUTES BLUEPRINT',
     title: 'Coaching Institute Portal',
     desc: 'Built for coaching centers & academies looking to convert online traffic into batch admissions.',
     features: [
@@ -718,22 +750,23 @@ const DEMO_SPECS = {
     service: 'Web Development',
   },
   ai: {
-    tag: 'AI AUTOMATION BLUEPRINT',
-    title: 'AI Chatbot & Lead Engine',
-    desc: '24/7 conversational AI trained on your business knowledge to capture qualified leads automatically.',
+    tag: 'COMING SOON • AI AUTOMATION',
+    title: 'AI Chatbot & Lead Engine (Coming Soon)',
+    desc: '24/7 conversational AI currently in release preparation—designed to qualify leads automatically for restaurants, stores, and service brands.',
     features: [
       'Custom Branded Chat Widget for Any Website',
       'Automated Lead Qualification & CRM Sync',
       'Instant Email & WhatsApp Notifications',
       'Analytics Dashboard for Query Insights'
     ],
-    eta: 'Typical Delivery: 5–10 Days',
+    eta: 'Status: Coming Soon (Est. from ₹7,999)',
     service: 'AI & Automation',
+    isComingSoon: true,
   },
   dash: {
     tag: 'CONTROL CENTER BLUEPRINT',
     title: 'Executive Business Dashboard',
-    desc: 'Private role-based SaaS control room for orders, projects, client records, and monthly revenue.',
+    desc: 'Private role-based SaaS control room for orders, projects, client records, final ₹ quotes, and monthly revenue.',
     features: [
       'Multi-Admin Authentication & Shared Data',
       'Interactive Revenue Charts & KPI Rings',
@@ -741,7 +774,7 @@ const DEMO_SPECS = {
       'One-Click CSV Export & Settings Console'
     ],
     eta: 'Typical Delivery: 12–21 Days',
-    service: 'AI & Automation',
+    service: 'Custom Solution',
   },
 };
 
@@ -753,7 +786,14 @@ window.openDemoModal = function (key) {
   document.getElementById('dm-title').textContent = d.title;
   document.getElementById('dm-desc').textContent = d.desc;
   document.getElementById('dm-eta').textContent = d.eta;
-  document.getElementById('dm-order').href = `/order?service=${encodeURIComponent(d.service)}`;
+  const orderLink = document.getElementById('dm-order');
+  if (d.isComingSoon) {
+    orderLink.href = `/enquiry?service=${encodeURIComponent(d.service)}`;
+    orderLink.textContent = 'Join Early Access →';
+  } else {
+    orderLink.href = `/order?service=${encodeURIComponent(d.service)}`;
+    orderLink.textContent = 'Order This Architecture →';
+  }
   document.getElementById('dm-features').innerHTML = d.features
     .map((f) => `<li style="display:flex;gap:0.5rem;align-items:center;"><span style="color:#ffffff;">✓</span><span>${f}</span></li>`)
     .join('');
@@ -796,6 +836,19 @@ document.querySelectorAll('.process-step[data-step]').forEach((stepEl) => {
   });
 });
 
+// ── HTML Escaping & Currency Helpers ───────────────────
+function escHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (s) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function formatFinalAmountDisplay(val) {
+  const clean = String(val || '').trim();
+  if (!clean) return '';
+  return clean.startsWith('₹') || /^rs\.?/i.test(clean) ? clean : `₹${clean}`;
+}
+
 // ── FAQ Accordion ──────────────────────────────────────
 document.querySelectorAll('.faq-question').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -805,6 +858,148 @@ document.querySelectorAll('.faq-question').forEach((btn) => {
     if (!wasOpen) item.classList.add('open');
   });
 });
+
+// ── FAQ AI Bot Assistant ───────────────────────────────
+const FAQ_BOT_KB = {
+  pricing: {
+    question: 'What are your service prices?',
+    answer: 'Our starting packages are: Graphic Design from ₹4,999, UI/UX Design from ₹5,999, and Web Development from ₹7,999. AI & Automation (est. from ₹7,999) is currently Coming Soon.',
+    links: [{ label: 'Scope Estimator', href: '#estimator' }, { label: 'Place Order →', href: '/order' }],
+  },
+  custom: {
+    question: 'How does Custom Order Final Amount (₹) work?',
+    answer: 'Select "Custom Solution" on the Place Order page. After reviewing your brief, our team defines the confirmed Final Amount (₹) and Expected Completion Date—both visible live inside My Orders.',
+    links: [{ label: 'Place Custom Order →', href: '/order?service=Custom+Solution' }],
+  },
+  industries: {
+    question: 'Do you build for restaurants and other businesses?',
+    answer: 'Yes! Beyond coaching institutes, we build ordering & table-booking websites for restaurants & cafes, e-commerce stores, clinics, salons, startups, and custom admin dashboards.',
+    links: [{ label: 'View Showcase', href: '#portfolio' }, { label: 'Enquire Now →', href: '/enquiry' }],
+  },
+  ai: {
+    question: 'What is the status of AI & Automation?',
+    answer: 'AI & Automation is currently marked Coming Soon in our Services section. You can submit an early-access enquiry and we will notify you as soon as slots open!',
+    links: [{ label: 'Join Early Access →', href: '/enquiry?service=AI+%26+Automation' }],
+  },
+  track: {
+    question: 'How do I track my order & final amount?',
+    answer: 'Enter your NL-XXXXXX Order ID or your registered email on the My Orders page to view your live status, admin-confirmed Final Amount (₹), team notes, and completion ETA.',
+    links: [{ label: 'Open My Orders →', href: '/track' }],
+  },
+  contact: {
+    question: 'How can I contact the Nexora Labs team?',
+    answer: 'Email nexorainnovationshub@gmail.com or call +91 7017096272 / +91 7015993958. Enquiries receive a response within 24 hours.',
+    links: [{ label: 'Send Enquiry →', href: '/enquiry' }],
+  },
+};
+
+function appendFaqBotMsg(role, text, links = []) {
+  const box = document.getElementById('faq-bot-messages');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = `bot-msg ${role}`;
+  let html = `<div>${escHtml(text)}</div>`;
+  if (links && links.length) {
+    html += `<div class="bot-msg-actions">${links.map((l) => `<a class="bot-msg-link" href="${escHtml(l.href)}">${escHtml(l.label)}</a>`).join('')}</div>`;
+  }
+  div.innerHTML = html;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+window.askFaqBot = function (topicKey) {
+  const entry = FAQ_BOT_KB[topicKey];
+  if (!entry) return;
+  appendFaqBotMsg('user', entry.question);
+  setTimeout(() => appendFaqBotMsg('assistant', entry.answer, entry.links), 160);
+};
+
+const faqBotForm = document.getElementById('faq-bot-form');
+if (faqBotForm) {
+  faqBotForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('faq-bot-input');
+    const q = (inp?.value || '').trim();
+    if (!q) return;
+    inp.value = '';
+    appendFaqBotMsg('user', q);
+
+    const low = q.toLowerCase();
+    let topic = 'contact';
+    if (/(price|cost|rate|amount|rupee|₹|budget|charge|kitna|paisa|fee)/.test(low)) {
+      topic = /(custom|final|quote)/.test(low) ? 'custom' : 'pricing';
+    } else if (/(custom|final)/.test(low)) {
+      topic = 'custom';
+    } else if (/(restaurant|cafe|food|hotel|ecom|shop|store|clinic|salon|business|coaching|industry)/.test(low)) {
+      topic = 'industries';
+    } else if (/(ai|bot|automation|coming soon)/.test(low)) {
+      topic = 'ai';
+    } else if (/(track|order|status|eta|date|nl-|delivery|time)/.test(low)) {
+      topic = 'track';
+    }
+
+    const reply = FAQ_BOT_KB[topic];
+    setTimeout(() => appendFaqBotMsg('assistant', reply.answer, reply.links), 180);
+  });
+}
+
+// ── Public Reviews Loader (Hidden By Default When Empty) ─
+(async function loadPublicReviews() {
+  const section = document.getElementById('client-reviews-section');
+  const grid = document.getElementById('public-reviews-grid');
+  if (!section || !grid) return;
+
+  try {
+    const res = await fetch('/api/reviews');
+    if (!res.ok) return;
+    const reviews = await res.json();
+    if (!Array.isArray(reviews) || reviews.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    grid.innerHTML = reviews.map((r, idx) => {
+      const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) +
+                    '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
+      const initials = (r.name || 'CL').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'CL';
+      return `
+        <div class="testimonial-card spotlight-card aos-animate" data-aos="fade-up" data-aos-delay="${(idx % 3) * 90}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+            <div class="testimonial-stars" style="margin-bottom:0;">${stars}</div>
+            <span class="demo-badge" style="margin-bottom:0;">${escHtml(r.category || 'Client')}</span>
+          </div>
+          <p>"${escHtml(r.review_text)}"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">${escHtml(initials)}</div>
+            <div>
+              <div class="testimonial-name">${escHtml(r.name)}</div>
+              <div class="testimonial-role">${escHtml(r.business_role)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    section.style.display = 'block';
+  } catch {
+    section.style.display = 'none';
+  }
+})();
+
+window.openReviewModal = function () {
+  const overlay = document.getElementById('reviewModalOverlay');
+  if (overlay) overlay.classList.add('open');
+};
+
+window.closeReviewModal = function () {
+  const overlay = document.getElementById('reviewModalOverlay');
+  if (overlay) overlay.classList.remove('open');
+};
+
+const reviewOverlay = document.getElementById('reviewModalOverlay');
+if (reviewOverlay) {
+  reviewOverlay.addEventListener('click', (e) => {
+    if (e.target === reviewOverlay) closeReviewModal();
+  });
+}
 
 // ── Floating Quick Assistant ───────────────────────────
 window.toggleNxDrawer = function () {
@@ -838,6 +1033,18 @@ function preselectByValue(elId, val) {
 preselectByValue('service', urlParams.get('service'));
 preselectByValue('budget', urlParams.get('budget'));
 preselectByValue('timeline', urlParams.get('timeline'));
+
+const serviceSelect = document.getElementById('service');
+const budgetSelect = document.getElementById('budget');
+if (serviceSelect && budgetSelect) {
+  const syncCustomBudget = () => {
+    if (serviceSelect.value === 'Custom Solution' && budgetSelect.value === 'To be discussed') {
+      preselectByValue('budget', 'Custom Quote (Final ₹ by Admin)');
+    }
+  };
+  serviceSelect.addEventListener('change', syncCustomBudget);
+  syncCustomBudget();
+}
 
 const detailsParam = urlParams.get('details');
 const detailsBox = document.getElementById('projectDetails');
@@ -878,7 +1085,7 @@ function initAjaxForm(formId, endpoint, onSuccess) {
 
       if (json.success) {
         form.reset();
-        if (onSuccess) onSuccess(json);
+        if (onSuccess) onSuccess(json, payload);
       }
     } catch {
       if (alertEl) {
@@ -893,16 +1100,38 @@ function initAjaxForm(formId, endpoint, onSuccess) {
   });
 }
 
-initAjaxForm('enquiry-form', '/api/enquiry');
-initAjaxForm('order-form', '/api/order', (json) => {
-  const orderResult = document.getElementById('order-result');
-  if (orderResult && json.orderId) {
-    orderResult.style.display = 'block';
-    document.getElementById('result-order-id').textContent = json.orderId;
-    const trackLink = document.getElementById('result-track-link');
-    if (trackLink) trackLink.href = `/track?id=${encodeURIComponent(json.orderId)}`;
-    orderResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+initAjaxForm('enquiry-form', '/api/enquiry', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'enquiry',
+    name: json.name || payload.name || '',
+    service: json.service || payload.service || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
+});
+
+initAjaxForm('order-form', '/api/order', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'order',
+    id: json.orderId || '',
+    name: json.name || payload.name || '',
+    service: json.service || payload.service || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
+});
+
+initAjaxForm('customer-review-form', '/api/reviews', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'review',
+    name: payload.name || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
+});
+initAjaxForm('modal-review-form', '/api/reviews', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'review',
+    name: payload.name || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
 });
 
 // ── Copy Helper for Subpages ───────────────────────────
@@ -976,14 +1205,16 @@ function buildOrderCardHTML(o) {
   const dateStr = o.expected_completion_date
     ? new Date(o.expected_completion_date).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
     : null;
+  const finalAmtDisplay = formatFinalAmountDisplay(o.final_amount);
 
   return `
     <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
       <div>
-        <h3 class="mono" style="font-size:1.08rem;color:#ffffff;">Order #${o.order_id}</h3>
-        <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:0.2rem;">Customer: <strong style="color:var(--text-primary);">${o.name}</strong> • Service: <strong style="color:var(--text-primary);">${o.service}</strong></p>
+        <h3 class="mono" style="font-size:1.08rem;color:#ffffff;">Order #${escHtml(o.order_id)}</h3>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:0.2rem;">Customer: <strong style="color:var(--text-primary);">${escHtml(o.name)}</strong> • Service: <strong style="color:var(--text-primary);">${escHtml(o.service)}</strong></p>
+        ${o.budget ? `<p style="color:var(--text-muted);font-size:0.78rem;margin-top:0.2rem;">Requested Budget: <span style="color:var(--silver);">${escHtml(o.budget)}</span></p>` : ''}
       </div>
-      <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
+      <span class="badge badge-${escHtml(o.status)}">${escHtml(o.status).toUpperCase()}</span>
     </div>
 
     ${!isRejected ? `
@@ -998,17 +1229,27 @@ function buildOrderCardHTML(o) {
       </div>
     ` : ''}
 
+    ${finalAmtDisplay ? `
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:1rem;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <p style="color:var(--silver);font-weight:600;font-size:0.76rem;text-transform:uppercase;letter-spacing:0.06em;">Confirmed Final Amount</p>
+          <p class="mono" style="font-size:1.22rem;font-weight:700;margin-top:0.2rem;color:#ffffff;">${escHtml(finalAmtDisplay)}</p>
+        </div>
+        <span class="mono" style="font-size:0.68rem;padding:0.24rem 0.65rem;border-radius:999px;border:1px solid rgba(255,255,255,0.24);color:#ffffff;background:rgba(255,255,255,0.06);">DEFINED BY NEXORA LABS</span>
+      </div>
+    ` : `<p style="color:var(--text-muted);margin-bottom:0.85rem;font-size:0.82rem;">Final Amount (₹) will be confirmed and displayed here once reviewed by our team.</p>`}
+
     ${dateStr ? `
       <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.28);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
         <p style="color:var(--green);font-weight:600;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;">Expected Project Completion Date</p>
-        <p style="font-size:1.05rem;font-weight:700;margin-top:0.25rem;color:var(--text-primary);">${dateStr}</p>
+        <p style="font-size:1.05rem;font-weight:700;margin-top:0.25rem;color:var(--text-primary);">${escHtml(dateStr)}</p>
       </div>
     ` : `<p style="color:var(--text-secondary);margin-bottom:1.1rem;font-size:0.86rem;">Expected completion date will appear here once Nexora Labs accepts your order.</p>`}
 
     ${o.admin_notes ? `
       <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
         <p style="color:#ffffff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Team Notes</p>
-        <p style="font-size:0.88rem;margin-top:0.25rem;color:var(--text-primary);">${o.admin_notes}</p>
+        <p style="font-size:0.88rem;margin-top:0.25rem;color:var(--text-primary);">${escHtml(o.admin_notes)}</p>
       </div>
     ` : ''}
 

@@ -167,6 +167,7 @@ def init_db():
                 service VARCHAR(100) NOT NULL,
                 project_details TEXT NOT NULL,
                 budget VARCHAR(100) DEFAULT 'To be discussed',
+                final_amount VARCHAR(100) DEFAULT '',
                 timeline VARCHAR(100) DEFAULT 'To be discussed',
                 status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','accepted','inprogress','completed','rejected')),
                 expected_completion_date DATE DEFAULT NULL,
@@ -175,6 +176,12 @@ def init_db():
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        cur.execute("""
+            SELECT column_name FROM information_schema.columns
+            WHERE table_name='orders' AND column_name='final_amount'
+        """)
+        if not cur.fetchone():
+            cur.execute("ALTER TABLE orders ADD COLUMN final_amount VARCHAR(100) DEFAULT ''")
         cur.execute("""
             CREATE TABLE IF NOT EXISTS clients (
                 id SERIAL PRIMARY KEY,
@@ -224,6 +231,19 @@ def init_db():
                 payment_date DATE DEFAULT NULL,
                 method VARCHAR(60) DEFAULT 'UPI',
                 status VARCHAR(10) DEFAULT 'paid' CHECK (status IN ('paid','pending','overdue')),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS reviews (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(150) NOT NULL,
+                business_role VARCHAR(200) NOT NULL,
+                category VARCHAR(80) DEFAULT 'Business',
+                rating INT DEFAULT 5 CHECK (rating >= 1 AND rating <= 5),
+                review_text TEXT NOT NULL,
+                order_id VARCHAR(20) DEFAULT '',
+                is_visible SMALLINT DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -345,6 +365,17 @@ def track():
     return render_template('track.html')
 
 
+@app.route('/thank-you')
+def thank_you():
+    return render_template(
+        'thank_you.html',
+        sub_type=request.args.get('type', 'enquiry'),
+        order_id=request.args.get('id', ''),
+        name=request.args.get('name', ''),
+        service=request.args.get('service', ''),
+    )
+
+
 @app.route('/google1213d62f2cebf45a.html')
 def google_verification():
     return 'google-site-verification: google1213d62f2cebf45a.html'
@@ -394,7 +425,9 @@ def submit_enquiry():
     )
     return jsonify({
         'success': True,
-        'message': 'Enquiry submitted successfully! We will contact you via email or phone soon.'
+        'message': 'Enquiry submitted successfully! We will contact you via email or phone soon.',
+        'name': name,
+        'service': service,
     })
 
 
@@ -448,7 +481,9 @@ def submit_order():
     return jsonify({
         'success': True,
         'message': 'Order submitted successfully! Save your Order ID to track status & completion date.',
-        'orderId': order_id
+        'orderId': order_id,
+        'name': name,
+        'service': service,
     })
 
 
@@ -458,7 +493,7 @@ def submit_order():
 @app.route('/api/order/track/<order_id>')
 def track_order(order_id):
     row = query_db(
-        """SELECT order_id, name, service, status,
+        """SELECT order_id, name, service, budget, final_amount, status,
                   expected_completion_date, admin_notes, created_at
            FROM orders WHERE order_id=%s""",
         (order_id.strip().upper(),), one=True
@@ -480,7 +515,7 @@ def customer_orders():
         return jsonify({'success': False, 'message': 'Please enter your email address.'}), 400
 
     rows = query_db(
-        """SELECT order_id, name, service, status,
+        """SELECT order_id, name, service, budget, final_amount, status,
                   expected_completion_date, admin_notes, created_at
            FROM orders WHERE LOWER(email)=%s ORDER BY created_at DESC""",
         (email,)
@@ -624,18 +659,109 @@ def get_orders():
 @admin_required
 def manage_order(oid):
     if request.method == 'PATCH':
-        data   = request.get_json(silent=True) or {}
-        status = data.get('status')
-        ecd    = data.get('expected_completion_date') or None
-        notes  = data.get('admin_notes', '')
+        data = request.get_json(silent=True) or {}
+        existing = query_db("SELECT status, expected_completion_date, final_amount, admin_notes FROM orders WHERE id=%s", (oid,), one=True) or {}
+        status = data['status'] if 'status' in data and data['status'] is not None else existing.get('status', 'pending')
+        ecd = (data['expected_completion_date'] or None) if 'expected_completion_date' in data else existing.get('expected_completion_date')
+        final_amount = (data.get('final_amount') or '').strip() if 'final_amount' in data else (existing.get('final_amount') or '')
+        notes = data.get('admin_notes', '') if 'admin_notes' in data else (existing.get('admin_notes') or '')
         query_db(
-            "UPDATE orders SET status=%s, expected_completion_date=%s, admin_notes=%s, updated_at=CURRENT_TIMESTAMP WHERE id=%s",
-            (status, ecd, notes, oid), commit=True
+            "UPDATE orders SET status=%s, expected_completion_date=%s, final_amount=%s, admin_notes=%s, updated_at=CURRENT_TIMESTAMP WHERE id=%s",
+            (status, ecd, final_amount, notes, oid), commit=True
         )
         return jsonify({'success': True})
     if request.method == 'DELETE':
         query_db("DELETE FROM orders WHERE id=%s", (oid,), commit=True)
         return jsonify({'success': True})
+
+
+# ═════════════════════════════════════════════
+#  REVIEWS API (Hidden/Empty by Default Until Approved)
+# ═════════════════════════════════════════════
+@app.route('/api/reviews', methods=['GET', 'POST'])
+def public_reviews():
+    if request.method == 'GET':
+        rows = query_db(
+            """SELECT id, name, business_role, category, rating, review_text, created_at
+               FROM reviews WHERE is_visible = 1 ORDER BY created_at DESC"""
+        )
+        if rows is None:
+            return jsonify([])
+        for r in rows:
+            r['created_at'] = r['created_at'].strftime('%Y-%m-%d')
+        return jsonify(rows)
+
+    data = request.get_json(silent=True) or request.form
+    name = (data.get('name') or '').strip()
+    business_role = (data.get('business_role') or '').strip()
+    category = (data.get('category') or 'Business').strip()
+    review_text = (data.get('review_text') or '').strip()
+    order_id = (data.get('order_id') or '').strip().upper()
+    try:
+        rating = max(1, min(5, int(data.get('rating') or 5)))
+    except (TypeError, ValueError):
+        rating = 5
+
+    if not all([name, business_role, review_text]):
+        return jsonify({'success': False, 'message': 'Please fill your name, business/role, and review text.'}), 400
+
+    rid = query_db(
+        """INSERT INTO reviews (name, business_role, category, rating, review_text, order_id, is_visible)
+           VALUES (%s,%s,%s,%s,%s,%s,0) RETURNING id""",
+        (name, business_role, category, rating, review_text, order_id),
+        commit=True
+    )
+    if rid is None:
+        return jsonify({'success': False, 'message': 'Could not save review right now.'}), 500
+    return jsonify({
+        'success': True,
+        'message': 'Thank you! Your review has been submitted and is pending admin approval before appearing on the website.'
+    })
+
+
+@app.route('/api/admin/reviews', methods=['GET', 'POST'])
+@admin_required
+def admin_reviews():
+    if request.method == 'GET':
+        rows = query_db("SELECT * FROM reviews ORDER BY created_at DESC") or []
+        for r in rows:
+            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+        return jsonify(rows)
+
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip()
+    business_role = (data.get('business_role') or '').strip()
+    category = (data.get('category') or 'Business').strip()
+    review_text = (data.get('review_text') or '').strip()
+    order_id = (data.get('order_id') or '').strip().upper()
+    is_visible = 1 if data.get('is_visible', True) else 0
+    try:
+        rating = max(1, min(5, int(data.get('rating') or 5)))
+    except (TypeError, ValueError):
+        rating = 5
+
+    if not all([name, business_role, review_text]):
+        return jsonify({'success': False, 'message': 'Name, business/role, and review are required.'}), 400
+
+    rid = query_db(
+        """INSERT INTO reviews (name, business_role, category, rating, review_text, order_id, is_visible)
+           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        (name, business_role, category, rating, review_text, order_id, is_visible),
+        commit=True
+    )
+    return jsonify({'success': rid is not None, 'id': rid})
+
+
+@app.route('/api/admin/review/<int:rid>', methods=['PATCH', 'DELETE'])
+@admin_required
+def manage_review(rid):
+    if request.method == 'PATCH':
+        data = request.get_json(silent=True) or {}
+        is_visible = 1 if data.get('is_visible') else 0
+        query_db("UPDATE reviews SET is_visible=%s WHERE id=%s", (is_visible, rid), commit=True)
+        return jsonify({'success': True})
+    query_db("DELETE FROM reviews WHERE id=%s", (rid,), commit=True)
+    return jsonify({'success': True})
 
 
 # ─────────────────────────────────────────────

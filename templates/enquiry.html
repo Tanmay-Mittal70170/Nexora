@@ -91,10 +91,11 @@
 
       <!-- Quick Topic Chips -->
       <div class="est-pills" style="margin-bottom:1.4rem;">
-        <button type="button" class="est-pill" onclick="fillEnquiryTopic('Web Development','Coaching / Business Website Quote')">Website Quote</button>
-        <button type="button" class="est-pill" onclick="fillEnquiryTopic('AI & Automation','AI Chatbot & Lead Automation Setup')">AI Chatbot Setup</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('Web Development','Restaurant / Business Website Quote')">Restaurant / Business Site</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('Web Development','E-Commerce / Coaching / Clinic Portal Quote')">Store / Portal Quote</button>
         <button type="button" class="est-pill" onclick="fillEnquiryTopic('UI/UX Design','UI/UX Redesign & Figma Prototype')">UI/UX Redesign</button>
         <button type="button" class="est-pill" onclick="fillEnquiryTopic('Graphic Design','Brand Logo & Social Creative Kit')">Brand Identity Kit</button>
+        <button type="button" class="est-pill" onclick="fillEnquiryTopic('AI & Automation','Early Access Enquiry: AI & Automation')">AI Automation (Waitlist)</button>
       </div>
 
       <form id="enquiry-form" novalidate>
@@ -118,9 +119,9 @@
             <label class="required" for="service">Enquiry Category</label>
             <select id="service" name="service" required>
               <option value="Web Development" {% if preselect_service == 'Web Development' %}selected{% endif %}>Web Development</option>
-              <option value="AI & Automation" {% if preselect_service == 'AI & Automation' %}selected{% endif %}>AI &amp; Automation</option>
               <option value="UI/UX Design" {% if preselect_service == 'UI/UX Design' %}selected{% endif %}>UI/UX Design</option>
               <option value="Graphic Design" {% if preselect_service == 'Graphic Design' %}selected{% endif %}>Graphic Design</option>
+              <option value="AI & Automation" {% if preselect_service == 'AI & Automation' %}selected{% endif %}>AI &amp; Automation (Coming Soon • Early Access)</option>
               <option value="Pricing & Quote">Pricing &amp; Custom Quote</option>
               <option value="General">General Enquiry</option>
             </select>
@@ -129,7 +130,7 @@
 
         <div class="form-group">
           <label for="subject">Subject</label>
-          <input type="text" id="subject" name="subject" placeholder="e.g., Need a website for my coaching institute"/>
+          <input type="text" id="subject" name="subject" placeholder="e.g., Need an ordering website for my restaurant or store"/>
         </div>
 
         <div class="form-group">
