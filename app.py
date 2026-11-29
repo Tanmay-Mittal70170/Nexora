@@ -2,7 +2,7 @@
 ╔══════════════════════════════════════════════════════════════╗
 ║          NEXORA LABS — Flask Backend (app.py)                ║
 ║          Tagline : Building Digital Futures                  ║
-║          Database: MySQL (XAMPP / phpMyAdmin / Cloud MySQL)  ║
+║          Database: PostgreSQL (Supabase / .env override)     ║
 ║          Contact : nexorainnovationshub@gmail.com            ║
 ║          Phone   : 7017096272 / 7015993958                   ║
 ╚══════════════════════════════════════════════════════════════╝
@@ -10,60 +10,150 @@
 
 import os
 import random
-import string
+import signal
 import smtplib
+import string
 import threading
-from email.mime.text import MIMEText
+import time
+import traceback
+from datetime import timedelta
 from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from functools import wraps
 
-from flask import (
-    Flask, render_template, request, redirect,
-    url_for, session, jsonify
-)
-from werkzeug.security import generate_password_hash, check_password_hash
 import psycopg2
 import psycopg2.extras
 import psycopg2.pool
+from flask import (
+    Flask, g, jsonify, make_response, redirect,
+    render_template, request, session, url_for
+)
 from psycopg2 import Error
+from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.security import check_password_hash, generate_password_hash
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
 
+from monitoring import MonitoringManager, START_TIME
+from security import (
+    CUSTOMER_LINK_TTL_MINUTES,
+    FailedAuthTracker,
+    RateLimiter,
+    RESET_LINK_TTL_MINUTES,
+    apply_security_headers,
+    check_request_origin,
+    constant_time_equal,
+    escape_html,
+    generate_secure_token,
+    hash_token,
+    new_uuid,
+    sanitize_amount_text,
+    sanitize_date,
+    sanitize_email,
+    sanitize_float,
+    sanitize_int,
+    sanitize_order_id,
+    sanitize_phone,
+    sanitize_text,
+    sanitize_username,
+    sanitize_uuid,
+    utc_now_naive,
+    validate_enum,
+    validate_password_bounds,
+)
+
+
 # ─────────────────────────────────────────────
 #  App Configuration
 # ─────────────────────────────────────────────
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'nexora-labs-secret-key-2026-change-in-prod')
-app.config['SESSION_PERMANENT'] = False
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = os.environ.get("SECRET_KEY", "nexora-labs-secret-key-2026-change-in-prod")
+
+_is_https = (
+    os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
+    or os.environ.get("APP_URL", "").strip().startswith("https://")
+    or os.environ.get("RENDER_EXTERNAL_URL", "").strip().startswith("https://")
+)
+app.config.update(
+    SESSION_PERMANENT=False,
+    SESSION_COOKIE_NAME="nexora_session",
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=_is_https,
+    MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+    PROPAGATE_EXCEPTIONS=False,
+)
 
 # ─────────────────────────────────────────────
 #  PostgreSQL Configuration (Supabase / .env override)
 # ─────────────────────────────────────────────
-DB_HOST = os.environ.get('DB_HOST', 'localhost')
-DB_PORT = int(os.environ.get('DB_PORT', 5432))
-DB_USER = os.environ.get('DB_USER', 'postgres')
-DB_PASS = os.environ.get('DB_PASS', '')
-DB_NAME = os.environ.get('DB_NAME', 'postgres')
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_PORT = int(os.environ.get("DB_PORT", 5432))
+DB_USER = os.environ.get("DB_USER", "postgres")
+DB_PASS = os.environ.get("DB_PASS", "")
+DB_NAME = os.environ.get("DB_NAME", "postgres")
 
 # ─────────────────────────────────────────────
 #  Email Configuration
 # ─────────────────────────────────────────────
-EMAIL_ADDRESS  = os.environ.get('EMAIL_ADDRESS', 'nexorainnovationshub@gmail.com')
-EMAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD', '')  # Gmail App Password in .env
-ADMIN_EMAIL    = os.environ.get('ADMIN_EMAIL', 'nexorainnovationshub@gmail.com')
+EMAIL_ADDRESS = os.environ.get("EMAIL_ADDRESS", "nexorainnovationshub@gmail.com")
+EMAIL_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "nexorainnovationshub@gmail.com")
 
-DEFAULT_ADMIN_USER = 'Tanmay Mittal'
-DEFAULT_ADMIN_PASS = 'Tanmay@123'
+DEFAULT_ADMIN_USER = "Tanmay Mittal"
+DEFAULT_ADMIN_PASS = "Tanmay@123"
+
+# Allowed whitelists for strict input validation
+ALLOWED_SERVICES = (
+    "Web Development",
+    "UI/UX Design",
+    "Graphic Design",
+    "Custom Solution",
+    "AI & Automation",
+    "Pricing & Quote",
+    "General",
+)
+ALLOWED_ORDER_SERVICES = (
+    "Web Development",
+    "UI/UX Design",
+    "Graphic Design",
+    "Custom Solution",
+)
+ALLOWED_ENQUIRY_STATUSES = ("new", "read", "replied")
+ALLOWED_ORDER_STATUSES = ("pending", "accepted", "inprogress", "completed", "rejected")
+ALLOWED_CLIENT_STATUSES = ("active", "onboarding", "completed", "paused")
+ALLOWED_LEAD_STATUSES = ("new", "contacted", "proposal", "converted", "lost")
+ALLOWED_PROJECT_STAGES = ("design", "development", "testing", "delivered")
+ALLOWED_PAYMENT_STATUSES = ("paid", "pending", "overdue")
+ALLOWED_PAYMENT_METHODS = ("UPI", "Bank Transfer", "Card", "Cash")
+ALLOWED_REVIEW_CATEGORIES = (
+    "Restaurant & Cafe",
+    "E-Commerce & Retail",
+    "Business & Startup",
+    "Healthcare & Clinic",
+    "Coaching & Education",
+    "Business",
+    "Other",
+)
+
+# Security & Monitoring Singletons
+rate_limiter = RateLimiter()
+failed_auth_guard = FailedAuthTracker(threshold=5, window_seconds=300)
+monitoring = MonitoringManager()
+logger = monitoring.logger
 
 
 # ═════════════════════════════════════════════
-#  DATABASE HELPERS  (psycopg2 connection pool)
+#  DATABASE HELPERS (psycopg2 connection pool)
 # ═════════════════════════════════════════════
 LAST_DB_ERROR = ""
-_db_pool = None          # ThreadedConnectionPool — created on first use
+_db_pool = None
 _pool_lock = threading.Lock()
 
 
@@ -71,8 +161,8 @@ def _build_pool():
     """Create a ThreadedConnectionPool (min=1, max=5) using DATABASE_URL or individual params."""
     global LAST_DB_ERROR
     try:
-        db_url = os.environ.get('DATABASE_URL', '').strip()
-        if db_url and DB_HOST == 'localhost':
+        db_url = os.environ.get("DATABASE_URL", "").strip()
+        if db_url and DB_HOST == "localhost":
             pool = psycopg2.pool.ThreadedConnectionPool(1, 5, db_url, connect_timeout=10)
         else:
             pool = psycopg2.pool.ThreadedConnectionPool(
@@ -82,11 +172,16 @@ def _build_pool():
                 dbname=DB_NAME, connect_timeout=10,
             )
         LAST_DB_ERROR = ""
-        print("[DB] Connection pool ready ✓")
+        logger.info("PostgreSQL connection pool ready")
         return pool
-    except Exception as e:
-        LAST_DB_ERROR = str(e)
-        print(f"[DB ERROR] Cannot create pool: {e}")
+    except Exception as exc:
+        LAST_DB_ERROR = str(exc)
+        monitoring.trigger_critical_alert(
+            "DB_UNREACHABLE",
+            "PostgreSQL connection pool creation failed",
+            str(exc),
+            persist_db=False,
+        )
         return None
 
 
@@ -101,7 +196,6 @@ def get_db():
     try:
         conn = _db_pool.getconn()
         if conn.closed:
-            # Connection went stale — reset pool
             with _pool_lock:
                 try:
                     _db_pool.closeall()
@@ -110,9 +204,14 @@ def get_db():
                 _db_pool = _build_pool()
             conn = _db_pool.getconn() if _db_pool else None
         return conn
-    except Exception as e:
-        LAST_DB_ERROR = str(e)
-        print(f"[DB ERROR] getconn: {e}")
+    except Exception as exc:
+        LAST_DB_ERROR = str(exc)
+        monitoring.trigger_critical_alert(
+            "DB_UNREACHABLE",
+            "Failed to borrow DB connection from pool",
+            str(exc),
+            persist_db=False,
+        )
         return None
 
 
@@ -129,11 +228,28 @@ def release_db(conn):
                 pass
 
 
+def db_ping() -> bool:
+    """Safely verify database connectivity and return the pooled connection."""
+    conn = get_db()
+    if not conn:
+        return False
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT 1")
+        cur.fetchone()
+        return True
+    except Exception as exc:
+        logger.error(f"Database ping failed: {exc}")
+        return False
+    finally:
+        release_db(conn)
+
+
 def query_db(sql, args=(), one=False, commit=False):
     """Execute a parameterized query and return results (uses pool)."""
     conn = get_db()
     if not conn:
-        print(f"[QUERY ERROR] DB connection failed — cannot execute: {sql[:60]}")
+        logger.error(f"DB connection unavailable for query: {sql[:60]}")
         return None
     try:
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -145,18 +261,19 @@ def query_db(sql, args=(), one=False, commit=False):
                 row = None
             conn.commit()
             if row is not None:
-                return dict(row).get('id') or cur.rowcount or True
+                row_dict = dict(row)
+                return row_dict.get("id") or cur.rowcount or True
             return cur.rowcount or True
         return cur.fetchone() if one else cur.fetchall()
-    except Error as e:
-        print(f"[QUERY ERROR] {e}")
+    except Error as exc:
+        logger.error(f"Database query error: {exc}")
         try:
             conn.rollback()
         except Exception:
             pass
         return None
-    except Exception as e:
-        print(f"[QUERY ERROR] Unexpected: {e}")
+    except Exception as exc:
+        logger.error(f"Unexpected DB error: {exc}")
         try:
             conn.rollback()
         except Exception:
@@ -166,20 +283,53 @@ def query_db(sql, args=(), one=False, commit=False):
         release_db(conn)
 
 
+def _backfill_uuids(cur):
+    """Ensure all existing admin, order, enquiry, and review rows have valid UUIDs."""
+    cur.execute("SELECT id FROM admin WHERE user_uuid IS NULL OR user_uuid = ''")
+    for (aid,) in cur.fetchall():
+        cur.execute("UPDATE admin SET user_uuid = %s WHERE id = %s", (new_uuid(), aid))
+
+    email_to_cust_uuid = {}
+    cur.execute("SELECT LOWER(email), customer_uuid FROM orders WHERE customer_uuid IS NOT NULL")
+    for em, cuuid in cur.fetchall():
+        if em and cuuid:
+            email_to_cust_uuid[em] = cuuid
+
+    cur.execute("SELECT id, LOWER(email), access_uuid, customer_uuid FROM orders WHERE access_uuid IS NULL OR customer_uuid IS NULL")
+    for oid, em, auuid, cuuid in cur.fetchall():
+        resolved_auuid = auuid or new_uuid()
+        resolved_cuuid = cuuid or email_to_cust_uuid.get(em) or new_uuid()
+        if em:
+            email_to_cust_uuid.setdefault(em, resolved_cuuid)
+        cur.execute(
+            "UPDATE orders SET access_uuid = %s, customer_uuid = %s WHERE id = %s",
+            (resolved_auuid, resolved_cuuid, oid),
+        )
+
+    cur.execute("SELECT id FROM enquiries WHERE access_uuid IS NULL OR access_uuid = ''")
+    for (eid,) in cur.fetchall():
+        cur.execute("UPDATE enquiries SET access_uuid = %s WHERE id = %s", (new_uuid(), eid))
+
+    cur.execute("SELECT id FROM reviews WHERE review_uuid IS NULL OR review_uuid = ''")
+    for (rid,) in cur.fetchall():
+        cur.execute("UPDATE reviews SET review_uuid = %s WHERE id = %s", (new_uuid(), rid))
+
+
 # ═════════════════════════════════════════════
-#  INIT DATABASE ON STARTUP
+#  INIT DATABASE ON STARTUP (Zero-Downtime Safe)
 # ═════════════════════════════════════════════
 def init_db():
-    """Auto-create tables and default admin if missing."""
+    """Auto-create tables, UUID columns, hot-query indexes, and default admin safely."""
     conn = get_db()
     if not conn:
-        print("[WARNING] Cannot connect to PostgreSQL. Check DB_CONFIG!")
+        logger.warning("Cannot connect to PostgreSQL during init_db; check DB configuration.")
         return
     try:
         cur = conn.cursor()
         cur.execute("""
             CREATE TABLE IF NOT EXISTS admin (
                 id SERIAL PRIMARY KEY,
+                user_uuid VARCHAR(36) UNIQUE,
                 username VARCHAR(100) NOT NULL UNIQUE,
                 password VARCHAR(255) NOT NULL,
                 full_name VARCHAR(150) DEFAULT '',
@@ -188,20 +338,15 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        for col_name, col_def in [
-            ('full_name', "VARCHAR(150) DEFAULT ''"),
-            ('email', "VARCHAR(200) DEFAULT ''"),
-            ('phone', "VARCHAR(30) DEFAULT ''"),
-        ]:
-            cur.execute("""
-                SELECT column_name FROM information_schema.columns
-                WHERE table_name='admin' AND column_name=%s
-            """, (col_name,))
-            if not cur.fetchone():
-                cur.execute(f"ALTER TABLE admin ADD COLUMN {col_name} {col_def}")
+        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS user_uuid VARCHAR(36)")
+        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS full_name VARCHAR(150) DEFAULT ''")
+        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS email VARCHAR(200) DEFAULT ''")
+        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''")
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS enquiries (
                 id SERIAL PRIMARY KEY,
+                access_uuid VARCHAR(36) UNIQUE,
                 name VARCHAR(150) NOT NULL,
                 email VARCHAR(200) NOT NULL,
                 phone VARCHAR(20) NOT NULL,
@@ -212,10 +357,14 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        cur.execute("ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS access_uuid VARCHAR(36)")
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS orders (
                 id SERIAL PRIMARY KEY,
                 order_id VARCHAR(20) NOT NULL UNIQUE,
+                access_uuid VARCHAR(36) UNIQUE,
+                customer_uuid VARCHAR(36),
                 name VARCHAR(150) NOT NULL,
                 email VARCHAR(200) NOT NULL,
                 phone VARCHAR(20) NOT NULL,
@@ -231,12 +380,10 @@ def init_db():
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
-            SELECT column_name FROM information_schema.columns
-            WHERE table_name='orders' AND column_name='final_amount'
-        """)
-        if not cur.fetchone():
-            cur.execute("ALTER TABLE orders ADD COLUMN final_amount VARCHAR(100) DEFAULT ''")
+        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS final_amount VARCHAR(100) DEFAULT ''")
+        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_uuid VARCHAR(36)")
+        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_uuid VARCHAR(36)")
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS clients (
                 id SERIAL PRIMARY KEY,
@@ -292,6 +439,7 @@ def init_db():
         cur.execute("""
             CREATE TABLE IF NOT EXISTS reviews (
                 id SERIAL PRIMARY KEY,
+                review_uuid VARCHAR(36) UNIQUE,
                 name VARCHAR(150) NOT NULL,
                 business_role VARCHAR(200) NOT NULL,
                 category VARCHAR(80) DEFAULT 'Business',
@@ -302,6 +450,8 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        cur.execute("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS review_uuid VARCHAR(36)")
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS admin_settings (
                 id INT PRIMARY KEY,
@@ -320,32 +470,94 @@ def init_db():
             VALUES (1, 'Nexora Admin', 'nexorainnovationshub@gmail.com', '+91 7017096272')
             ON CONFLICT (id) DO NOTHING
         """)
+
+        # 30-Minute Expiring Password Reset Links Table
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS password_resets (
+                id SERIAL PRIMARY KEY,
+                reset_uuid VARCHAR(36) NOT NULL UNIQUE,
+                admin_id INT NOT NULL REFERENCES admin(id) ON DELETE CASCADE,
+                user_uuid VARCHAR(36) NOT NULL,
+                token_hash VARCHAR(64) NOT NULL UNIQUE,
+                expires_at TIMESTAMP NOT NULL,
+                used_at TIMESTAMP DEFAULT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # 30-Minute Expiring Customer Order Access Links Table
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS customer_access_tokens (
+                id SERIAL PRIMARY KEY,
+                token_uuid VARCHAR(36) NOT NULL UNIQUE,
+                customer_uuid VARCHAR(36) NOT NULL,
+                email VARCHAR(200) NOT NULL,
+                token_hash VARCHAR(64) NOT NULL UNIQUE,
+                expires_at TIMESTAMP NOT NULL,
+                used_at TIMESTAMP DEFAULT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Critical Monitoring Alerts Table
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS system_alerts (
+                id SERIAL PRIMARY KEY,
+                alert_uuid VARCHAR(36) NOT NULL UNIQUE,
+                alert_type VARCHAR(80) NOT NULL,
+                severity VARCHAR(20) NOT NULL DEFAULT 'critical',
+                summary VARCHAR(255) NOT NULL,
+                details TEXT DEFAULT '',
+                acknowledged SMALLINT DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Backfill UUIDs for legacy rows
+        _backfill_uuids(cur)
+
+        # Selective Indexes ONLY on Hot / High-Traffic Query Paths (keeps write overhead low)
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_user_uuid ON admin (user_uuid)")
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_access_uuid ON orders (access_uuid)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_orders_customer_uuid ON orders (customer_uuid)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_orders_email_lower ON orders (LOWER(email))")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders (status, created_at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_enquiries_status_created ON enquiries (status, created_at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_reviews_visible_created ON reviews (is_visible, created_at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_password_resets_admin_exp ON password_resets (admin_id, expires_at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_customer_tokens_exp ON customer_access_tokens (expires_at)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_system_alerts_created ON system_alerts (created_at DESC)")
+
         conn.commit()
 
-        cur.execute("DELETE FROM admin WHERE username = %s", ('NexoraWebDev',))
+        cur.execute("DELETE FROM admin WHERE username = %s", ("NexoraWebDev",))
         conn.commit()
 
-        cur.execute("SELECT id, password, full_name FROM admin WHERE username = %s", (DEFAULT_ADMIN_USER,))
+        cur.execute("SELECT id, password, full_name, user_uuid, email FROM admin WHERE username = %s", (DEFAULT_ADMIN_USER,))
         row = cur.fetchone()
         if not row:
-            hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method='pbkdf2:sha256')
+            hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
             cur.execute(
-                "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s)",
-                (DEFAULT_ADMIN_USER, hashed, DEFAULT_ADMIN_USER, EMAIL_ADDRESS, '+91 7017096272'),
+                "INSERT INTO admin (user_uuid, username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s, %s)",
+                (new_uuid(), DEFAULT_ADMIN_USER, hashed, DEFAULT_ADMIN_USER, EMAIL_ADDRESS, "+91 7017096272"),
             )
             conn.commit()
-            print(f"[✓] Default admin created: {DEFAULT_ADMIN_USER}")
+            logger.info(f"Default admin initialized: {DEFAULT_ADMIN_USER}")
         else:
-            if not row[1].startswith(('scrypt:', 'pbkdf2:')) or row[1].endswith('$placeholder'):
-                hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method='pbkdf2:sha256')
+            if not row[1].startswith(("scrypt:", "pbkdf2:")) or row[1].endswith("$placeholder"):
+                hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
                 cur.execute("UPDATE admin SET password = %s WHERE id = %s", (hashed, row[0]))
-            if not (row[2] or '').strip():
+            if not (row[2] or "").strip():
                 cur.execute("UPDATE admin SET full_name = %s WHERE id = %s", (DEFAULT_ADMIN_USER, row[0]))
+            if not (row[3] or "").strip():
+                cur.execute("UPDATE admin SET user_uuid = %s WHERE id = %s", (new_uuid(), row[0]))
+            if not (row[4] or "").strip():
+                cur.execute("UPDATE admin SET email = %s WHERE id = %s", (EMAIL_ADDRESS, row[0]))
             conn.commit()
 
-        print("[✓] PostgreSQL database & tables ready!")
-    except Error as e:
-        print(f"[DB INIT ERROR] {e}")
+        logger.info("PostgreSQL database, UUID constraints, and hot-query indexes ready")
+    except Error as exc:
+        logger.error(f"DB init error: {exc}")
         try:
             conn.rollback()
         except Exception:
@@ -357,570 +569,1246 @@ def init_db():
 # ═════════════════════════════════════════════
 #  HELPERS
 # ═════════════════════════════════════════════
-def generate_order_id():
+def generate_order_id() -> str:
     """Generate unique order ID like NL-XXXXXX."""
-    suffix = ''.join(random.choices(string.digits, k=6))
+    suffix = "".join(random.choices(string.digits, k=6))
     return f"NL-{suffix}"
 
 
 def send_email(to_email, subject, body_html):
     """Send email via Gmail SMTP in a background thread so API requests never block or time out."""
-    if not EMAIL_PASSWORD or EMAIL_PASSWORD == 'YOUR_GMAIL_APP_PASSWORD':
+    if not EMAIL_PASSWORD or EMAIL_PASSWORD == "YOUR_GMAIL_APP_PASSWORD":
         return False
 
     def _deliver():
         try:
-            msg = MIMEMultipart('alternative')
-            msg['Subject'] = subject
-            msg['From']    = EMAIL_ADDRESS
-            msg['To']      = to_email
-            msg.attach(MIMEText(body_html, 'html'))
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = sanitize_text(subject, max_length=200)
+            msg["From"] = EMAIL_ADDRESS
+            msg["To"] = to_email
+            msg.attach(MIMEText(body_html, "html"))
 
-            with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as server:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as server:
                 server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
                 server.sendmail(EMAIL_ADDRESS, to_email, msg.as_string())
-        except Exception as e:
-            print(f"[EMAIL ERROR] {e}")
+        except Exception as exc:
+            logger.error(f"SMTP delivery failed: {exc}")
+            # Avoid infinite email recursion if an alert email itself fails
+            if "[NEXORA ALERT" not in str(subject):
+                monitoring.trigger_critical_alert(
+                    "EMAIL_FAILURE",
+                    "Failed to send email notification",
+                    str(exc),
+                )
 
     threading.Thread(target=_deliver, daemon=True).start()
     return True
 
 
+monitoring.attach_callbacks(query_db, send_email, ADMIN_EMAIL)
+
+
+def _wants_json_response() -> bool:
+    if request.path.startswith("/api/"):
+        return True
+    if request.is_json:
+        return True
+    best = request.accept_mimetypes.best_match(["application/json", "text/html"])
+    return (
+        best == "application/json"
+        and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]
+    )
+
+
+def render_error_response(status_code: int, title: str, message: str, hint: str | None = None, headers: dict | None = None):
+    """Return custom JSON or Obsidian error screen for any failure state."""
+    req_id = getattr(g, "request_id", "")
+    if _wants_json_response():
+        payload = {
+            "success": False,
+            "error": title,
+            "message": message,
+            "code": status_code,
+            "requestId": req_id,
+        }
+        resp = make_response(jsonify(payload), status_code)
+    else:
+        html_body = render_template(
+            "error.html",
+            status_code=status_code,
+            title=title,
+            message=message,
+            hint=hint,
+            request_id=req_id,
+        )
+        resp = make_response(html_body, status_code)
+
+    if headers:
+        for k, v in headers.items():
+            resp.headers[k] = str(v)
+    return resp
+
+
+def _classify_rate_limit(path: str, method: str) -> tuple[str, int, int] | None:
+    """Determine (scope, limit, window_seconds) for the incoming request."""
+    if path.startswith("/static/") or path in ("/health", "/api/health"):
+        return None
+    if (
+        path == "/admin/login"
+        or path == "/admin/reset-password"
+        or path.startswith("/api/admin/password-reset/")
+        or path.startswith("/api/admin/manage/")
+    ):
+        return ("auth", 10, 60)
+    if (
+        path == "/api/enquiry"
+        or (path == "/api/order" and method == "POST")
+        or (path == "/api/reviews" and method == "POST")
+        or path == "/api/orders/access-link"
+    ):
+        return ("public_write", 10, 60)
+    if path.startswith("/api/order/track/") or path.startswith("/api/orders/"):
+        return ("track_read", 30, 60)
+    if path.startswith("/api/"):
+        return ("api_general", 120, 60)
+    return None
+
+
+@app.before_request
+def security_and_telemetry_before():
+    """Enforce CORS/Origin allowlist, rate limits, and attach request telemetry."""
+    g.request_id = new_uuid()[:12]
+    g.start_time = time.perf_counter()
+    g.cors_origin = None
+    g.rate_limit_meta = None
+
+    # 1. Strict Same-Domain CORS & Origin Verification
+    origin_ok, matched_origin, reason = check_request_origin(request)
+    if request.method == "OPTIONS":
+        if origin_ok and matched_origin:
+            resp = make_response("", 204)
+            resp.headers["Access-Control-Allow-Origin"] = matched_origin
+            resp.headers["Vary"] = "Origin"
+            resp.headers["Access-Control-Allow-Credentials"] = "true"
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
+            resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Access-UUID, X-Requested-With"
+            resp.headers["Access-Control-Max-Age"] = "600"
+            return resp
+        monitoring.record_cors_block()
+        logger.warning(f"CORS preflight rejected on {request.path}: {reason}")
+        return render_error_response(
+            403,
+            "Cross-Origin Request Blocked",
+            "API access is restricted exclusively to requests originating from our own domain.",
+        )
+
+    if not origin_ok:
+        monitoring.record_cors_block()
+        logger.warning(f"Cross-origin request rejected on {request.path}: {reason}")
+        return render_error_response(
+            403,
+            "Origin Not Allowed",
+            "Cross-origin requests from unauthorized domains are blocked by Nexora Labs security policy.",
+        )
+
+    g.cors_origin = matched_origin
+
+    # 2. Sliding-Window Rate Limiting
+    rule = _classify_rate_limit(request.path, request.method)
+    if rule:
+        scope, limit, window = rule
+        client_ip = request.remote_addr or "127.0.0.1"
+        allowed, lim, rem, reset_epoch, retry_after = rate_limiter.check(scope, client_ip, limit, window)
+        g.rate_limit_meta = (lim, rem, reset_epoch)
+        if not allowed:
+            logger.warning(f"Rate limit exceeded scope={scope} ip={client_ip} path={request.path}")
+            return render_error_response(
+                429,
+                "Too Many Requests",
+                f"Rate limit active: please wait {retry_after} second(s) before trying again.",
+                hint="Our rate limiter protects forms, order tracking, and authentication endpoints against abuse.",
+                headers={
+                    "Retry-After": retry_after,
+                    "X-RateLimit-Limit": lim,
+                    "X-RateLimit-Remaining": 0,
+                    "X-RateLimit-Reset": reset_epoch,
+                },
+            )
+
+
+@app.after_request
+def security_and_telemetry_after(response):
+    """Attach security headers, strict CORS headers, rate limit metadata, and log request."""
+    sensitive = (
+        request.path.startswith("/admin")
+        or request.path.startswith("/api/admin")
+        or request.path.startswith("/api/order")
+    )
+    apply_security_headers(response, is_sensitive_path=sensitive)
+
+    cors_origin = getattr(g, "cors_origin", None)
+    if cors_origin:
+        response.headers["Access-Control-Allow-Origin"] = cors_origin
+        response.headers["Vary"] = "Origin"
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Access-UUID, X-Requested-With"
+
+    rate_meta = getattr(g, "rate_limit_meta", None)
+    if rate_meta:
+        lim, rem, reset_epoch = rate_meta
+        response.headers.setdefault("X-RateLimit-Limit", str(lim))
+        response.headers.setdefault("X-RateLimit-Remaining", str(rem))
+        response.headers.setdefault("X-RateLimit-Reset", str(reset_epoch))
+
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    response.headers["X-Deploy-Color"] = monitoring.deploy_color
+    response.headers["X-App-Version"] = monitoring.app_version
+
+    elapsed_ms = (time.perf_counter() - getattr(g, "start_time", time.perf_counter())) * 1000
+    monitoring.record_request(response.status_code)
+
+    if not request.path.startswith("/static/"):
+        msg = f"{request.method} {request.path} -> {response.status_code} ({elapsed_ms:.1f}ms) ip={request.remote_addr}"
+        if response.status_code >= 500:
+            logger.error(msg)
+        elif response.status_code >= 400:
+            logger.warning(msg)
+        else:
+            logger.info(msg)
+
+    return response
+
+
 def admin_required(f):
-    """Decorator: protect admin pages & APIs."""
+    """Decorator: verify active admin session AND matching admin UUID in database."""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not session.get('is_admin'):
-            if request.path.startswith('/api/'):
-                return jsonify({'success': False, 'message': 'Unauthorized'}), 401
-            return redirect(url_for('admin_login'))
+        admin_uuid = sanitize_uuid(session.get("admin_uuid"))
+        if not session.get("is_admin") or not admin_uuid:
+            if request.path.startswith("/api/"):
+                return jsonify({"success": False, "message": "Unauthorized"}), 401
+            return redirect(url_for("admin_login"))
+
+        admin_row = query_db(
+            "SELECT id, user_uuid, username FROM admin WHERE user_uuid=%s",
+            (admin_uuid,),
+            one=True,
+        )
+        if not admin_row:
+            session.clear()
+            if request.path.startswith("/api/"):
+                return jsonify({"success": False, "message": "Session revoked or expired."}), 401
+            return redirect(url_for("admin_login"))
+
+        g.current_admin = dict(admin_row)
         return f(*args, **kwargs)
     return decorated
+
+
+def _is_order_authorized(order_row: dict, provided_key: str | None = None) -> bool:
+    """Strictly lock order visibility to the owning UUID, verified email session, or admin."""
+    if session.get("is_admin") and sanitize_uuid(session.get("admin_uuid")):
+        return True
+    clean_key = sanitize_uuid(provided_key)
+    if clean_key and constant_time_equal(clean_key, order_row.get("access_uuid")):
+        return True
+    sess_cust_uuid = sanitize_uuid(session.get("customer_uuid"))
+    if sess_cust_uuid and constant_time_equal(sess_cust_uuid, order_row.get("customer_uuid")):
+        return True
+    verified_email = (session.get("verified_email") or "").strip().lower()
+    row_email = (order_row.get("email") or "").strip().lower()
+    if verified_email and row_email and constant_time_equal(verified_email, row_email):
+        return True
+    return False
+
+
+# ═════════════════════════════════════════════
+#  CUSTOM ERROR HANDLERS (Every Failure State)
+# ═════════════════════════════════════════════
+@app.errorhandler(400)
+def handle_400(err):
+    return render_error_response(400, "Bad Request", "The submitted request could not be processed due to invalid input.", "Check your entered fields and try again.")
+
+
+@app.errorhandler(401)
+def handle_401(err):
+    return render_error_response(401, "Authentication Required", "You must authenticate before accessing this resource.", "Sign in with valid credentials or provide your private Access UUID.")
+
+
+@app.errorhandler(403)
+def handle_403(err):
+    return render_error_response(403, "Access Forbidden", "You do not have permission to access this resource.", "Users can only access records strictly locked to their own UUID.")
+
+
+@app.errorhandler(404)
+def handle_404(err):
+    return render_error_response(404, "Page Not Found", "The page or endpoint you requested does not exist on Nexora Labs.", "Verify the URL or navigate back to the home console.")
+
+
+@app.errorhandler(405)
+def handle_405(err):
+    return render_error_response(405, "Method Not Allowed", "This HTTP method is not permitted on this endpoint.")
+
+
+@app.errorhandler(413)
+def handle_413(err):
+    return render_error_response(413, "Payload Too Large", "The submitted request payload exceeds the 1 MB security limit.")
+
+
+@app.errorhandler(429)
+def handle_429(err):
+    return render_error_response(429, "Too Many Requests", "You have exceeded the active rate limit for this endpoint. Please wait briefly before retrying.")
+
+
+@app.errorhandler(500)
+def handle_500(err):
+    return render_error_response(500, "Internal Server Error", "An unexpected server error occurred. Our monitoring team has been alerted.", "Please try again shortly or contact nexorainnovationshub@gmail.com.")
+
+
+@app.errorhandler(502)
+def handle_502(err):
+    return render_error_response(502, "Bad Gateway", "An upstream service returned an invalid response. Please retry momentarily.")
+
+
+@app.errorhandler(503)
+def handle_503(err):
+    return render_error_response(503, "Service Temporarily Unavailable", "Our service or database is undergoing a brief recovery or blue-green switchover.", "Please try again in a few moments.")
+
+
+@app.errorhandler(Exception)
+def handle_unhandled_exception(err):
+    if isinstance(err, HTTPException):
+        code = err.code or 500
+        return render_error_response(code, err.name, err.description or "Request failed.")
+    monitoring.trigger_critical_alert(
+        "UNHANDLED_EXCEPTION",
+        f"Unhandled server exception on {request.method} {request.path}",
+        traceback.format_exc(),
+    )
+    return render_error_response(
+        500,
+        "Internal Server Error",
+        "An unexpected error occurred. Our engineering team has received an automated alert.",
+        "Please try again shortly or reach out via /enquiry.",
+    )
+
+
+# ═════════════════════════════════════════════
+#  HEALTH & READINESS PROBE (Monitoring + Blue-Green)
+# ═════════════════════════════════════════════
+@app.route("/health")
+@app.route("/api/health")
+def health_check():
+    """Liveness & readiness probe used by Blue-Green load balancer and uptime monitors."""
+    db_ok = db_ping()
+    ready = db_ok and not monitoring.draining
+    status_code = 200 if ready else 503
+    payload = {
+        "status": "healthy" if ready else ("draining" if monitoring.draining else "degraded"),
+        "service": "nexora-labs",
+        "deploy_color": monitoring.deploy_color,
+        "version": monitoring.app_version,
+        "draining": monitoring.draining,
+        "db": "connected" if db_ok else "unreachable",
+        "uptime_seconds": int(time.time() - START_TIME),
+    }
+    return jsonify(payload), status_code
 
 
 # ═════════════════════════════════════════════
 #  PUBLIC VISITOR ROUTES
 # ═════════════════════════════════════════════
-@app.route('/')
+@app.route("/")
 def home():
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-@app.route('/enquiry')
+@app.route("/enquiry")
 def enquiry():
-    service = request.args.get('service', '')
-    return render_template('enquiry.html', preselect_service=service)
+    service = validate_enum(request.args.get("service", ""), ALLOWED_SERVICES, "")
+    return render_template("enquiry.html", preselect_service=service)
 
 
-@app.route('/order')
+@app.route("/order")
 def order():
-    service = request.args.get('service', '')
-    return render_template('order.html', preselect_service=service)
+    service = validate_enum(request.args.get("service", ""), ALLOWED_ORDER_SERVICES, "")
+    return render_template("order.html", preselect_service=service)
 
 
-@app.route('/track')
+@app.route("/track")
 def track():
-    return render_template('track.html')
+    # Handle 30-minute expiring customer access link exchange
+    raw_access_token = sanitize_text(request.args.get("access_token", ""), max_length=128)
+    access_error = None
+    access_verified = False
 
+    if raw_access_token:
+        tok_hash = hash_token(raw_access_token)
+        tok_row = query_db(
+            "SELECT id, customer_uuid, email, expires_at, used_at FROM customer_access_tokens WHERE token_hash=%s",
+            (tok_hash,),
+            one=True,
+        )
+        now = utc_now_naive()
+        if not tok_row or tok_row.get("used_at") is not None or tok_row["expires_at"] <= now:
+            access_error = "This private access link is invalid, already used, or expired (links expire after 30 minutes)."
+        else:
+            query_db(
+                "UPDATE customer_access_tokens SET used_at=CURRENT_TIMESTAMP WHERE id=%s",
+                (tok_row["id"],),
+                commit=True,
+            )
+            session["customer_uuid"] = tok_row["customer_uuid"]
+            session["customer_email"] = tok_row["email"]
+            session["verified_email"] = tok_row["email"].strip().lower()
+            access_verified = True
 
-@app.route('/thank-you')
-def thank_you():
     return render_template(
-        'thank_you.html',
-        sub_type=request.args.get('type', 'enquiry'),
-        order_id=request.args.get('id', ''),
-        name=request.args.get('name', ''),
-        service=request.args.get('service', ''),
+        "track.html",
+        session_unlocked=bool(sanitize_uuid(session.get("customer_uuid"))),
+        access_verified=access_verified,
+        access_error=access_error,
     )
 
 
-@app.route('/google1213d62f2cebf45a.html')
+@app.route("/thank-you")
+def thank_you():
+    sub_type = validate_enum(request.args.get("type", "enquiry"), ("enquiry", "order", "review"), "enquiry")
+    order_id = sanitize_order_id(request.args.get("id", "")) or ""
+    access_key = sanitize_uuid(request.args.get("key", "")) or ""
+    name = sanitize_text(request.args.get("name", ""), max_length=120)
+    service = sanitize_text(request.args.get("service", ""), max_length=100)
+    return render_template(
+        "thank_you.html",
+        sub_type=sub_type,
+        order_id=order_id,
+        access_key=access_key,
+        name=name,
+        service=service,
+    )
+
+
+@app.route("/google1213d62f2cebf45a.html")
 def google_verification():
-    return 'google-site-verification: google1213d62f2cebf45a.html'
+    return "google-site-verification: google1213d62f2cebf45a.html"
 
 
-@app.route('/google14106485b66bdfe6.html')
+@app.route("/google14106485b66bdfe6.html")
 def google_verification_2():
-    return 'google-site-verification: google14106485b66bdfe6.html'
+    return "google-site-verification: google14106485b66bdfe6.html"
 
 
 # ═════════════════════════════════════════════
-#  ENQUIRY API
+#  ENQUIRY API (Sanitized + Rate-Limited)
 # ═════════════════════════════════════════════
-@app.route('/api/enquiry', methods=['POST'])
+@app.route("/api/enquiry", methods=["POST"])
 def submit_enquiry():
     data = request.get_json(silent=True) or request.form or {}
-    name    = (data.get('name') or '').strip()
-    email   = (data.get('email') or '').strip()
-    phone   = (data.get('phone') or '').strip()
-    service = (data.get('service') or 'General').strip()
-    subject = (data.get('subject') or '').strip()
-    message = (data.get('message') or '').strip()
+    name = sanitize_text(data.get("name"), max_length=120)
+    email, email_ok = sanitize_email(data.get("email"), max_length=200)
+    phone, phone_ok = sanitize_phone(data.get("phone"), max_length=24)
+    service = validate_enum(data.get("service"), ALLOWED_SERVICES, "General")
+    subject = sanitize_text(data.get("subject"), max_length=200)
+    message = sanitize_text(data.get("message"), max_length=4000, multiline=True)
 
     if not all([name, email, phone, message]):
-        return jsonify({'success': False, 'message': 'Please fill all required fields (Name, Email, Phone, Message).'}), 400
+        return jsonify({"success": False, "message": "Please fill all required fields (Name, Email, Phone, Message)."}), 400
+    if not email_ok:
+        return jsonify({"success": False, "message": "Please enter a valid email address."}), 400
+    if not phone_ok:
+        return jsonify({"success": False, "message": "Please enter a valid phone number (7–16 digits)."}), 400
 
-    # Check DB connectivity upfront
-    _test_conn = get_db()
-    if _test_conn is None:
-        return jsonify({'success': False, 'message': 'Database unreachable right now. Please try again in a moment.'}), 503
-    _test_conn.close()
+    if not db_ping():
+        return jsonify({"success": False, "message": "Service temporarily unavailable. Please try again in a moment."}), 503
 
+    access_uuid = new_uuid()
     res = query_db(
-        "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
-        (name, email, phone, service, subject, message),
-        commit=True
+        "INSERT INTO enquiries (access_uuid, name, email, phone, service, subject, message) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+        (access_uuid, name, email, phone, service, subject, message),
+        commit=True,
     )
     if res is None:
         init_db()
         res = query_db(
-            "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
-            (name, email, phone, service, subject, message),
-            commit=True
+            "INSERT INTO enquiries (access_uuid, name, email, phone, service, subject, message) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+            (access_uuid, name, email, phone, service, subject, message),
+            commit=True,
         )
     if res is None:
-        return jsonify({'success': False, 'message': 'Database error while saving enquiry. Please try again shortly.'}), 500
+        monitoring.trigger_critical_alert("DB_WRITE_FAILURE", "Failed to save customer enquiry", f"service={service}")
+        return jsonify({"success": False, "message": "Could not save enquiry right now. Please try again shortly."}), 500
 
     send_email(
         ADMIN_EMAIL,
         f"New Enquiry: {subject or service} from {name}",
         f"""
         <h2 style="color:#00d4ff">New Enquiry — Nexora Labs</h2>
-        <p><b>Name:</b> {name}</p>
-        <p><b>Email:</b> {email}</p>
-        <p><b>Phone:</b> {phone}</p>
-        <p><b>Enquiry For:</b> {service}</p>
-        <p><b>Subject:</b> {subject}</p>
-        <p><b>Message:</b><br>{message}</p>
-        """
+        <p><b>Name:</b> {escape_html(name)}</p>
+        <p><b>Email:</b> {escape_html(email)}</p>
+        <p><b>Phone:</b> {escape_html(phone)}</p>
+        <p><b>Enquiry For:</b> {escape_html(service)}</p>
+        <p><b>Subject:</b> {escape_html(subject)}</p>
+        <p><b>Message:</b><br>{escape_html(message).replace(chr(10), '<br>')}</p>
+        """,
     )
     return jsonify({
-        'success': True,
-        'message': 'Enquiry submitted successfully! We will contact you via email or phone soon.',
-        'name': name,
-        'service': service,
+        "success": True,
+        "message": "Enquiry submitted successfully! We will contact you via email or phone soon.",
+        "name": name,
+        "service": service,
     })
 
 
 # ═════════════════════════════════════════════
-#  ORDER API
+#  ORDER API (UUID-Locked Ownership + Sanitized)
 # ═════════════════════════════════════════════
-@app.route('/api/order', methods=['POST'])
+@app.route("/api/order", methods=["POST"])
 def submit_order():
     data = request.get_json(silent=True) or request.form or {}
-    name            = (data.get('name') or '').strip()
-    email           = (data.get('email') or '').strip()
-    phone           = (data.get('phone') or '').strip()
-    service         = (data.get('service') or '').strip()
-    project_details = (data.get('projectDetails') or '').strip()
-    budget          = (data.get('budget') or 'To be discussed').strip()
-    timeline        = (data.get('timeline') or 'To be discussed').strip()
+    name = sanitize_text(data.get("name"), max_length=120)
+    email, email_ok = sanitize_email(data.get("email"), max_length=200)
+    phone, phone_ok = sanitize_phone(data.get("phone"), max_length=24)
+    service = validate_enum(data.get("service"), ALLOWED_ORDER_SERVICES, "")
+    project_details = sanitize_text(data.get("projectDetails"), max_length=5000, multiline=True)
+    budget = sanitize_text(data.get("budget") or "To be discussed", max_length=100) or "To be discussed"
+    timeline = sanitize_text(data.get("timeline") or "To be discussed", max_length=100) or "To be discussed"
 
     if not all([name, email, phone, service, project_details]):
-        return jsonify({'success': False, 'message': 'Please fill all required fields (Name, Email, Phone, Service, Requirements).'}), 400
+        return jsonify({"success": False, "message": "Please fill all required fields (Name, Email, Phone, valid Service, Requirements)."}), 400
+    if not email_ok:
+        return jsonify({"success": False, "message": "Please enter a valid email address."}), 400
+    if not phone_ok:
+        return jsonify({"success": False, "message": "Please enter a valid phone number (7–16 digits)."}), 400
 
-    # Check DB connectivity upfront — give clear error instead of silent timeout
-    _test_conn = get_db()
-    if _test_conn is None:
-        return jsonify({'success': False, 'message': f'Database unreachable right now. Please try again in a moment. (Tip: If testing locally, ensure PostgreSQL is running and .env has DATABASE_URL)'}), 503
-    _test_conn.close()
+    if not db_ping():
+        return jsonify({"success": False, "message": "Service temporarily unavailable. Please try again in a moment."}), 503
 
     order_id = generate_order_id()
-    # Avoid duplicate order IDs (max 5 tries)
     for _ in range(5):
         if not query_db("SELECT id FROM orders WHERE order_id=%s", (order_id,), one=True):
             break
         order_id = generate_order_id()
 
+    # Bind order strictly to session's customer_uuid when email matches, else mint fresh UUID
+    existing_sess_uuid = sanitize_uuid(session.get("customer_uuid"))
+    existing_sess_email = (session.get("customer_email") or "").strip().lower()
+    if existing_sess_uuid and existing_sess_email == email:
+        customer_uuid = existing_sess_uuid
+    else:
+        customer_uuid = new_uuid()
+    access_uuid = new_uuid()
+
     res = query_db(
         """INSERT INTO orders
-           (order_id,name,email,phone,service,project_details,budget,timeline)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-        (order_id, name, email, phone, service, project_details, budget, timeline),
-        commit=True
+           (order_id, access_uuid, customer_uuid, name, email, phone, service, project_details, budget, timeline)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        (order_id, access_uuid, customer_uuid, name, email, phone, service, project_details, budget, timeline),
+        commit=True,
     )
     if res is None:
-        # Maybe table missing — auto-create and retry once
         init_db()
         res = query_db(
             """INSERT INTO orders
-               (order_id,name,email,phone,service,project_details,budget,timeline)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-            (order_id, name, email, phone, service, project_details, budget, timeline),
-            commit=True
+               (order_id, access_uuid, customer_uuid, name, email, phone, service, project_details, budget, timeline)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (order_id, access_uuid, customer_uuid, name, email, phone, service, project_details, budget, timeline),
+            commit=True,
         )
     if res is None:
-        return jsonify({'success': False, 'message': 'Database error while saving order. Please try again shortly.'}), 500
+        monitoring.trigger_critical_alert("DB_WRITE_FAILURE", "Failed to save customer order", f"order_id={order_id}")
+        return jsonify({"success": False, "message": "Could not save your order right now. Please try again shortly."}), 500
+
+    session["customer_uuid"] = customer_uuid
+    session["customer_email"] = email
+
+    base_url = request.url_root.rstrip("/")
+    track_url = f"{base_url}/track?id={order_id}&key={access_uuid}"
 
     send_email(
         ADMIN_EMAIL,
         f"New Project Order #{order_id} from {name}",
         f"""
         <h2 style="color:#7b2fff">New Order Received — Nexora Labs</h2>
-        <p><b>Order ID:</b> {order_id}</p>
-        <p><b>Name:</b> {name}</p>
-        <p><b>Email:</b> {email}</p>
-        <p><b>Phone:</b> {phone}</p>
-        <p><b>Service:</b> {service}</p>
-        <p><b>Budget:</b> {budget}</p>
-        <p><b>Timeline:</b> {timeline}</p>
-        <p><b>Details:</b><br>{project_details}</p>
-        """
+        <p><b>Order ID:</b> {escape_html(order_id)}</p>
+        <p><b>Name:</b> {escape_html(name)}</p>
+        <p><b>Email:</b> {escape_html(email)}</p>
+        <p><b>Phone:</b> {escape_html(phone)}</p>
+        <p><b>Service:</b> {escape_html(service)}</p>
+        <p><b>Budget:</b> {escape_html(budget)}</p>
+        <p><b>Timeline:</b> {escape_html(timeline)}</p>
+        <p><b>Details:</b><br>{escape_html(project_details).replace(chr(10), '<br>')}</p>
+        """,
+    )
+
+    send_email(
+        email,
+        f"Your Nexora Labs Order #{order_id} — Private Tracking Link",
+        f"""
+        <h2 style="color:#111111">Order Confirmed — Nexora Labs</h2>
+        <p>Hi {escape_html(name)},</p>
+        <p>We received your project order for <b>{escape_html(service)}</b>.</p>
+        <p><b>Order ID:</b> {escape_html(order_id)}<br/>
+        <b>Private Access UUID:</b> <code>{escape_html(access_uuid)}</code></p>
+        <p><a href="{escape_html(track_url)}">Open Your Private Order Tracker →</a></p>
+        <p style="color:#666;font-size:12px;">Keep your Private Access UUID safe — access to your order is strictly locked to your UUID.</p>
+        """,
     )
 
     return jsonify({
-        'success': True,
-        'message': 'Order submitted successfully! Save your Order ID to track status & completion date.',
-        'orderId': order_id,
-        'name': name,
-        'service': service,
+        "success": True,
+        "message": "Order submitted successfully! Save your Order ID and Private Access UUID to track status.",
+        "orderId": order_id,
+        "accessUuid": access_uuid,
+        "trackUrl": f"/track?id={order_id}&key={access_uuid}",
+        "name": name,
+        "service": service,
     })
 
 
 # ═════════════════════════════════════════════
-#  ORDER TRACKING API (Customer View)
+#  ORDER TRACKING API (Strictly Locked to Own UUID)
 # ═════════════════════════════════════════════
-@app.route('/api/order/track/<order_id>')
+def _format_customer_order(row: dict) -> dict:
+    ecd = row.get("expected_completion_date")
+    return {
+        "order_id": row["order_id"],
+        "access_uuid": row.get("access_uuid"),
+        "name": row["name"],
+        "service": row["service"],
+        "budget": row.get("budget"),
+        "final_amount": row.get("final_amount"),
+        "status": row["status"],
+        "expected_completion_date": ecd.strftime("%Y-%m-%d") if ecd else None,
+        "admin_notes": row.get("admin_notes"),
+        "created_at": row["created_at"].strftime("%Y-%m-%d %H:%M:%S") if row.get("created_at") else None,
+    }
+
+
+@app.route("/api/order/track/<order_id>")
 def track_order(order_id):
+    clean_oid = sanitize_order_id(order_id)
+    if not clean_oid:
+        return jsonify({"success": False, "message": "Invalid Order ID format. Expected format: NL-123456."}), 400
+
     row = query_db(
-        """SELECT order_id, name, service, budget, final_amount, status,
-                  expected_completion_date, admin_notes, created_at
+        """SELECT order_id, access_uuid, customer_uuid, email, name, service, budget, final_amount,
+                  status, expected_completion_date, admin_notes, created_at
            FROM orders WHERE order_id=%s""",
-        (order_id.strip().upper(),), one=True
+        (clean_oid,),
+        one=True,
     )
     if not row:
-        return jsonify({'success': False, 'message': 'Order not found. Please check your Order ID.'})
+        return jsonify({"success": False, "message": "Order not found or access denied."}), 404
 
-    ecd = row['expected_completion_date']
-    row['expected_completion_date'] = ecd.strftime('%Y-%m-%d') if ecd else None
-    row['created_at'] = row['created_at'].strftime('%Y-%m-%d %H:%M:%S')
-    return jsonify({'success': True, 'data': row})
+    provided_key = request.args.get("key") or request.args.get("uuid") or request.headers.get("X-Access-UUID")
+    if not _is_order_authorized(row, provided_key):
+        return jsonify({
+            "success": False,
+            "message": "Access denied: orders are strictly locked to your private Access UUID or verified session.",
+        }), 403
+
+    return jsonify({"success": True, "data": _format_customer_order(row)})
 
 
-@app.route('/api/orders/customer')
+@app.route("/api/orders/customer")
 def customer_orders():
-    """Allow a customer to view their own orders by email."""
-    email = request.args.get('email', '').strip().lower()
-    if not email:
-        return jsonify({'success': False, 'message': 'Please enter your email address.'}), 400
+    """Return ONLY orders strictly belonging to the caller's verified UUID (session or access key)."""
+    sess_uuid = sanitize_uuid(session.get("customer_uuid"))
+    verified_email = (session.get("verified_email") or "").strip().lower()
+    key_uuid = sanitize_uuid(request.args.get("key") or request.headers.get("X-Access-UUID"))
 
-    rows = query_db(
-        """SELECT order_id, name, service, budget, final_amount, status,
-                  expected_completion_date, admin_notes, created_at
-           FROM orders WHERE LOWER(email)=%s ORDER BY created_at DESC""",
-        (email,)
-    )
+    target_customer_uuid = None
+    if sess_uuid:
+        target_customer_uuid = sess_uuid
+    elif key_uuid:
+        match = query_db("SELECT customer_uuid FROM orders WHERE access_uuid=%s", (key_uuid,), one=True)
+        if match and match.get("customer_uuid"):
+            target_customer_uuid = match["customer_uuid"]
+            session["customer_uuid"] = target_customer_uuid
+
+    if not target_customer_uuid and not verified_email:
+        return jsonify({
+            "success": False,
+            "message": "Verification required: request a 30-minute private access link or supply an Order Access UUID.",
+        }), 403
+
+    if verified_email:
+        rows = query_db(
+            """SELECT order_id, access_uuid, name, service, budget, final_amount, status,
+                      expected_completion_date, admin_notes, created_at
+               FROM orders WHERE customer_uuid=%s OR LOWER(email)=%s ORDER BY created_at DESC""",
+            (target_customer_uuid or "", verified_email),
+        )
+    else:
+        rows = query_db(
+            """SELECT order_id, access_uuid, name, service, budget, final_amount, status,
+                      expected_completion_date, admin_notes, created_at
+               FROM orders WHERE customer_uuid=%s ORDER BY created_at DESC""",
+            (target_customer_uuid,),
+        )
     if rows is None:
-        return jsonify({'success': False, 'message': 'Database error.'}), 500
+        return jsonify({"success": False, "message": "Could not load orders right now."}), 500
 
-    for r in rows:
-        ecd = r.get('expected_completion_date')
-        r['expected_completion_date'] = ecd.strftime('%Y-%m-%d') if ecd else None
-        r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M:%S')
+    return jsonify({"success": True, "orders": [_format_customer_order(r) for r in rows]})
 
-    return jsonify({'success': True, 'orders': rows})
+
+@app.route("/api/orders/access-link", methods=["POST"])
+def request_customer_access_link():
+    """Send a 30-minute expiring UUID-locked access link to the customer's email."""
+    data = request.get_json(silent=True) or request.form or {}
+    email, email_ok = sanitize_email(data.get("email"), max_length=200)
+    if not email_ok:
+        return jsonify({"success": False, "message": "Please enter a valid email address."}), 400
+
+    generic_msg = (
+        f"If orders exist for {email}, a private access link (valid for {CUSTOMER_LINK_TTL_MINUTES} minutes) has been emailed."
+    )
+    row = query_db(
+        "SELECT customer_uuid, name FROM orders WHERE LOWER(email)=%s AND customer_uuid IS NOT NULL ORDER BY created_at DESC LIMIT 1",
+        (email,),
+        one=True,
+    )
+    if row:
+        raw_tok, tok_hash = generate_secure_token()
+        expires_at = utc_now_naive() + timedelta(minutes=CUSTOMER_LINK_TTL_MINUTES)
+        query_db(
+            "UPDATE customer_access_tokens SET used_at=CURRENT_TIMESTAMP WHERE LOWER(email)=%s AND used_at IS NULL",
+            (email,),
+            commit=True,
+        )
+        query_db(
+            """INSERT INTO customer_access_tokens (token_uuid, customer_uuid, email, token_hash, expires_at)
+               VALUES (%s,%s,%s,%s,%s) RETURNING id""",
+            (new_uuid(), row["customer_uuid"], email, tok_hash, expires_at),
+            commit=True,
+        )
+        link = f"{request.url_root.rstrip('/')}/track?access_token={raw_tok}"
+        send_email(
+            email,
+            "Nexora Labs — Your Private Order Access Link (Expires in 30 Minutes)",
+            f"""
+            <h2 style="color:#111111">Private Order Access — Nexora Labs</h2>
+            <p>Hi {escape_html(row.get('name') or 'Customer')},</p>
+            <p>Click the link below to unlock your Nexora Labs orders. For your security, this link <b>expires in {CUSTOMER_LINK_TTL_MINUTES} minutes</b> and can only be used once:</p>
+            <p><a href="{escape_html(link)}">View My Orders →</a></p>
+            """,
+        )
+    return jsonify({"success": True, "message": generic_msg})
 
 
 # ═════════════════════════════════════════════
-#  ADMIN — LOGIN / LOGOUT
+#  ADMIN — LOGIN / LOGOUT / 30-MIN PASSWORD RESET
 # ═════════════════════════════════════════════
-@app.route('/admin/login', methods=['GET', 'POST'])
+@app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
-    if request.method == 'POST':
-        data     = request.get_json(silent=True) or request.form
-        username = data.get('username', '').strip()
-        password = data.get('password', '').strip()
+    if request.method == "POST":
+        data = request.get_json(silent=True) or request.form or {}
+        username, user_ok = sanitize_username(data.get("username"))
+        password = data.get("password") or ""
+        pwd_ok, _ = validate_password_bounds(password, min_len=1, max_len=128)
+        client_ip = request.remote_addr or "127.0.0.1"
+        guard_key = f"{client_ip}:{(username or '').lower()}"
 
-        conn = get_db()
-        if not conn:
-            init_db()
-            conn = get_db()
-        if not conn:
+        locked, retry_after = failed_auth_guard.is_locked(guard_key)
+        if locked:
             return jsonify({
-                'success': False,
-                'message': f'MySQL database se connect nahi ho paa raha! Error: {LAST_DB_ERROR}'
-            }), 500
-        conn.close()
+                "success": False,
+                "message": f"Too many failed login attempts. Try again in {retry_after} seconds.",
+            }), 429
+
+        if not user_ok or not pwd_ok:
+            failed_auth_guard.record_failure(guard_key)
+            return jsonify({"success": False, "message": "Invalid username or password!"}), 401
+
+        if not db_ping():
+            return jsonify({"success": False, "message": "Authentication service temporarily unavailable."}), 503
 
         admin = query_db("SELECT * FROM admin WHERE username=%s", (username,), one=True)
         if admin is None:
-            # Table might not exist yet if DB was created manually empty
             init_db()
             admin = query_db("SELECT * FROM admin WHERE username=%s", (username,), one=True)
 
-        if not admin:
-            print(f"[LOGIN] Username '{username}' not found in admin table.")
-            return jsonify({'success': False, 'message': 'Invalid username or password!'})
-
-        stored_hash = admin.get('password', '')
         valid = False
-        try:
-            valid = check_password_hash(stored_hash, password)
-        except Exception as exc:
-            print(f"[LOGIN] Hash check error for '{username}': {exc}")
+        if admin:
+            try:
+                valid = check_password_hash(admin.get("password", ""), password)
+            except Exception as exc:
+                logger.error(f"Password hash verification error: {exc}")
 
-        if valid:
-            session.permanent     = False
-            session['is_admin']   = True
-            session['admin_user'] = admin['username']
-            session['admin_id']   = admin['id']
-            return jsonify({'success': True, 'message': 'Login successful!', 'username': admin['username']})
+        if valid and admin:
+            failed_auth_guard.clear(guard_key)
+            session.clear()
+            session.permanent = False
+            session["is_admin"] = True
+            session["admin_user"] = admin["username"]
+            session["admin_id"] = admin["id"]
+            session["admin_uuid"] = admin.get("user_uuid") or new_uuid()
+            logger.info(f"Admin signed in: {admin['username']} ({session['admin_uuid']})")
+            return jsonify({"success": True, "message": "Login successful!", "username": admin["username"]})
 
-        print(f"[LOGIN] Password mismatch for '{username}' (stored prefix: {stored_hash[:18]}...)")
-        return jsonify({'success': False, 'message': 'Invalid username or password!'})
+        count, tripped = failed_auth_guard.record_failure(guard_key)
+        logger.warning(f"Failed admin login attempt #{count} for user='{username}' ip={client_ip}")
+        if tripped:
+            monitoring.trigger_critical_alert(
+                "AUTH_BRUTE_FORCE",
+                "Repeated failed admin login attempts detected",
+                f"ip={client_ip} username={username} attempts={count}",
+            )
+        return jsonify({"success": False, "message": "Invalid username or password!"}), 401
 
-    return render_template('admin_login.html')
+    return render_template("admin_login.html")
 
 
-@app.route('/admin/logout', methods=['POST'])
+@app.route("/admin/logout", methods=["POST"])
 def admin_logout():
     session.clear()
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
-@app.route('/api/admin/check')
+@app.route("/api/admin/check")
 def admin_check():
-    return jsonify({'isAdmin': bool(session.get('is_admin'))})
+    return jsonify({"isAdmin": bool(session.get("is_admin") and sanitize_uuid(session.get("admin_uuid")))})
+
+
+@app.route("/api/admin/password-reset/request", methods=["POST"])
+def request_admin_password_reset():
+    """Generate a 30-minute expiring password reset link for an admin account."""
+    data = request.get_json(silent=True) or request.form or {}
+    identifier = sanitize_text(data.get("identifier"), max_length=200)
+    if not identifier:
+        return jsonify({"success": False, "message": "Please enter your admin username or email."}), 400
+
+    generic_resp = {
+        "success": True,
+        "message": f"If a matching admin account with an email exists, a reset link valid for {RESET_LINK_TTL_MINUTES} minutes has been sent.",
+    }
+
+    admin = query_db(
+        "SELECT id, user_uuid, username, email FROM admin WHERE LOWER(username)=LOWER(%s) OR LOWER(email)=LOWER(%s) LIMIT 1",
+        (identifier, identifier),
+        one=True,
+    )
+    if not admin:
+        return jsonify(generic_resp)
+
+    target_email = (admin.get("email") or "").strip() or ADMIN_EMAIL
+    target_email, email_ok = sanitize_email(target_email)
+    if not email_ok:
+        return jsonify(generic_resp)
+
+    raw_token, token_hash = generate_secure_token()
+    expires_at = utc_now_naive() + timedelta(minutes=RESET_LINK_TTL_MINUTES)
+
+    # Invalidate prior unused tokens for this admin
+    query_db(
+        "UPDATE password_resets SET used_at=CURRENT_TIMESTAMP WHERE admin_id=%s AND used_at IS NULL",
+        (admin["id"],),
+        commit=True,
+    )
+    ins = query_db(
+        """INSERT INTO password_resets (reset_uuid, admin_id, user_uuid, token_hash, expires_at)
+           VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+        (new_uuid(), admin["id"], admin["user_uuid"], token_hash, expires_at),
+        commit=True,
+    )
+    if ins is None:
+        return jsonify({"success": False, "message": "Could not create password reset request right now."}), 500
+
+    reset_url = f"{request.url_root.rstrip('/')}/admin/reset-password?token={raw_token}"
+    logger.info(f"Password reset link generated for admin='{admin['username']}' ttl={RESET_LINK_TTL_MINUTES}m")
+
+    send_email(
+        target_email,
+        f"Nexora Labs Admin Password Reset (Expires in {RESET_LINK_TTL_MINUTES} Minutes)",
+        f"""
+        <h2 style="color:#111111">Admin Password Reset — Nexora Labs</h2>
+        <p>A password reset was requested for administrator <b>{escape_html(admin['username'])}</b>.</p>
+        <p>This link is strictly valid for <b>{RESET_LINK_TTL_MINUTES} minutes</b> and expires automatically after one use:</p>
+        <p><a href="{escape_html(reset_url)}">Reset Admin Password →</a></p>
+        <p style="color:#666;font-size:12px;">If you did not request this reset, you can safely ignore this email.</p>
+        """,
+    )
+    return jsonify(generic_resp)
+
+
+@app.route("/admin/reset-password", methods=["GET"])
+def admin_reset_password_page():
+    """Render reset password screen ONLY if token exists, is unused, and < 30 minutes old."""
+    raw_token = sanitize_text(request.args.get("token", ""), max_length=128)
+    if not raw_token:
+        return render_template(
+            "reset_password.html",
+            valid=False,
+            reason="No password reset token was provided.",
+            token="",
+        ), 400
+
+    tok_hash = hash_token(raw_token)
+    row = query_db(
+        """SELECT pr.id, pr.expires_at, pr.used_at, a.username
+           FROM password_resets pr
+           JOIN admin a ON a.id = pr.admin_id
+           WHERE pr.token_hash=%s""",
+        (tok_hash,),
+        one=True,
+    )
+    now = utc_now_naive()
+    if not row:
+        return render_template(
+            "reset_password.html",
+            valid=False,
+            reason="This password reset link is invalid.",
+            token="",
+        ), 400
+    if row.get("used_at") is not None:
+        return render_template(
+            "reset_password.html",
+            valid=False,
+            reason="This password reset link has already been used.",
+            token="",
+        ), 410
+    if row["expires_at"] <= now:
+        return render_template(
+            "reset_password.html",
+            valid=False,
+            reason=f"This password reset link expired (all reset links expire after {RESET_LINK_TTL_MINUTES} minutes).",
+            token="",
+        ), 410
+
+    return render_template(
+        "reset_password.html",
+        valid=True,
+        username=row["username"],
+        token=raw_token,
+        ttl_minutes=RESET_LINK_TTL_MINUTES,
+    )
+
+
+@app.route("/api/admin/password-reset/confirm", methods=["POST"])
+def confirm_admin_password_reset():
+    """Validate 30-min token and atomically update the admin password."""
+    data = request.get_json(silent=True) or request.form or {}
+    raw_token = sanitize_text(data.get("token", ""), max_length=128)
+    new_password = data.get("new_password") or ""
+    confirm_password = data.get("confirm_password") or ""
+
+    if not raw_token:
+        return jsonify({"success": False, "message": "Reset token is required."}), 400
+    ok_pwd, pwd_msg = validate_password_bounds(new_password, min_len=8, max_len=128)
+    if not ok_pwd:
+        return jsonify({"success": False, "message": pwd_msg}), 400
+    if new_password != confirm_password:
+        return jsonify({"success": False, "message": "Passwords do not match."}), 400
+
+    tok_hash = hash_token(raw_token)
+    row = query_db(
+        "SELECT id, admin_id, expires_at, used_at FROM password_resets WHERE token_hash=%s",
+        (tok_hash,),
+        one=True,
+    )
+    now = utc_now_naive()
+    if not row or row.get("used_at") is not None or row["expires_at"] <= now:
+        return jsonify({
+            "success": False,
+            "message": f"Reset link is invalid, already used, or expired (links expire after {RESET_LINK_TTL_MINUTES} minutes).",
+        }), 410
+
+    hashed = generate_password_hash(new_password, method="pbkdf2:sha256")
+    query_db("UPDATE admin SET password=%s WHERE id=%s", (hashed, row["admin_id"]), commit=True)
+    query_db("UPDATE password_resets SET used_at=CURRENT_TIMESTAMP WHERE id=%s", (row["id"],), commit=True)
+    session.clear()
+    logger.info(f"Admin password reset completed for admin_id={row['admin_id']}")
+    return jsonify({"success": True, "message": "Password updated successfully! You can now sign in."})
 
 
 # ═════════════════════════════════════════════
 #  ADMIN — DASHBOARD PAGE
 # ═════════════════════════════════════════════
-@app.route('/admin')
+@app.route("/admin")
 @admin_required
 def admin_dashboard():
-    return render_template('admin.html')
+    return render_template("admin.html")
 
 
 # ═════════════════════════════════════════════
 #  ADMIN — DATA APIs
 # ═════════════════════════════════════════════
-@app.route('/api/admin/stats')
+@app.route("/api/admin/stats")
 @admin_required
 def admin_stats():
     def count_val(sql):
         res = query_db(sql, one=True)
-        return res['c'] if res else 0
+        return res["c"] if res else 0
 
     return jsonify({
-        'total_orders':    count_val("SELECT COUNT(*) as c FROM orders"),
-        'pending_orders':  count_val("SELECT COUNT(*) as c FROM orders WHERE status='pending'"),
-        'active_orders':   count_val("SELECT COUNT(*) as c FROM orders WHERE status IN ('accepted','inprogress')"),
-        'total_enquiries': count_val("SELECT COUNT(*) as c FROM enquiries"),
-        'new_enquiries':   count_val("SELECT COUNT(*) as c FROM enquiries WHERE status='new'"),
+        "total_orders": count_val("SELECT COUNT(*) as c FROM orders"),
+        "pending_orders": count_val("SELECT COUNT(*) as c FROM orders WHERE status='pending'"),
+        "active_orders": count_val("SELECT COUNT(*) as c FROM orders WHERE status IN ('accepted','inprogress')"),
+        "total_enquiries": count_val("SELECT COUNT(*) as c FROM enquiries"),
+        "new_enquiries": count_val("SELECT COUNT(*) as c FROM enquiries WHERE status='new'"),
     })
 
 
-@app.route('/api/admin/enquiries')
+@app.route("/api/admin/enquiries")
 @admin_required
 def get_enquiries():
     rows = query_db("SELECT * FROM enquiries ORDER BY created_at DESC") or []
     for r in rows:
-        r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
     return jsonify(rows)
 
 
-@app.route('/api/admin/enquiry/<int:eid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/enquiry/<int:eid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_enquiry(eid):
-    if request.method == 'PATCH':
-        data   = request.get_json(silent=True) or {}
-        status = data.get('status', 'read')
+    if request.method == "PATCH":
+        data = request.get_json(silent=True) or {}
+        status = validate_enum(data.get("status", "read"), ALLOWED_ENQUIRY_STATUSES)
+        if not status:
+            return jsonify({"success": False, "message": "Invalid enquiry status."}), 400
         query_db("UPDATE enquiries SET status=%s WHERE id=%s", (status, eid), commit=True)
-        return jsonify({'success': True})
-    if request.method == 'DELETE':
-        query_db("DELETE FROM enquiries WHERE id=%s", (eid,), commit=True)
-        return jsonify({'success': True})
+        return jsonify({"success": True})
+    query_db("DELETE FROM enquiries WHERE id=%s", (eid,), commit=True)
+    return jsonify({"success": True})
 
 
-@app.route('/api/admin/orders')
+@app.route("/api/admin/orders")
 @admin_required
 def get_orders():
     rows = query_db("SELECT * FROM orders ORDER BY created_at DESC") or []
     for r in rows:
-        r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
-        r['updated_at'] = r['updated_at'].strftime('%Y-%m-%d %H:%M')
-        ecd = r.get('expected_completion_date')
-        r['expected_completion_date'] = ecd.strftime('%Y-%m-%d') if ecd else None
+        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+        r["updated_at"] = r["updated_at"].strftime("%Y-%m-%d %H:%M")
+        ecd = r.get("expected_completion_date")
+        r["expected_completion_date"] = ecd.strftime("%Y-%m-%d") if ecd else None
     return jsonify(rows)
 
 
-@app.route('/api/admin/order/<int:oid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/order/<int:oid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_order(oid):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
-        existing = query_db("SELECT status, expected_completion_date, final_amount, admin_notes FROM orders WHERE id=%s", (oid,), one=True) or {}
-        status = data['status'] if 'status' in data and data['status'] is not None else existing.get('status', 'pending')
-        ecd = (data['expected_completion_date'] or None) if 'expected_completion_date' in data else existing.get('expected_completion_date')
-        final_amount = (data.get('final_amount') or '').strip() if 'final_amount' in data else (existing.get('final_amount') or '')
-        notes = data.get('admin_notes', '') if 'admin_notes' in data else (existing.get('admin_notes') or '')
+        existing = query_db(
+            "SELECT status, expected_completion_date, final_amount, admin_notes FROM orders WHERE id=%s",
+            (oid,),
+            one=True,
+        ) or {}
+
+        if "status" in data and data["status"] is not None:
+            status = validate_enum(data["status"], ALLOWED_ORDER_STATUSES)
+            if not status:
+                return jsonify({"success": False, "message": "Invalid order status."}), 400
+        else:
+            status = existing.get("status", "pending")
+
+        if "expected_completion_date" in data:
+            raw_ecd = data.get("expected_completion_date")
+            if raw_ecd:
+                ecd = sanitize_date(raw_ecd)
+                if not ecd:
+                    return jsonify({"success": False, "message": "Invalid completion date format (YYYY-MM-DD)."}), 400
+            else:
+                ecd = None
+        else:
+            ecd = existing.get("expected_completion_date")
+
+        if "final_amount" in data:
+            final_amount, _ = sanitize_amount_text(data.get("final_amount"), max_length=80)
+        else:
+            final_amount = existing.get("final_amount") or ""
+
+        if "admin_notes" in data:
+            notes = sanitize_text(data.get("admin_notes"), max_length=2000, multiline=True)
+        else:
+            notes = existing.get("admin_notes") or ""
+
         query_db(
             "UPDATE orders SET status=%s, expected_completion_date=%s, final_amount=%s, admin_notes=%s, updated_at=CURRENT_TIMESTAMP WHERE id=%s",
-            (status, ecd, final_amount, notes, oid), commit=True
+            (status, ecd, final_amount, notes, oid),
+            commit=True,
         )
-        return jsonify({'success': True})
-    if request.method == 'DELETE':
-        query_db("DELETE FROM orders WHERE id=%s", (oid,), commit=True)
-        return jsonify({'success': True})
+        return jsonify({"success": True})
+
+    query_db("DELETE FROM orders WHERE id=%s", (oid,), commit=True)
+    return jsonify({"success": True})
 
 
 # ═════════════════════════════════════════════
 #  REVIEWS API (Hidden/Empty by Default Until Approved)
 # ═════════════════════════════════════════════
-@app.route('/api/reviews', methods=['GET', 'POST'])
+@app.route("/api/reviews", methods=["GET", "POST"])
 def public_reviews():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db(
-            """SELECT id, name, business_role, category, rating, review_text, created_at
+            """SELECT id, review_uuid, name, business_role, category, rating, review_text, created_at
                FROM reviews WHERE is_visible = 1 ORDER BY created_at DESC"""
         )
         if rows is None:
             return jsonify([])
         for r in rows:
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d')
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d")
         return jsonify(rows)
 
-    data = request.get_json(silent=True) or request.form
-    name = (data.get('name') or '').strip()
-    business_role = (data.get('business_role') or '').strip()
-    category = (data.get('category') or 'Business').strip()
-    review_text = (data.get('review_text') or '').strip()
-    order_id = (data.get('order_id') or '').strip().upper()
-    try:
-        rating = max(1, min(5, int(data.get('rating') or 5)))
-    except (TypeError, ValueError):
-        rating = 5
+    data = request.get_json(silent=True) or request.form or {}
+    name = sanitize_text(data.get("name"), max_length=120)
+    business_role = sanitize_text(data.get("business_role"), max_length=160)
+    category = validate_enum(data.get("category"), ALLOWED_REVIEW_CATEGORIES, "Business")
+    review_text = sanitize_text(data.get("review_text"), max_length=2000, multiline=True)
+    order_id = sanitize_order_id(data.get("order_id")) or ""
+    rating = sanitize_int(data.get("rating"), min_val=1, max_val=5, default=5)
 
     if not all([name, business_role, review_text]):
-        return jsonify({'success': False, 'message': 'Please fill your name, business/role, and review text.'}), 400
+        return jsonify({"success": False, "message": "Please fill your name, business/role, and review text."}), 400
 
     rid = query_db(
-        """INSERT INTO reviews (name, business_role, category, rating, review_text, order_id, is_visible)
-           VALUES (%s,%s,%s,%s,%s,%s,0) RETURNING id""",
-        (name, business_role, category, rating, review_text, order_id),
-        commit=True
+        """INSERT INTO reviews (review_uuid, name, business_role, category, rating, review_text, order_id, is_visible)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,0) RETURNING id""",
+        (new_uuid(), name, business_role, category, rating, review_text, order_id),
+        commit=True,
     )
     if rid is None:
-        return jsonify({'success': False, 'message': 'Could not save review right now.'}), 500
+        return jsonify({"success": False, "message": "Could not save review right now."}), 500
     return jsonify({
-        'success': True,
-        'message': 'Thank you! Your review has been submitted and is pending admin approval before appearing on the website.'
+        "success": True,
+        "message": "Thank you! Your review has been submitted and is pending admin approval before appearing on the website.",
     })
 
 
-@app.route('/api/admin/reviews', methods=['GET', 'POST'])
+@app.route("/api/admin/reviews", methods=["GET", "POST"])
 @admin_required
 def admin_reviews():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db("SELECT * FROM reviews ORDER BY created_at DESC") or []
         for r in rows:
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    name = (data.get('name') or '').strip()
-    business_role = (data.get('business_role') or '').strip()
-    category = (data.get('category') or 'Business').strip()
-    review_text = (data.get('review_text') or '').strip()
-    order_id = (data.get('order_id') or '').strip().upper()
-    is_visible = 1 if data.get('is_visible', True) else 0
-    try:
-        rating = max(1, min(5, int(data.get('rating') or 5)))
-    except (TypeError, ValueError):
-        rating = 5
+    name = sanitize_text(data.get("name"), max_length=120)
+    business_role = sanitize_text(data.get("business_role"), max_length=160)
+    category = validate_enum(data.get("category"), ALLOWED_REVIEW_CATEGORIES, "Business")
+    review_text = sanitize_text(data.get("review_text"), max_length=2000, multiline=True)
+    order_id = sanitize_order_id(data.get("order_id")) or ""
+    is_visible = 1 if data.get("is_visible", True) else 0
+    rating = sanitize_int(data.get("rating"), min_val=1, max_val=5, default=5)
 
     if not all([name, business_role, review_text]):
-        return jsonify({'success': False, 'message': 'Name, business/role, and review are required.'}), 400
+        return jsonify({"success": False, "message": "Name, business/role, and review are required."}), 400
 
     rid = query_db(
-        """INSERT INTO reviews (name, business_role, category, rating, review_text, order_id, is_visible)
-           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-        (name, business_role, category, rating, review_text, order_id, is_visible),
-        commit=True
+        """INSERT INTO reviews (review_uuid, name, business_role, category, rating, review_text, order_id, is_visible)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        (new_uuid(), name, business_role, category, rating, review_text, order_id, is_visible),
+        commit=True,
     )
-    return jsonify({'success': rid is not None, 'id': rid})
+    return jsonify({"success": rid is not None, "id": rid})
 
 
-@app.route('/api/admin/review/<int:rid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/review/<int:rid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_review(rid):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
-        is_visible = 1 if data.get('is_visible') else 0
+        is_visible = 1 if data.get("is_visible") else 0
         query_db("UPDATE reviews SET is_visible=%s WHERE id=%s", (is_visible, rid), commit=True)
-        return jsonify({'success': True})
+        return jsonify({"success": True})
     query_db("DELETE FROM reviews WHERE id=%s", (rid,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
 # ─────────────────────────────────────────────
 #  ADMIN — CLIENTS, LEADS, PROJECTS, PAYMENTS, SETTINGS APIs
 # ─────────────────────────────────────────────
-@app.route('/api/admin/clients', methods=['GET', 'POST'])
+@app.route("/api/admin/clients", methods=["GET", "POST"])
 @admin_required
 def admin_clients():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db("SELECT * FROM clients ORDER BY created_at DESC") or []
         for r in rows:
-            jd = r.get('joined_date')
-            r['joined_date'] = jd.strftime('%Y-%m-%d') if jd else r['created_at'].strftime('%Y-%m-%d')
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+            jd = r.get("joined_date")
+            r["joined_date"] = jd.strftime("%Y-%m-%d") if jd else r["created_at"].strftime("%Y-%m-%d")
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    institute_name = data.get('institute_name', '').strip()
-    owner_name = data.get('owner_name', '').strip()
+    institute_name = sanitize_text(data.get("institute_name"), max_length=180)
+    owner_name = sanitize_text(data.get("owner_name"), max_length=120)
     if not institute_name or not owner_name:
-        return jsonify({'success': False, 'message': 'Institute name and owner name are required.'}), 400
+        return jsonify({"success": False, "message": "Business/Institute name and owner name are required."}), 400
+
+    raw_email = (data.get("email") or "").strip()
+    email = ""
+    if raw_email:
+        email, email_ok = sanitize_email(raw_email)
+        if not email_ok:
+            return jsonify({"success": False, "message": "Invalid client email address."}), 400
+
+    raw_phone = (data.get("phone") or "").strip()
+    phone = sanitize_text(raw_phone, max_length=24)
+    if raw_phone:
+        phone, phone_ok = sanitize_phone(raw_phone)
+        if not phone_ok:
+            return jsonify({"success": False, "message": "Invalid client phone number."}), 400
+
+    status = validate_enum(data.get("status"), ALLOWED_CLIENT_STATUSES, "active")
+    joined_date = sanitize_date(data.get("joined_date")) if data.get("joined_date") else None
+
     cid = query_db(
         """INSERT INTO clients (institute_name, owner_name, email, phone, location, projects_count, status, joined_date)
            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             institute_name,
             owner_name,
-            data.get('email', '').strip(),
-            data.get('phone', '').strip(),
-            data.get('location', '').strip(),
-            int(data.get('projects_count') or 1),
-            data.get('status', 'active'),
-            data.get('joined_date') or None,
+            email,
+            phone,
+            sanitize_text(data.get("location"), max_length=140),
+            sanitize_int(data.get("projects_count"), min_val=1, max_val=1000, default=1),
+            status,
+            joined_date,
         ),
-        commit=True
+        commit=True,
     )
-    return jsonify({'success': cid is not None, 'id': cid})
+    return jsonify({"success": cid is not None, "id": cid})
 
 
-@app.route('/api/admin/client/<int:cid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/client/<int:cid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_client(cid):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
+        status = validate_enum(data.get("status"), ALLOWED_CLIENT_STATUSES, "active")
+        projects_count = sanitize_int(data.get("projects_count"), min_val=1, max_val=1000, default=1)
         query_db(
             "UPDATE clients SET status=%s, projects_count=%s WHERE id=%s",
-            (data.get('status', 'active'), int(data.get('projects_count') or 1), cid),
-            commit=True
+            (status, projects_count, cid),
+            commit=True,
         )
-        return jsonify({'success': True})
+        return jsonify({"success": True})
     query_db("DELETE FROM clients WHERE id=%s", (cid,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
-@app.route('/api/admin/leads', methods=['GET', 'POST'])
+@app.route("/api/admin/leads", methods=["GET", "POST"])
 @admin_required
 def admin_leads():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db("SELECT * FROM leads ORDER BY created_at DESC") or []
         for r in rows:
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    institute_name = data.get('institute_name', '').strip()
-    owner_name = data.get('owner_name', '').strip()
-    phone = data.get('phone', '').strip()
+    institute_name = sanitize_text(data.get("institute_name"), max_length=180)
+    owner_name = sanitize_text(data.get("owner_name"), max_length=120)
+    phone, phone_ok = sanitize_phone(data.get("phone"))
     if not all([institute_name, owner_name, phone]):
-        return jsonify({'success': False, 'message': 'Institute name, owner name, and phone are required.'}), 400
+        return jsonify({"success": False, "message": "Business name, owner name, and phone are required."}), 400
+    if not phone_ok:
+        return jsonify({"success": False, "message": "Please enter a valid phone number."}), 400
+
+    status = validate_enum(data.get("status"), ALLOWED_LEAD_STATUSES, "new")
     lid = query_db(
         """INSERT INTO leads (institute_name, owner_name, phone, location, source, status, notes)
            VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
@@ -928,170 +1816,214 @@ def admin_leads():
             institute_name,
             owner_name,
             phone,
-            data.get('location', '').strip(),
-            data.get('source', 'Website').strip(),
-            data.get('status', 'new'),
-            data.get('notes', '').strip(),
+            sanitize_text(data.get("location"), max_length=140),
+            sanitize_text(data.get("source") or "Website", max_length=80) or "Website",
+            status,
+            sanitize_text(data.get("notes"), max_length=2000, multiline=True),
         ),
-        commit=True
+        commit=True,
     )
-    return jsonify({'success': lid is not None, 'id': lid})
+    return jsonify({"success": lid is not None, "id": lid})
 
 
-@app.route('/api/admin/lead/<int:lid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/lead/<int:lid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_lead(lid):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
-        query_db("UPDATE leads SET status=%s WHERE id=%s", (data.get('status', 'contacted'), lid), commit=True)
-        return jsonify({'success': True})
+        status = validate_enum(data.get("status"), ALLOWED_LEAD_STATUSES)
+        if not status:
+            return jsonify({"success": False, "message": "Invalid lead status."}), 400
+        query_db("UPDATE leads SET status=%s WHERE id=%s", (status, lid), commit=True)
+        return jsonify({"success": True})
     query_db("DELETE FROM leads WHERE id=%s", (lid,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
-@app.route('/api/admin/projects', methods=['GET', 'POST'])
+@app.route("/api/admin/projects", methods=["GET", "POST"])
 @admin_required
 def admin_projects():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db("SELECT * FROM projects ORDER BY created_at DESC") or []
         for r in rows:
-            dd = r.get('due_date')
-            r['due_date'] = dd.strftime('%Y-%m-%d') if dd else None
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+            dd = r.get("due_date")
+            r["due_date"] = dd.strftime("%Y-%m-%d") if dd else None
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    title = data.get('title', '').strip()
-    client_name = data.get('client_name', '').strip()
+    title = sanitize_text(data.get("title"), max_length=180)
+    client_name = sanitize_text(data.get("client_name"), max_length=140)
     if not title or not client_name:
-        return jsonify({'success': False, 'message': 'Project title and client name are required.'}), 400
+        return jsonify({"success": False, "message": "Project title and client name are required."}), 400
+
+    service = validate_enum(data.get("service"), ALLOWED_SERVICES, "Web Development")
+    stage = validate_enum(data.get("stage"), ALLOWED_PROJECT_STAGES, "design")
+    due_date = sanitize_date(data.get("due_date")) if data.get("due_date") else None
+
     pid = query_db(
         """INSERT INTO projects (title, client_name, service, stage, due_date, notes)
            VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             title,
             client_name,
-            data.get('service', 'Web Development').strip(),
-            data.get('stage', 'design'),
-            data.get('due_date') or None,
-            data.get('notes', '').strip(),
+            service,
+            stage,
+            due_date,
+            sanitize_text(data.get("notes"), max_length=2000, multiline=True),
         ),
-        commit=True
+        commit=True,
     )
-    return jsonify({'success': pid is not None, 'id': pid})
+    return jsonify({"success": pid is not None, "id": pid})
 
 
-@app.route('/api/admin/project/<int:pid>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/project/<int:pid>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_project(pid):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
-        query_db("UPDATE projects SET stage=%s WHERE id=%s", (data.get('stage', 'design'), pid), commit=True)
-        return jsonify({'success': True})
+        stage = validate_enum(data.get("stage"), ALLOWED_PROJECT_STAGES)
+        if not stage:
+            return jsonify({"success": False, "message": "Invalid project stage."}), 400
+        query_db("UPDATE projects SET stage=%s WHERE id=%s", (stage, pid), commit=True)
+        return jsonify({"success": True})
     query_db("DELETE FROM projects WHERE id=%s", (pid,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
-@app.route('/api/admin/payments', methods=['GET', 'POST'])
+@app.route("/api/admin/payments", methods=["GET", "POST"])
 @admin_required
 def admin_payments():
-    if request.method == 'GET':
+    if request.method == "GET":
         rows = query_db("SELECT * FROM payments ORDER BY COALESCE(payment_date, DATE(created_at)) DESC, id DESC") or []
         for r in rows:
-            r['amount'] = float(r.get('amount') or 0)
-            pd = r.get('payment_date')
-            r['payment_date'] = pd.strftime('%Y-%m-%d') if pd else r['created_at'].strftime('%Y-%m-%d')
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
+            r["amount"] = float(r.get("amount") or 0)
+            pd = r.get("payment_date")
+            r["payment_date"] = pd.strftime("%Y-%m-%d") if pd else r["created_at"].strftime("%Y-%m-%d")
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    client_name = data.get('client_name', '').strip()
-    try:
-        amount = float(data.get('amount') or 0)
-    except (TypeError, ValueError):
-        amount = 0
+    client_name = sanitize_text(data.get("client_name"), max_length=140)
+    amount = sanitize_float(data.get("amount"), min_val=0.0, max_val=1e8, default=0.0)
     if not client_name or amount <= 0:
-        return jsonify({'success': False, 'message': 'Client name and valid amount are required.'}), 400
+        return jsonify({"success": False, "message": "Client name and valid positive amount are required."}), 400
 
-    invoice_no = data.get('invoice_no', '').strip() or f"INV-{''.join(random.choices(string.digits, k=5))}"
+    invoice_no = sanitize_text(data.get("invoice_no"), max_length=40) or f"INV-{''.join(random.choices(string.digits, k=5))}"
+    method = validate_enum(data.get("method"), ALLOWED_PAYMENT_METHODS, "UPI")
+    status = validate_enum(data.get("status"), ALLOWED_PAYMENT_STATUSES, "paid")
+    payment_date = sanitize_date(data.get("payment_date")) if data.get("payment_date") else None
+
     pay_id = query_db(
         """INSERT INTO payments (invoice_no, client_name, project_name, amount, payment_date, method, status)
            VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
         (
             invoice_no,
             client_name,
-            data.get('project_name', '').strip(),
+            sanitize_text(data.get("project_name"), max_length=180),
             amount,
-            data.get('payment_date') or None,
-            data.get('method', 'UPI').strip(),
-            data.get('status', 'paid'),
+            payment_date,
+            method,
+            status,
         ),
-        commit=True
+        commit=True,
     )
     if pay_id is None:
-        return jsonify({'success': False, 'message': 'Could not save payment (duplicate invoice number?).'}), 400
-    return jsonify({'success': True, 'id': pay_id})
+        return jsonify({"success": False, "message": "Could not save payment (duplicate invoice number?)."}), 400
+    return jsonify({"success": True, "id": pay_id})
 
 
-@app.route('/api/admin/payment/<int:pay_id>', methods=['PATCH', 'DELETE'])
+@app.route("/api/admin/payment/<int:pay_id>", methods=["PATCH", "DELETE"])
 @admin_required
 def manage_payment(pay_id):
-    if request.method == 'PATCH':
+    if request.method == "PATCH":
         data = request.get_json(silent=True) or {}
-        query_db("UPDATE payments SET status=%s WHERE id=%s", (data.get('status', 'paid'), pay_id), commit=True)
-        return jsonify({'success': True})
+        status = validate_enum(data.get("status"), ALLOWED_PAYMENT_STATUSES)
+        if not status:
+            return jsonify({"success": False, "message": "Invalid payment status."}), 400
+        query_db("UPDATE payments SET status=%s WHERE id=%s", (status, pay_id), commit=True)
+        return jsonify({"success": True})
     query_db("DELETE FROM payments WHERE id=%s", (pay_id,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
-def _verify_admin_credentials(username, password):
-    """Return admin row if username and password match, else None."""
-    if not username or not password:
-        return None
-    admin = query_db("SELECT * FROM admin WHERE username=%s", (username,), one=True)
+def _verify_admin_credentials(username: str, password: str, guard_prefix: str = "manage"):
+    """Verify admin credentials with brute-force lockout protection."""
+    clean_user, user_ok = sanitize_username(username)
+    client_ip = request.remote_addr or "127.0.0.1"
+    guard_key = f"{guard_prefix}:{client_ip}:{clean_user.lower()}"
+    locked, _ = failed_auth_guard.is_locked(guard_key)
+    if locked or not user_ok or not password:
+        return None, locked
+
+    admin = query_db("SELECT * FROM admin WHERE username=%s", (clean_user,), one=True)
     if not admin:
-        return None
+        failed_auth_guard.record_failure(guard_key)
+        return None, False
     try:
-        if check_password_hash(admin.get('password', ''), password):
-            return admin
+        if check_password_hash(admin.get("password", ""), password):
+            failed_auth_guard.clear(guard_key)
+            return admin, False
     except Exception:
         pass
-    return None
+    count, tripped = failed_auth_guard.record_failure(guard_key)
+    if tripped:
+        monitoring.trigger_critical_alert(
+            "AUTH_BRUTE_FORCE",
+            "Repeated failed admin authorization on account management",
+            f"ip={client_ip} username={clean_user} attempts={count}",
+        )
+    return None, False
 
 
-@app.route('/api/admin/settings', methods=['GET', 'POST'])
+@app.route("/api/admin/settings", methods=["GET", "POST"])
 @admin_required
 def admin_settings_api():
-    current_user = session.get('admin_user') or DEFAULT_ADMIN_USER
-    if request.method == 'GET':
+    current_admin = g.current_admin
+    current_uuid = current_admin["user_uuid"]
+    current_user = current_admin["username"]
+
+    if request.method == "GET":
         admin_row = query_db(
-            "SELECT username, full_name, email, phone FROM admin WHERE username=%s",
-            (current_user,), one=True
+            "SELECT user_uuid, username, full_name, email, phone FROM admin WHERE user_uuid=%s",
+            (current_uuid,),
+            one=True,
         ) or {}
         toggles = query_db(
             "SELECT email_notifications, whatsapp_alerts, two_factor_auth, new_lead_alerts FROM admin_settings WHERE id=1",
-            one=True
+            one=True,
         ) or {}
         return jsonify({
-            'username': admin_row.get('username') or current_user,
-            'full_name': (admin_row.get('full_name') or '').strip() or current_user,
-            'email': (admin_row.get('email') or '').strip() or EMAIL_ADDRESS,
-            'phone': (admin_row.get('phone') or '').strip(),
-            'email_notifications': toggles.get('email_notifications', 1),
-            'whatsapp_alerts': toggles.get('whatsapp_alerts', 0),
-            'two_factor_auth': toggles.get('two_factor_auth', 0),
-            'new_lead_alerts': toggles.get('new_lead_alerts', 1),
+            "user_uuid": admin_row.get("user_uuid") or current_uuid,
+            "username": admin_row.get("username") or current_user,
+            "full_name": (admin_row.get("full_name") or "").strip() or current_user,
+            "email": (admin_row.get("email") or "").strip() or EMAIL_ADDRESS,
+            "phone": (admin_row.get("phone") or "").strip(),
+            "email_notifications": toggles.get("email_notifications", 1),
+            "whatsapp_alerts": toggles.get("whatsapp_alerts", 0),
+            "two_factor_auth": toggles.get("two_factor_auth", 0),
+            "new_lead_alerts": toggles.get("new_lead_alerts", 1),
         })
 
     data = request.get_json(silent=True) or {}
-    full_name = (data.get('full_name') or '').strip() or current_user
-    email = (data.get('email') or '').strip()
-    phone = (data.get('phone') or '').strip()
+    full_name = sanitize_text(data.get("full_name"), max_length=120) or current_user
+    raw_email = (data.get("email") or "").strip()
+    email = ""
+    if raw_email:
+        email, email_ok = sanitize_email(raw_email)
+        if not email_ok:
+            return jsonify({"success": False, "message": "Please enter a valid email address."}), 400
+    raw_phone = (data.get("phone") or "").strip()
+    phone = ""
+    if raw_phone:
+        phone, phone_ok = sanitize_phone(raw_phone)
+        if not phone_ok:
+            return jsonify({"success": False, "message": "Please enter a valid phone number."}), 400
 
     res_admin = query_db(
-        "UPDATE admin SET full_name=%s, email=%s, phone=%s WHERE username=%s",
-        (full_name, email, phone, current_user),
-        commit=True
+        "UPDATE admin SET full_name=%s, email=%s, phone=%s WHERE user_uuid=%s",
+        (full_name, email, phone, current_uuid),
+        commit=True,
     )
     res_toggles = query_db(
         """INSERT INTO admin_settings
@@ -1109,183 +2041,277 @@ def admin_settings_api():
             full_name,
             email,
             phone,
-            1 if data.get('email_notifications') else 0,
-            1 if data.get('whatsapp_alerts') else 0,
-            1 if data.get('two_factor_auth') else 0,
-            1 if data.get('new_lead_alerts') else 0,
+            1 if data.get("email_notifications") else 0,
+            1 if data.get("whatsapp_alerts") else 0,
+            1 if data.get("two_factor_auth") else 0,
+            1 if data.get("new_lead_alerts") else 0,
         ),
-        commit=True
+        commit=True,
     )
     if res_admin is None or res_toggles is None:
-        return jsonify({'success': False, 'message': 'Database error while saving settings.'}), 500
+        return jsonify({"success": False, "message": "Database error while saving settings."}), 500
 
-    new_pwd = (data.get('new_password') or '').strip()
+    new_pwd = (data.get("new_password") or "").strip()
     if new_pwd:
-        if len(new_pwd) < 6:
-            return jsonify({'success': False, 'message': 'New password must be at least 6 characters.'}), 400
-        hashed = generate_password_hash(new_pwd, method='pbkdf2:sha256')
-        query_db("UPDATE admin SET password=%s WHERE username=%s", (hashed, current_user), commit=True)
+        ok_pwd, pwd_msg = validate_password_bounds(new_pwd, min_len=6, max_len=128)
+        if not ok_pwd:
+            return jsonify({"success": False, "message": pwd_msg}), 400
+        hashed = generate_password_hash(new_pwd, method="pbkdf2:sha256")
+        query_db("UPDATE admin SET password=%s WHERE user_uuid=%s", (hashed, current_uuid), commit=True)
 
     return jsonify({
-        'success': True,
-        'message': 'Settings saved successfully!',
-        'username': current_user,
-        'full_name': full_name,
-        'email': email,
-        'phone': phone,
+        "success": True,
+        "message": "Settings saved successfully!",
+        "username": current_user,
+        "full_name": full_name,
+        "email": email,
+        "phone": phone,
     })
 
 
-@app.route('/api/admin/manage/list', methods=['POST'])
+@app.route("/api/admin/manage/list", methods=["POST"])
 def admin_manage_list():
     data = request.get_json(silent=True) or {}
-    auth = _verify_admin_credentials(
-        (data.get('auth_username') or '').strip(),
-        (data.get('auth_password') or '').strip()
+    auth, locked = _verify_admin_credentials(
+        data.get("auth_username") or "",
+        data.get("auth_password") or "",
     )
+    if locked:
+        return jsonify({"success": False, "message": "Too many failed authorization attempts. Try again later."}), 429
     if not auth:
-        return jsonify({'success': False, 'message': 'Invalid authorizing admin username or password.'}), 401
-    rows = query_db("SELECT id, username, full_name, created_at FROM admin ORDER BY id ASC") or []
+        return jsonify({"success": False, "message": "Invalid authorizing admin username or password."}), 401
+    rows = query_db("SELECT id, user_uuid, username, full_name, created_at FROM admin ORDER BY id ASC") or []
     for r in rows:
-        r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
-    return jsonify({'success': True, 'admins': rows})
+        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+    return jsonify({"success": True, "admins": rows})
 
 
-@app.route('/api/admin/manage/add', methods=['POST'])
+@app.route("/api/admin/manage/add", methods=["POST"])
 def admin_manage_add():
     data = request.get_json(silent=True) or {}
-    auth = _verify_admin_credentials(
-        (data.get('auth_username') or '').strip(),
-        (data.get('auth_password') or '').strip()
+    auth, locked = _verify_admin_credentials(
+        data.get("auth_username") or "",
+        data.get("auth_password") or "",
     )
+    if locked:
+        return jsonify({"success": False, "message": "Too many failed authorization attempts. Try again later."}), 429
     if not auth:
-        return jsonify({'success': False, 'message': 'Invalid existing admin username or password.'}), 401
+        return jsonify({"success": False, "message": "Invalid existing admin username or password."}), 401
 
-    new_user = (data.get('new_username') or '').strip()
-    new_pass = (data.get('new_password') or '').strip()
-    if len(new_user) < 3:
-        return jsonify({'success': False, 'message': 'New admin username must be at least 3 characters.'}), 400
-    if len(new_pass) < 6:
-        return jsonify({'success': False, 'message': 'New admin password must be at least 6 characters.'}), 400
+    new_user, user_ok = sanitize_username(data.get("new_username"))
+    new_pass = (data.get("new_password") or "").strip()
+    if not user_ok:
+        return jsonify({"success": False, "message": "New admin username must be 3–64 valid characters."}), 400
+    ok_pwd, pwd_msg = validate_password_bounds(new_pass, min_len=6, max_len=128)
+    if not ok_pwd:
+        return jsonify({"success": False, "message": pwd_msg}), 400
+
+    raw_email = (data.get("new_email") or "").strip()
+    admin_email = EMAIL_ADDRESS
+    if raw_email:
+        admin_email, email_ok = sanitize_email(raw_email)
+        if not email_ok:
+            return jsonify({"success": False, "message": "Invalid email address for new admin."}), 400
+
     if query_db("SELECT id FROM admin WHERE username=%s", (new_user,), one=True):
-        return jsonify({'success': False, 'message': f"Admin '{new_user}' already exists."}), 409
+        return jsonify({"success": False, "message": f"Admin '{new_user}' already exists."}), 409
 
-    hashed = generate_password_hash(new_pass, method='pbkdf2:sha256')
+    hashed = generate_password_hash(new_pass, method="pbkdf2:sha256")
     aid = query_db(
-        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s) RETURNING id",
-        (new_user, hashed, new_user, EMAIL_ADDRESS, ''),
-        commit=True
+        "INSERT INTO admin (user_uuid, username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+        (new_uuid(), new_user, hashed, new_user, admin_email, ""),
+        commit=True,
     )
     if aid is None:
-        return jsonify({'success': False, 'message': 'Database error while adding admin.'}), 500
-    return jsonify({'success': True, 'id': aid, 'message': f"Admin '{new_user}' added! You can now sign in with it."})
+        return jsonify({"success": False, "message": "Database error while adding admin."}), 500
+    return jsonify({"success": True, "id": aid, "message": f"Admin '{new_user}' added! You can now sign in with it."})
 
 
-@app.route('/api/admin/manage/delete', methods=['POST'])
+@app.route("/api/admin/manage/delete", methods=["POST"])
 def admin_manage_delete():
     data = request.get_json(silent=True) or {}
-    auth = _verify_admin_credentials(
-        (data.get('auth_username') or '').strip(),
-        (data.get('auth_password') or '').strip()
+    auth, locked = _verify_admin_credentials(
+        data.get("auth_username") or "",
+        data.get("auth_password") or "",
     )
+    if locked:
+        return jsonify({"success": False, "message": "Too many failed authorization attempts. Try again later."}), 429
     if not auth:
-        return jsonify({'success': False, 'message': 'Invalid existing admin username or password.'}), 401
+        return jsonify({"success": False, "message": "Invalid existing admin username or password."}), 401
 
-    target_user = (data.get('target_username') or '').strip()
-    if not target_user:
-        return jsonify({'success': False, 'message': 'Please enter the admin username to delete.'}), 400
+    target_user, user_ok = sanitize_username(data.get("target_username"))
+    if not target_user or not user_ok:
+        return jsonify({"success": False, "message": "Please enter a valid admin username to delete."}), 400
     target = query_db("SELECT id, username FROM admin WHERE username=%s", (target_user,), one=True)
     if not target:
-        return jsonify({'success': False, 'message': f"Admin '{target_user}' not found."}), 404
+        return jsonify({"success": False, "message": f"Admin '{target_user}' not found."}), 404
 
     total_row = query_db("SELECT COUNT(*) as c FROM admin", one=True)
-    if not total_row or total_row['c'] <= 1:
-        return jsonify({'success': False, 'message': 'At least one admin account must remain.'}), 400
-    if target['username'] == auth['username']:
-        return jsonify({'success': False, 'message': 'Authorize using the other admin to delete this account.'}), 400
+    if not total_row or total_row["c"] <= 1:
+        return jsonify({"success": False, "message": "At least one admin account must remain."}), 400
+    if target["username"] == auth["username"]:
+        return jsonify({"success": False, "message": "Authorize using the other admin to delete this account."}), 400
 
-    query_db("DELETE FROM admin WHERE id=%s", (target['id'],), commit=True)
-    if session.get('admin_user') == target['username']:
+    query_db("DELETE FROM admin WHERE id=%s", (target["id"],), commit=True)
+    if session.get("admin_user") == target["username"]:
         session.clear()
-    return jsonify({'success': True, 'message': f"Admin '{target_user}' deleted successfully."})
+    return jsonify({"success": True, "message": f"Admin '{target_user}' deleted successfully."})
 
 
-@app.route('/api/admin/admins', methods=['GET', 'POST'])
+@app.route("/api/admin/admins", methods=["GET", "POST"])
 @admin_required
 def admin_accounts_api():
-    if request.method == 'GET':
-        rows = query_db("SELECT id, username, created_at FROM admin ORDER BY id ASC") or []
+    if request.method == "GET":
+        rows = query_db("SELECT id, user_uuid, username, email, created_at FROM admin ORDER BY id ASC") or []
         for r in rows:
-            r['created_at'] = r['created_at'].strftime('%Y-%m-%d %H:%M')
-            r['is_current'] = (r['username'] == session.get('admin_user'))
+            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["is_current"] = r["username"] == session.get("admin_user")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
-    username = data.get('username', '').strip()
-    password = data.get('password', '').strip()
-    if len(username) < 3:
-        return jsonify({'success': False, 'message': 'Username must be at least 3 characters.'}), 400
-    if len(password) < 6:
-        return jsonify({'success': False, 'message': 'Password must be at least 6 characters.'}), 400
+    username, user_ok = sanitize_username(data.get("username"))
+    password = (data.get("password") or "").strip()
+    if not user_ok:
+        return jsonify({"success": False, "message": "Username must be 3–64 valid characters."}), 400
+    ok_pwd, pwd_msg = validate_password_bounds(password, min_len=6, max_len=128)
+    if not ok_pwd:
+        return jsonify({"success": False, "message": pwd_msg}), 400
     if query_db("SELECT id FROM admin WHERE username=%s", (username,), one=True):
-        return jsonify({'success': False, 'message': f"Admin '{username}' already exists."}), 409
+        return jsonify({"success": False, "message": f"Admin '{username}' already exists."}), 409
 
-    hashed = generate_password_hash(password, method='pbkdf2:sha256')
+    hashed = generate_password_hash(password, method="pbkdf2:sha256")
     aid = query_db(
-        "INSERT INTO admin (username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s) RETURNING id",
-        (username, hashed, username, EMAIL_ADDRESS, ''),
-        commit=True
+        "INSERT INTO admin (user_uuid, username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+        (new_uuid(), username, hashed, username, EMAIL_ADDRESS, ""),
+        commit=True,
     )
     if aid is None:
-        return jsonify({'success': False, 'message': 'Could not create admin account.'}), 500
-    return jsonify({'success': True, 'id': aid, 'message': f"Admin '{username}' added!"})
+        return jsonify({"success": False, "message": "Could not create admin account."}), 500
+    return jsonify({"success": True, "id": aid, "message": f"Admin '{username}' added!"})
 
 
-@app.route('/api/admin/admin/<int:aid>', methods=['DELETE'])
+@app.route("/api/admin/admin/<int:aid>", methods=["DELETE"])
 @admin_required
 def delete_admin_account(aid):
     target = query_db("SELECT id, username FROM admin WHERE id=%s", (aid,), one=True)
     if not target:
-        return jsonify({'success': False, 'message': 'Admin not found.'}), 404
-    if target['username'] == session.get('admin_user'):
-        return jsonify({'success': False, 'message': 'You cannot remove your currently logged-in admin account.'}), 400
+        return jsonify({"success": False, "message": "Admin not found."}), 404
+    if target["username"] == session.get("admin_user"):
+        return jsonify({"success": False, "message": "You cannot remove your currently logged-in admin account."}), 400
     total_row = query_db("SELECT COUNT(*) as c FROM admin", one=True)
-    if not total_row or total_row['c'] <= 1:
-        return jsonify({'success': False, 'message': 'At least one admin account must remain.'}), 400
+    if not total_row or total_row["c"] <= 1:
+        return jsonify({"success": False, "message": "At least one admin account must remain."}), 400
     query_db("DELETE FROM admin WHERE id=%s", (aid,), commit=True)
-    return jsonify({'success': True})
+    return jsonify({"success": True})
 
 
 # ═════════════════════════════════════════════
-#  RUN
+#  ADMIN — MONITORING, ALERTS & BLUE-GREEN ROLLBACK APIs
 # ═════════════════════════════════════════════
+@app.route("/api/admin/monitoring")
+@admin_required
+def admin_monitoring():
+    snap = monitoring.get_snapshot(rate_limiter_stats=rate_limiter.stats())
+    snap["db_healthy"] = db_ping()
+    snap["checklist"] = {
+        "access_control_uuid": True,
+        "reset_links_30m": True,
+        "input_sanitizing": True,
+        "cors_restricted": True,
+        "rate_limits_active": True,
+        "custom_error_screens": True,
+        "hot_query_indexes": True,
+        "monitoring_logs_alerts": True,
+        "blue_green_rollback": True,
+    }
+    return jsonify(snap)
+
+
+@app.route("/api/admin/monitoring/test-alert", methods=["POST"])
+@admin_required
+def admin_test_alert():
+    rec = monitoring.trigger_critical_alert(
+        "TEST_ALERT",
+        "Manual test alert triggered from Admin Monitoring Console",
+        f"Triggered by admin={session.get('admin_user')}",
+        severity="critical",
+        cooldown_seconds=0,
+    )
+    return jsonify({"success": True, "alert": rec})
+
+
+@app.route("/api/admin/monitoring/alert/<int:aid>/ack", methods=["POST"])
+@admin_required
+def admin_ack_alert(aid):
+    query_db("UPDATE system_alerts SET acknowledged=1 WHERE id=%s", (aid,), commit=True)
+    return jsonify({"success": True})
+
+
+@app.route("/api/admin/monitoring/drain", methods=["POST"])
+@admin_required
+def admin_toggle_drain():
+    data = request.get_json(silent=True) or {}
+    draining = bool(data.get("draining", not monitoring.draining))
+    monitoring.set_draining(draining)
+    return jsonify({"success": True, "draining": monitoring.draining, "deploy_color": monitoring.deploy_color})
+
+
+# ═════════════════════════════════════════════
+#  GRACEFUL SHUTDOWN & RUN
+# ═════════════════════════════════════════════
+def _handle_sigterm(signum, frame):
+    monitoring.set_draining(True)
+    logger.warning(f"Received signal {signum}; draining active connections for graceful blue-green switch...")
+    with _pool_lock:
+        if _db_pool:
+            try:
+                _db_pool.closeall()
+            except Exception:
+                pass
+
+
+if threading.current_thread() is threading.main_thread():
+    for _sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(_sig, _handle_sigterm)
+        except Exception:
+            pass
+
+
 def reset_default_admin():
     """Ensure default admin exists with a fresh pbkdf2:sha256 hash."""
     init_db()
-    hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method='pbkdf2:sha256')
+    hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
     existing = query_db("SELECT id FROM admin WHERE username=%s", (DEFAULT_ADMIN_USER,), one=True)
     if existing:
-        query_db("UPDATE admin SET password=%s WHERE id=%s", (hashed, existing['id']), commit=True)
+        query_db("UPDATE admin SET password=%s WHERE id=%s", (hashed, existing["id"]), commit=True)
     else:
-        query_db("INSERT INTO admin (username, password) VALUES (%s, %s) RETURNING id", (DEFAULT_ADMIN_USER, hashed), commit=True)
+        query_db(
+            "INSERT INTO admin (user_uuid, username, password, full_name, email) VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (new_uuid(), DEFAULT_ADMIN_USER, hashed, DEFAULT_ADMIN_USER, EMAIL_ADDRESS),
+            commit=True,
+        )
     print(f"[✓] Admin '{DEFAULT_ADMIN_USER}' reset with password '{DEFAULT_ADMIN_PASS}'")
 
 
 init_db()
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import sys
-    if '--reset-admin' in sys.argv:
+
+    if "--reset-admin" in sys.argv:
         reset_default_admin()
         sys.exit(0)
-    print("\n" + "═"*55)
+    print("\n" + "═" * 55)
     print("   NEXORA LABS — Building Digital Futures")
+    print(f"   Slot   : {monitoring.deploy_color.upper()} ({monitoring.app_version})")
     print("   Contact: nexorainnovationshub@gmail.com")
     print("   Phone  : +91 7017096272 / +91 7015993958")
-    print("═"*55)
+    print("═" * 55)
     print("\n🚀 Server: http://localhost:5000")
     print("🔑 Admin : http://localhost:5000/admin/login")
     print(f"   Default Admin: {DEFAULT_ADMIN_USER}")
-    print("═"*55 + "\n")
-    port = int(os.environ.get('PORT', 5000))
-    app.run(debug=True, host='0.0.0.0', port=port)
+    print("═" * 55 + "\n")
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(debug=debug_mode, host="0.0.0.0", port=port)

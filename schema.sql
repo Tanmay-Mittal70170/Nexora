@@ -1,13 +1,11 @@
--- ═══════════════════════════════════════════════════
---  NEXORA LABS — MySQL Database Schema
---  Optional: app.py auto-creates database, tables & admin
--- ═══════════════════════════════════════════════════
-
-CREATE DATABASE IF NOT EXISTS nexora_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE nexora_db;
+-- ═══════════════════════════════════════════════════════════════════
+--  NEXORA LABS — PostgreSQL Database Schema (Supabase / Production)
+--  Note: app.py auto-creates tables, UUID columns & hot indexes
+-- ═══════════════════════════════════════════════════════════════════
 
 CREATE TABLE IF NOT EXISTS admin (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
+    user_uuid VARCHAR(36) UNIQUE,
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     full_name VARCHAR(150) DEFAULT '',
@@ -17,20 +15,23 @@ CREATE TABLE IF NOT EXISTS admin (
 );
 
 CREATE TABLE IF NOT EXISTS enquiries (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
+    access_uuid VARCHAR(36) UNIQUE,
     name VARCHAR(150) NOT NULL,
     email VARCHAR(200) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     service VARCHAR(100) DEFAULT 'General',
     subject VARCHAR(255) DEFAULT '',
     message TEXT NOT NULL,
-    status ENUM('new','read','replied') DEFAULT 'new',
+    status VARCHAR(10) DEFAULT 'new' CHECK (status IN ('new','read','replied')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS orders (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     order_id VARCHAR(20) NOT NULL UNIQUE,
+    access_uuid VARCHAR(36) UNIQUE,
+    customer_uuid VARCHAR(36),
     name VARCHAR(150) NOT NULL,
     email VARCHAR(200) NOT NULL,
     phone VARCHAR(20) NOT NULL,
@@ -39,70 +40,71 @@ CREATE TABLE IF NOT EXISTS orders (
     budget VARCHAR(100) DEFAULT 'To be discussed',
     final_amount VARCHAR(100) DEFAULT '',
     timeline VARCHAR(100) DEFAULT 'To be discussed',
-    status ENUM('pending','accepted','inprogress','completed','rejected') DEFAULT 'pending',
+    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','accepted','inprogress','completed','rejected')),
     expected_completion_date DATE DEFAULT NULL,
     admin_notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS clients (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     institute_name VARCHAR(200) NOT NULL,
     owner_name VARCHAR(150) NOT NULL,
     email VARCHAR(200) DEFAULT '',
     phone VARCHAR(30) DEFAULT '',
     location VARCHAR(150) DEFAULT '',
     projects_count INT DEFAULT 1,
-    status ENUM('active','onboarding','completed','paused') DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','onboarding','completed','paused')),
     joined_date DATE DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS leads (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     institute_name VARCHAR(200) NOT NULL,
     owner_name VARCHAR(150) NOT NULL,
     phone VARCHAR(30) NOT NULL,
     location VARCHAR(150) DEFAULT '',
     source VARCHAR(100) DEFAULT 'Website',
-    status ENUM('new','contacted','proposal','converted','lost') DEFAULT 'new',
+    status VARCHAR(20) DEFAULT 'new' CHECK (status IN ('new','contacted','proposal','converted','lost')),
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS projects (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
     client_name VARCHAR(150) NOT NULL,
     service VARCHAR(100) DEFAULT 'Web Development',
-    stage ENUM('design','development','testing','delivered') DEFAULT 'design',
+    stage VARCHAR(20) DEFAULT 'design' CHECK (stage IN ('design','development','testing','delivered')),
     due_date DATE DEFAULT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS payments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     invoice_no VARCHAR(40) NOT NULL UNIQUE,
     client_name VARCHAR(150) NOT NULL,
     project_name VARCHAR(200) DEFAULT '',
     amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     payment_date DATE DEFAULT NULL,
     method VARCHAR(60) DEFAULT 'UPI',
-    status ENUM('paid','pending','overdue') DEFAULT 'paid',
+    status VARCHAR(10) DEFAULT 'paid' CHECK (status IN ('paid','pending','overdue')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
+    review_uuid VARCHAR(36) UNIQUE,
     name VARCHAR(150) NOT NULL,
     business_role VARCHAR(200) NOT NULL,
     category VARCHAR(80) DEFAULT 'Business',
-    rating INT DEFAULT 5,
+    rating INT DEFAULT 5 CHECK (rating >= 1 AND rating <= 5),
     review_text TEXT NOT NULL,
     order_id VARCHAR(20) DEFAULT '',
-    is_visible TINYINT(1) DEFAULT 0,
+    is_visible SMALLINT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -111,9 +113,57 @@ CREATE TABLE IF NOT EXISTS admin_settings (
     full_name VARCHAR(150) DEFAULT 'Nexora Admin',
     email VARCHAR(200) DEFAULT 'nexorainnovationshub@gmail.com',
     phone VARCHAR(30) DEFAULT '+91 7017096272',
-    email_notifications TINYINT(1) DEFAULT 1,
-    whatsapp_alerts TINYINT(1) DEFAULT 0,
-    two_factor_auth TINYINT(1) DEFAULT 0,
-    new_lead_alerts TINYINT(1) DEFAULT 1,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    email_notifications SMALLINT DEFAULT 1,
+    whatsapp_alerts SMALLINT DEFAULT 0,
+    two_factor_auth SMALLINT DEFAULT 0,
+    new_lead_alerts SMALLINT DEFAULT 1,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 30-Minute Expiring Password Reset Links
+CREATE TABLE IF NOT EXISTS password_resets (
+    id SERIAL PRIMARY KEY,
+    reset_uuid VARCHAR(36) NOT NULL UNIQUE,
+    admin_id INT NOT NULL REFERENCES admin(id) ON DELETE CASCADE,
+    user_uuid VARCHAR(36) NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP NOT NULL,
+    used_at TIMESTAMP DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 30-Minute Expiring Customer Order Access Links
+CREATE TABLE IF NOT EXISTS customer_access_tokens (
+    id SERIAL PRIMARY KEY,
+    token_uuid VARCHAR(36) NOT NULL UNIQUE,
+    customer_uuid VARCHAR(36) NOT NULL,
+    email VARCHAR(200) NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP NOT NULL,
+    used_at TIMESTAMP DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Critical Monitoring Alerts
+CREATE TABLE IF NOT EXISTS system_alerts (
+    id SERIAL PRIMARY KEY,
+    alert_uuid VARCHAR(36) NOT NULL UNIQUE,
+    alert_type VARCHAR(80) NOT NULL,
+    severity VARCHAR(20) NOT NULL DEFAULT 'critical',
+    summary VARCHAR(255) NOT NULL,
+    details TEXT DEFAULT '',
+    acknowledged SMALLINT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Selective Hot-Query Indexes ONLY (keeps write overhead low)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_user_uuid ON admin (user_uuid);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_access_uuid ON orders (access_uuid);
+CREATE INDEX IF NOT EXISTS idx_orders_customer_uuid ON orders (customer_uuid);
+CREATE INDEX IF NOT EXISTS idx_orders_email_lower ON orders (LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_enquiries_status_created ON enquiries (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reviews_visible_created ON reviews (is_visible, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_password_resets_admin_exp ON password_resets (admin_id, expires_at DESC);
+CREATE INDEX IF NOT EXISTS idx_customer_tokens_exp ON customer_access_tokens (expires_at);
+CREATE INDEX IF NOT EXISTS idx_system_alerts_created ON system_alerts (created_at DESC);
