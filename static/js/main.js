@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════
-//  Nexora Labs — Interactive Engine v4.0
+//  Nexora Labs — Obsidian Horizon & Interactive Engine v5.0
 // ══════════════════════════════════════════════════════════
 
 // ── Scroll Progress & Navbar ───────────────────────────
@@ -78,28 +78,405 @@ function initAOS() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
   els.forEach((el) => observer.observe(el));
 }
 initAOS();
 
-// ── Cyber Neural Particle Network Canvas ───────────────
-(function initNeuralCanvas() {
+// ── 3D Monochrome Grooved Horizon & Starlight Canvas ───
+(function initHorizonCanvas() {
   const canvas = document.getElementById('bg-canvas');
   if (!canvas) return;
+
+  const isHome = Boolean(document.querySelector('.hero'));
+  let targetMouseX = 0;
+  let targetMouseY = 0;
+  let smoothMouseX = 0;
+  let smoothMouseY = 0;
+
+  window.addEventListener('mousemove', (e) => {
+    targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' })
+          || canvas.getContext('experimental-webgl', { alpha: true, antialias: true });
+
+  if (!gl) {
+    initFallback2D(canvas, isHome);
+    return;
+  }
+
+  function compileShader(type, source) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn('[Horizon Shader]', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  function createProgram(vsSource, fsSource) {
+    const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.warn('[Horizon Program]', gl.getProgramInfoLog(prog));
+      return null;
+    }
+    return prog;
+  }
+
+  // ── 1. Sky Streaks & Stars Program ──
+  const streakVS = `
+    attribute vec2 aPos;
+    attribute float aAlpha;
+    varying float vAlpha;
+    void main() {
+      vAlpha = aAlpha;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+      gl_PointSize = 2.0;
+    }
+  `;
+  const streakFS = `
+    precision mediump float;
+    uniform float uFade;
+    varying float vAlpha;
+    void main() {
+      gl_FragColor = vec4(1.0, 1.0, 1.0, vAlpha * uFade);
+    }
+  `;
+
+  // ── 2. 3D Sculpted Grooved Dune Horizon Program ──
+  const terrainVS = `
+    precision highp float;
+    attribute vec2 aUV;
+    uniform float uTime;
+    uniform vec2 uMouse;
+    uniform float uAspect;
+
+    varying vec3 vWorldPos;
+    varying vec3 vMacroNormal;
+    varying float vHeight;
+    varying float vEdge;
+
+    float calcElevation(float wx, float z, float t) {
+      float ax = abs(wx / (0.42 + 0.56 * z));
+      float wing = smoothstep(0.18, 1.48, ax);
+      float wall = pow(wing, 1.62) * 1.68;
+
+      // Graceful undulating wave along the flanks
+      float wave = 1.0 + 0.24 * sin(z * 0.52 - 0.65 + t * 0.22);
+
+      // Subtle foreground/midground secondary mound on the right (echoes reference silhouette)
+      float knoll = 0.25 * exp(-pow((ax - 0.56) / 0.22, 2.0))
+                         * exp(-pow((z - 1.95) / 0.65, 2.0))
+                         * smoothstep(0.0, 0.35, wx);
+
+      // Gentle valley floor curve
+      float floorBreath = 0.015 * sin(z * 1.1 - t * 0.35) * (1.0 - wing);
+      return wall * wave + knoll + floorBreath;
+    }
+
+    void main() {
+      float u = aUV.x;
+      float v = aUV.y;
+      float z = mix(0.95, 9.5, pow(v, 1.42));
+      float spread = max(1.42, 1.15 * uAspect);
+      float wx = u * z * spread;
+
+      float wy = calcElevation(wx, z, uTime);
+
+      // Macro surface normal via finite differences
+      float eps = 0.045;
+      float hx = calcElevation(wx + eps, z, uTime) - calcElevation(wx - eps, z, uTime);
+      float hz = calcElevation(wx, z + eps, uTime) - calcElevation(wx, z - eps, uTime);
+      vec3 macroN = normalize(vec3(-hx / (2.0 * eps), 1.0, -hz / (2.0 * eps)));
+
+      vWorldPos = vec3(wx, wy, z);
+      vMacroNormal = macroN;
+      vHeight = wy;
+      vEdge = abs(u);
+
+      // Camera view transform
+      float camX = uMouse.x * 0.09;
+      float camY = 0.76 - uMouse.y * 0.04;
+      vec3 rel = vec3(wx - camX, wy - camY, z);
+
+      float focal = 1.38;
+      float xClip = (rel.x * focal) / (rel.z * max(0.85, uAspect * 0.68));
+      float yClip = (rel.y * focal) / rel.z + 0.06;
+      float depthNdc = clamp((z - 0.9) / 8.8, 0.0, 1.0) * 2.0 - 1.0;
+
+      gl_Position = vec4(xClip, yClip, depthNdc, 1.0);
+    }
+  `;
+
+  const terrainFS = `
+    precision highp float;
+    uniform float uTime;
+    uniform float uFade;
+
+    varying vec3 vWorldPos;
+    varying vec3 vMacroNormal;
+    varying float vHeight;
+    varying float vEdge;
+
+    void main() {
+      float wx = vWorldPos.x;
+      float z = vWorldPos.z;
+      vec3 macroN = normalize(vMacroNormal);
+
+      // High-precision perspective longitudinal milled grooves
+      float perspectiveCoord = (wx / (0.20 + 0.80 * z)) * 58.0;
+      float contourBend = sign(wx) * vHeight * 2.15;
+      float gCoord = perspectiveCoord + contourBend;
+
+      float gWave = sin(gCoord);
+      float gSlope = cos(gCoord);
+
+      // Smooth mip attenuation at far horizon so grooves never shimmer
+      float mip = exp(-z * 0.19);
+      vec3 N = normalize(macroN + vec3(gSlope * 0.56 * mip, 0.0, 0.0));
+
+      // View vector
+      vec3 V = normalize(vec3(-wx * 0.25, 0.85 - vHeight, -z));
+
+      // Center horizon light source behind the emblem
+      vec3 L1 = normalize(vec3(-wx * 0.48, 1.15 - vHeight * 0.25, 4.4 - z * 0.35));
+      vec3 H1 = normalize(L1 + V);
+
+      float diff = max(dot(N, L1), 0.0);
+      float spec = pow(max(dot(N, H1), 0.0), 22.0);
+
+      // Grazing silver rim illumination along sweeping left & right dune ridges
+      float fresnel = pow(1.0 - max(dot(macroN, V), 0.0), 2.3);
+      float crestRim = fresnel * smoothstep(0.08, 1.4, vHeight) * 0.62;
+
+      // Center floor radial spotlight under the vertical light beam
+      float centerSpot = exp(-pow(wx / (0.55 + 0.22 * z), 2.0)) * exp(-pow((z - 3.6) / 2.8, 2.0));
+
+      // Groove trough contrast
+      float grooveContrast = mix(1.0, 0.46 + 0.54 * (gWave * 0.5 + 0.5), mip);
+
+      // Monochrome luminance synthesis
+      float baseAlbedo = 0.025;
+      float lum = baseAlbedo
+                + diff * 0.28 * grooveContrast
+                + spec * 0.42 * mip
+                + centerSpot * 0.26 * grooveContrast
+                + crestRim * (0.65 + 0.35 * grooveContrast);
+
+      // Atmospheric depth & vignette fade into pure obsidian #020203
+      float distFog = exp(-max(0.0, z - 2.6) * 0.28);
+      float nearVignette = smoothstep(0.85, 1.55, z);
+      float sideVignette = 1.0 - smoothstep(0.82, 1.05, vEdge) * 0.48;
+
+      lum *= distFog * (0.62 + 0.38 * nearVignette) * sideVignette;
+
+      // Subtle horizon glow band where the vertical beam hits the floor
+      float horizonGlow = exp(-pow(wx / 0.85, 2.0)) * exp(-pow((z - 6.8) / 2.2, 2.0)) * 0.12;
+      lum += horizonGlow;
+
+      vec3 col = mix(vec3(0.008, 0.008, 0.012), vec3(0.95, 0.96, 0.99), clamp(lum, 0.0, 1.0));
+      gl_FragColor = vec4(col, uFade);
+    }
+  `;
+
+  const streakProg = createProgram(streakVS, streakFS);
+  const terrainProg = createProgram(terrainVS, terrainFS);
+  if (!streakProg || !terrainProg) {
+    initFallback2D(canvas, isHome);
+    return;
+  }
+
+  // ── Build Terrain Mesh Buffers ──
+  const COLS = 180;
+  const ROWS = 58;
+  const uvs = new Float32Array((COLS + 1) * (ROWS + 1) * 2);
+  let ptr = 0;
+  for (let r = 0; r <= ROWS; r++) {
+    const v = r / ROWS;
+    for (let c = 0; c <= COLS; c++) {
+      const u = (c / COLS) * 2 - 1;
+      uvs[ptr++] = u;
+      uvs[ptr++] = v;
+    }
+  }
+  const indices = new Uint16Array(COLS * ROWS * 6);
+  let iPtr = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const i0 = r * (COLS + 1) + c;
+      const i1 = i0 + 1;
+      const i2 = i0 + (COLS + 1);
+      const i3 = i2 + 1;
+      indices[iPtr++] = i0; indices[iPtr++] = i2; indices[iPtr++] = i1;
+      indices[iPtr++] = i1; indices[iPtr++] = i2; indices[iPtr++] = i3;
+    }
+  }
+
+  const terrainVbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, terrainVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+
+  const terrainIbo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrainIbo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+
+  // ── Build Falling Vertical Light Streaks & Subtle Stars ──
+  const STREAK_COUNT = 16;
+  const streaks = Array.from({ length: STREAK_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 1.9,
+    y: Math.random() * 1.15 - 0.05,
+    len: 0.08 + Math.random() * 0.14,
+    speed: 0.06 + Math.random() * 0.12,
+    alpha: 0.16 + Math.random() * 0.34,
+  }));
+
+  const STAR_COUNT = 38;
+  const stars = Array.from({ length: STAR_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 1.96,
+    y: Math.random() * 0.96 - 0.02,
+    alpha: 0.08 + Math.random() * 0.25,
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  const streakPosData = new Float32Array(STREAK_COUNT * 4);
+  const streakAlphaData = new Float32Array(STREAK_COUNT * 2);
+  const starPosData = new Float32Array(STAR_COUNT * 2);
+  const starAlphaData = new Float32Array(STAR_COUNT);
+
+  const streakPosBuf = gl.createBuffer();
+  const streakAlphaBuf = gl.createBuffer();
+  const starPosBuf = gl.createBuffer();
+  const starAlphaBuf = gl.createBuffer();
+
+  // Attribute / Uniform Locations
+  const sPosLoc = gl.getAttribLocation(streakProg, 'aPos');
+  const sAlphaLoc = gl.getAttribLocation(streakProg, 'aAlpha');
+  const sFadeLoc = gl.getUniformLocation(streakProg, 'uFade');
+
+  const tUvLoc = gl.getAttribLocation(terrainProg, 'aUV');
+  const tTimeLoc = gl.getUniformLocation(terrainProg, 'uTime');
+  const tMouseLoc = gl.getUniformLocation(terrainProg, 'uMouse');
+  const tAspectLoc = gl.getUniformLocation(terrainProg, 'uAspect');
+  const tFadeLoc = gl.getUniformLocation(terrainProg, 'uFade');
+
+  let width = 1, height = 1, aspect = 1.6;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    height = Math.max(1, Math.floor(window.innerHeight * dpr));
+    canvas.width = width;
+    canvas.height = height;
+    aspect = width / height;
+    gl.viewport(0, 0, width, height);
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  let lastTime = performance.now();
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const t = now * 0.001;
+
+    smoothMouseX += (targetMouseX - smoothMouseX) * 0.04;
+    smoothMouseY += (targetMouseY - smoothMouseY) * 0.04;
+
+    const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
+    const fade = isHome ? (1.0 - scrollRatio * 0.84) : 0.24;
+
+    gl.clearColor(0.008, 0.008, 0.012, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // 1. Draw subtle stars & vertical falling light streaks in upper sky
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(streakProg);
+    gl.uniform1f(sFadeLoc, Math.max(0.22, fade));
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const st = stars[i];
+      starPosData[i * 2] = st.x;
+      starPosData[i * 2 + 1] = st.y;
+      starAlphaData[i] = st.alpha * (0.65 + 0.35 * Math.sin(t * 1.4 + st.phase));
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, starPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, starPosData, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(sPosLoc);
+    gl.vertexAttribPointer(sPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, starAlphaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, starAlphaData, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(sAlphaLoc);
+    gl.vertexAttribPointer(sAlphaLoc, 1, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, STAR_COUNT);
+
+    for (let i = 0; i < STREAK_COUNT; i++) {
+      const s = streaks[i];
+      s.y -= s.speed * dt;
+      if (s.y < -0.25) {
+        s.y = 1.08 + Math.random() * 0.25;
+        s.x = (Math.random() - 0.5) * 1.9;
+      }
+      streakPosData[i * 4] = s.x;
+      streakPosData[i * 4 + 1] = s.y + s.len;
+      streakPosData[i * 4 + 2] = s.x;
+      streakPosData[i * 4 + 3] = s.y;
+      streakAlphaData[i * 2] = 0.0;
+      streakAlphaData[i * 2 + 1] = s.alpha;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, streakPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, streakPosData, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(sPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, streakAlphaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, streakAlphaData, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(sAlphaLoc, 1, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.LINES, 0, STREAK_COUNT * 2);
+
+    // 2. Draw 3D Monochrome Grooved Horizon Mesh
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(terrainProg);
+    gl.uniform1f(tTimeLoc, t);
+    gl.uniform2f(tMouseLoc, smoothMouseX, smoothMouseY);
+    gl.uniform1f(tAspectLoc, aspect);
+    gl.uniform1f(tFadeLoc, fade);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, terrainVbo);
+    gl.enableVertexAttribArray(tUvLoc);
+    gl.vertexAttribPointer(tUvLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrainIbo);
+    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+
+function initFallback2D(canvas, isHome) {
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   let W = (canvas.width = window.innerWidth);
   let H = (canvas.height = window.innerHeight);
-  const mouse = { x: -9999, y: -9999 };
 
-  const count = Math.min(72, Math.max(36, Math.floor(W / 22)));
-  const nodes = Array.from({ length: count }, () => ({
+  const streaks = Array.from({ length: 16 }, () => ({
     x: Math.random() * W,
-    y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 0.42,
-    vy: (Math.random() - 0.5) * 0.42,
-    r: Math.random() * 1.8 + 1.1,
-    cyan: Math.random() > 0.35,
+    y: Math.random() * H * 0.65,
+    len: 35 + Math.random() * 65,
+    speed: 24 + Math.random() * 40,
+    alpha: 0.14 + Math.random() * 0.3,
   }));
 
   window.addEventListener('resize', () => {
@@ -107,100 +484,57 @@ initAOS();
     H = canvas.height = window.innerHeight;
   }, { passive: true });
 
-  window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  }, { passive: true });
+  let last = performance.now();
+  function draw(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
+    const fade = isHome ? (1 - scrollRatio * 0.82) : 0.25;
 
-  window.addEventListener('mouseleave', () => {
-    mouse.x = -9999;
-    mouse.y = -9999;
-  }, { passive: true });
+    ctx.fillStyle = '#020203';
+    ctx.fillRect(0, 0, W, H);
 
-  function animate() {
-    ctx.clearRect(0, 0, W, H);
-    const maxDist = 145;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const p = nodes[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-
+    // Subtle vertical light streaks
+    streaks.forEach((s) => {
+      s.y += s.speed * dt;
+      if (s.y - s.len > H * 0.72) {
+        s.y = -10;
+        s.x = Math.random() * W;
+      }
+      const g = ctx.createLinearGradient(s.x, s.y - s.len, s.x, s.y);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(1, `rgba(255,255,255,${s.alpha * fade})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.cyan ? 'rgba(0, 229, 255, 0.55)' : 'rgba(96, 165, 250, 0.45)';
-      ctx.fill();
+      ctx.moveTo(s.x, s.y - s.len);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+    });
 
-      for (let j = i + 1; j < nodes.length; j++) {
-        const q = nodes[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.2;
-          ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.stroke();
-        }
-      }
+    // Perspective horizon lines
+    const horizonY = H * 0.56;
+    const cx = W * 0.5;
+    const glow = ctx.createRadialGradient(cx, horizonY, 10, cx, horizonY, W * 0.45);
+    glow.addColorStop(0, `rgba(255,255,255,${0.16 * fade})`);
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, horizonY - W * 0.3, W, W * 0.6);
 
-      const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-      if (md < 160) {
-        const alpha = (1 - md / 160) * 0.45;
-        ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.stroke();
-      }
+    ctx.strokeStyle = `rgba(255,255,255,${0.12 * fade})`;
+    ctx.lineWidth = 1;
+    for (let i = -24; i <= 24; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 6, horizonY + 18);
+      ctx.lineTo(cx + i * (W / 24), H);
+      ctx.stroke();
     }
-    requestAnimationFrame(animate);
+    requestAnimationFrame(draw);
   }
-  animate();
-})();
+  requestAnimationFrame(draw);
+}
 
-// ── Rotating Typewriter Phrase in Hero ─────────────────
-(function initRotatingText() {
-  const el = document.getElementById('rotating-phrase');
-  if (!el) return;
-  const phrases = [
-    'For Modern Startups',
-    'For Coaching Institutes',
-    'With Smart AI Workflows',
-    'At Enterprise Speed'
-  ];
-  let idx = 0;
-  let charIdx = phrases[0].length;
-  let deleting = true;
-
-  setTimeout(() => {
-    setInterval(() => {
-      const target = phrases[idx];
-      if (deleting) {
-        charIdx--;
-        el.textContent = target.slice(0, Math.max(0, charIdx));
-        if (charIdx <= 0) {
-          deleting = false;
-          idx = (idx + 1) % phrases.length;
-        }
-      } else {
-        charIdx++;
-        el.textContent = phrases[idx].slice(0, charIdx);
-        if (charIdx >= phrases[idx].length) {
-          deleting = true;
-        }
-      }
-    }, 85);
-  }, 1800);
-})();
-
-// ── Hero Command Console Tabs ──────────────────────────
+// ── Studio Command Console Tabs ────────────────────────
 document.querySelectorAll('.console-tab').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.console-tab').forEach((b) => b.classList.remove('active'));
@@ -244,7 +578,7 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = `translateY(-6px) perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg)`;
+    card.style.transform = `translateY(-5px) perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg)`;
   });
   card.addEventListener('mouseleave', () => { card.style.transform = ''; });
 });
@@ -421,7 +755,7 @@ window.openDemoModal = function (key) {
   document.getElementById('dm-eta').textContent = d.eta;
   document.getElementById('dm-order').href = `/order?service=${encodeURIComponent(d.service)}`;
   document.getElementById('dm-features').innerHTML = d.features
-    .map((f) => `<li style="display:flex;gap:0.5rem;align-items:center;"><span style="color:var(--green);">✓</span><span>${f}</span></li>`)
+    .map((f) => `<li style="display:flex;gap:0.5rem;align-items:center;"><span style="color:#ffffff;">✓</span><span>${f}</span></li>`)
     .join('');
   overlay.classList.add('open');
 };
@@ -646,7 +980,7 @@ function buildOrderCardHTML(o) {
   return `
     <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
       <div>
-        <h3 class="mono" style="font-size:1.08rem;color:var(--aqua);">Order #${o.order_id}</h3>
+        <h3 class="mono" style="font-size:1.08rem;color:#ffffff;">Order #${o.order_id}</h3>
         <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:0.2rem;">Customer: <strong style="color:var(--text-primary);">${o.name}</strong> • Service: <strong style="color:var(--text-primary);">${o.service}</strong></p>
       </div>
       <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
@@ -656,24 +990,24 @@ function buildOrderCardHTML(o) {
       <div style="margin-bottom:1.15rem;">
         <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.35rem;">
           <span>Delivery Progress</span>
-          <span class="mono" style="color:var(--aqua);">${progressPct}%</span>
+          <span class="mono" style="color:#ffffff;">${progressPct}%</span>
         </div>
-        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
-          <div style="height:100%;width:${progressPct}%;background:linear-gradient(90deg,var(--blue),var(--aqua));border-radius:99px;"></div>
+        <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+          <div style="height:100%;width:${progressPct}%;background:linear-gradient(90deg,#a1a1aa,#ffffff);border-radius:99px;"></div>
         </div>
       </div>
     ` : ''}
 
     ${dateStr ? `
-      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
+      <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.28);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
         <p style="color:var(--green);font-weight:600;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;">Expected Project Completion Date</p>
         <p style="font-size:1.05rem;font-weight:700;margin-top:0.25rem;color:var(--text-primary);">${dateStr}</p>
       </div>
     ` : `<p style="color:var(--text-secondary);margin-bottom:1.1rem;font-size:0.86rem;">Expected completion date will appear here once Nexora Labs accepts your order.</p>`}
 
     ${o.admin_notes ? `
-      <div style="background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.22);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
-        <p style="color:var(--aqua);font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Team Notes</p>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
+        <p style="color:#ffffff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Team Notes</p>
         <p style="font-size:0.88rem;margin-top:0.25rem;color:var(--text-primary);">${o.admin_notes}</p>
       </div>
     ` : ''}
@@ -711,10 +1045,10 @@ if (emailTrackForm) {
       const res = await fetch(`/api/orders/customer?email=${encodeURIComponent(email)}`);
       const json = await res.json();
       if (!json.success || !json.orders.length) {
-        listEl.innerHTML = `<p style="color:var(--text-secondary);">No orders found for <strong style="color:var(--aqua);">${email}</strong>.</p>`;
+        listEl.innerHTML = `<p style="color:var(--text-secondary);">No orders found for <strong style="color:#ffffff;">${email}</strong>.</p>`;
       } else {
         listEl.innerHTML = json.orders.map((o) => `
-          <div style="margin-top:1.2rem;padding:1.5rem;background:rgba(2,8,20,0.75);border:1px solid var(--glass-border);border-radius:12px;">
+          <div style="margin-top:1.2rem;padding:1.5rem;background:rgba(12,12,15,0.88);border:1px solid var(--glass-border);border-radius:12px;">
             ${buildOrderCardHTML(o)}
           </div>
         `).join('');
