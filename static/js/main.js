@@ -1080,36 +1080,69 @@ function initAjaxForm(formId, endpoint, onSuccess) {
     const alertEl = form.querySelector('.alert');
     const origLabel = btn.dataset.label || btn.innerHTML;
 
+    const showAlert = (ok, msg) => {
+      if (!alertEl) return;
+      alertEl.style.display = 'block';
+      alertEl.className = 'alert ' + (ok ? 'success' : 'error');
+      alertEl.textContent = msg;
+      alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    if (window.location.protocol === 'file:') {
+      showAlert(false, 'Website file directly open hai. Terminal mein server run karke http://localhost:5000 open karein.');
+      return;
+    }
+
+    const requiredFields = Array.from(form.querySelectorAll('[required]'));
+    for (const field of requiredFields) {
+      if (!String(field.value || '').trim()) {
+        const lbl = form.querySelector(`label[for="${field.id}"]`)?.textContent?.trim() || field.name || 'required field';
+        showAlert(false, `Please fill ${lbl}.`);
+        field.focus();
+        return;
+      }
+    }
+
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Submitting...';
 
     const payload = Object.fromEntries(new FormData(form));
 
-    try {
+    const postOnce = async () => {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const json = await res.json();
+      const raw = await res.text();
+      let json = null;
+      try { json = raw ? JSON.parse(raw) : null; } catch {}
+      return { res, json };
+    };
 
-      if (alertEl) {
-        alertEl.style.display = 'block';
-        alertEl.className = 'alert ' + (json.success ? 'success' : 'error');
-        alertEl.textContent = json.message;
-        alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try {
+      let { res, json } = await postOnce();
+      if (!json && [502, 503, 504].includes(res.status)) {
+        await new Promise((r) => setTimeout(r, 1500));
+        ({ res, json } = await postOnce());
       }
+
+      if (!json) {
+        const msg = [502, 503, 504].includes(res.status)
+          ? `Server is waking up or timed out (HTTP ${res.status}). Please click Submit again in a few seconds.`
+          : `Server returned an unexpected response (HTTP ${res.status}). Ensure Flask backend is running.`;
+        showAlert(false, msg);
+        return;
+      }
+
+      showAlert(Boolean(json.success), json.message || (json.success ? 'Submitted!' : 'Submission failed.'));
 
       if (json.success) {
         form.reset();
         if (onSuccess) onSuccess(json, payload);
       }
     } catch {
-      if (alertEl) {
-        alertEl.style.display = 'block';
-        alertEl.className = 'alert error';
-        alertEl.textContent = 'Network error. Please try again.';
-      }
+      showAlert(false, 'Cannot reach the server. Please check your internet connection or ensure the Flask server is running.');
     } finally {
       btn.disabled = false;
       btn.innerHTML = origLabel;

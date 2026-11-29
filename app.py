@@ -12,6 +12,7 @@ import os
 import random
 import string
 import smtplib
+import threading
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from functools import wraps
@@ -67,13 +68,18 @@ def get_db():
     """Return a fresh PostgreSQL connection."""
     global LAST_DB_ERROR
     try:
-        conn = psycopg2.connect(
-            host=DB_HOST,
-            port=DB_PORT,
-            user=DB_USER,
-            password=DB_PASS,
-            dbname=DB_NAME
-        )
+        db_url = os.environ.get('DATABASE_URL', '').strip()
+        if db_url and DB_HOST == 'localhost':
+            conn = psycopg2.connect(db_url, connect_timeout=10)
+        else:
+            conn = psycopg2.connect(
+                host=DB_HOST,
+                port=DB_PORT,
+                user=DB_USER,
+                password=DB_PASS,
+                dbname=DB_NAME,
+                connect_timeout=10
+            )
         LAST_DB_ERROR = ""
         return conn
     except Error as e:
@@ -86,19 +92,21 @@ def query_db(sql, args=(), one=False, commit=False):
     """Execute a parameterized query and return results."""
     conn = get_db()
     if not conn:
+        print(f"[QUERY ERROR] DB connection failed — cannot execute: {sql[:60]}")
         return None
     try:
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(sql, args)
         if commit:
-            conn.commit()
+            # Fetch RETURNING rows BEFORE commit (psycopg2 requirement)
             try:
-                row = cur.fetchone()
-                if row is not None:
-                    return dict(row).get('id', cur.rowcount)
-            except psycopg2.ProgrammingError:
-                pass
-            return cur.rowcount
+                row = cur.fetchone() if cur.description else None
+            except Exception:
+                row = None
+            conn.commit()
+            if row is not None:
+                return dict(row).get('id') or cur.rowcount or True
+            return cur.rowcount or True
         return cur.fetchone() if one else cur.fetchall()
     except Error as e:
         print(f"[QUERY ERROR] {e}")
@@ -107,8 +115,18 @@ def query_db(sql, args=(), one=False, commit=False):
         except Exception:
             pass
         return None
+    except Exception as e:
+        print(f"[QUERY ERROR] Unexpected: {e}")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return None
     finally:
-        conn.close()
+        try:
+            conn.close()
+        except Exception:
+            pass
 
 
 # ═════════════════════════════════════════════
@@ -309,23 +327,26 @@ def generate_order_id():
 
 
 def send_email(to_email, subject, body_html):
-    """Send email via Gmail SMTP if EMAIL_PASSWORD is configured."""
+    """Send email via Gmail SMTP in a background thread so API requests never block or time out."""
     if not EMAIL_PASSWORD or EMAIL_PASSWORD == 'YOUR_GMAIL_APP_PASSWORD':
         return False
-    try:
-        msg = MIMEMultipart('alternative')
-        msg['Subject'] = subject
-        msg['From']    = EMAIL_ADDRESS
-        msg['To']      = to_email
-        msg.attach(MIMEText(body_html, 'html'))
 
-        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
-            server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
-            server.sendmail(EMAIL_ADDRESS, to_email, msg.as_string())
-        return True
-    except Exception as e:
-        print(f"[EMAIL ERROR] {e}")
-        return False
+    def _deliver():
+        try:
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = subject
+            msg['From']    = EMAIL_ADDRESS
+            msg['To']      = to_email
+            msg.attach(MIMEText(body_html, 'html'))
+
+            with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as server:
+                server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
+                server.sendmail(EMAIL_ADDRESS, to_email, msg.as_string())
+        except Exception as e:
+            print(f"[EMAIL ERROR] {e}")
+
+    threading.Thread(target=_deliver, daemon=True).start()
+    return True
 
 
 def admin_required(f):
@@ -391,16 +412,22 @@ def google_verification_2():
 # ═════════════════════════════════════════════
 @app.route('/api/enquiry', methods=['POST'])
 def submit_enquiry():
-    data = request.get_json(silent=True) or request.form
-    name    = data.get('name', '').strip()
-    email   = data.get('email', '').strip()
-    phone   = data.get('phone', '').strip()
-    service = data.get('service', 'General').strip()
-    subject = data.get('subject', '').strip()
-    message = data.get('message', '').strip()
+    data = request.get_json(silent=True) or request.form or {}
+    name    = (data.get('name') or '').strip()
+    email   = (data.get('email') or '').strip()
+    phone   = (data.get('phone') or '').strip()
+    service = (data.get('service') or 'General').strip()
+    subject = (data.get('subject') or '').strip()
+    message = (data.get('message') or '').strip()
 
     if not all([name, email, phone, message]):
         return jsonify({'success': False, 'message': 'Please fill all required fields (Name, Email, Phone, Message).'}), 400
+
+    # Check DB connectivity upfront
+    _test_conn = get_db()
+    if _test_conn is None:
+        return jsonify({'success': False, 'message': 'Database unreachable right now. Please try again in a moment.'}), 503
+    _test_conn.close()
 
     res = query_db(
         "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
@@ -408,7 +435,14 @@ def submit_enquiry():
         commit=True
     )
     if res is None:
-        return jsonify({'success': False, 'message': 'Database error. Please ensure MySQL is running.'}), 500
+        init_db()
+        res = query_db(
+            "INSERT INTO enquiries (name,email,phone,service,subject,message) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
+            (name, email, phone, service, subject, message),
+            commit=True
+        )
+    if res is None:
+        return jsonify({'success': False, 'message': 'Database error while saving enquiry. Please try again shortly.'}), 500
 
     send_email(
         ADMIN_EMAIL,
@@ -436,20 +470,29 @@ def submit_enquiry():
 # ═════════════════════════════════════════════
 @app.route('/api/order', methods=['POST'])
 def submit_order():
-    data = request.get_json(silent=True) or request.form
-    name            = data.get('name', '').strip()
-    email           = data.get('email', '').strip()
-    phone           = data.get('phone', '').strip()
-    service         = data.get('service', '').strip()
-    project_details = data.get('projectDetails', '').strip()
-    budget          = data.get('budget', 'To be discussed').strip()
-    timeline        = data.get('timeline', 'To be discussed').strip()
+    data = request.get_json(silent=True) or request.form or {}
+    name            = (data.get('name') or '').strip()
+    email           = (data.get('email') or '').strip()
+    phone           = (data.get('phone') or '').strip()
+    service         = (data.get('service') or '').strip()
+    project_details = (data.get('projectDetails') or '').strip()
+    budget          = (data.get('budget') or 'To be discussed').strip()
+    timeline        = (data.get('timeline') or 'To be discussed').strip()
 
     if not all([name, email, phone, service, project_details]):
-        return jsonify({'success': False, 'message': 'Please fill all required fields.'}), 400
+        return jsonify({'success': False, 'message': 'Please fill all required fields (Name, Email, Phone, Service, Requirements).'}), 400
+
+    # Check DB connectivity upfront — give clear error instead of silent timeout
+    _test_conn = get_db()
+    if _test_conn is None:
+        return jsonify({'success': False, 'message': f'Database unreachable right now. Please try again in a moment. (Tip: If testing locally, ensure PostgreSQL is running and .env has DATABASE_URL)'}), 503
+    _test_conn.close()
 
     order_id = generate_order_id()
-    while query_db("SELECT id FROM orders WHERE order_id=%s", (order_id,), one=True):
+    # Avoid duplicate order IDs (max 5 tries)
+    for _ in range(5):
+        if not query_db("SELECT id FROM orders WHERE order_id=%s", (order_id,), one=True):
+            break
         order_id = generate_order_id()
 
     res = query_db(
@@ -460,7 +503,17 @@ def submit_order():
         commit=True
     )
     if res is None:
-        return jsonify({'success': False, 'message': 'Database error. Please ensure MySQL is running.'}), 500
+        # Maybe table missing — auto-create and retry once
+        init_db()
+        res = query_db(
+            """INSERT INTO orders
+               (order_id,name,email,phone,service,project_details,budget,timeline)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (order_id, name, email, phone, service, project_details, budget, timeline),
+            commit=True
+        )
+    if res is None:
+        return jsonify({'success': False, 'message': 'Database error while saving order. Please try again shortly.'}), 500
 
     send_email(
         ADMIN_EMAIL,
