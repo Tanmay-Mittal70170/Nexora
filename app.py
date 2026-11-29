@@ -24,6 +24,7 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 import psycopg2
 import psycopg2.extras
+import psycopg2.pool
 from psycopg2 import Error
 try:
     from dotenv import load_dotenv
@@ -59,37 +60,77 @@ DEFAULT_ADMIN_PASS = 'Tanmay@123'
 
 
 # ═════════════════════════════════════════════
-#  DATABASE HELPERS
+#  DATABASE HELPERS  (psycopg2 connection pool)
 # ═════════════════════════════════════════════
 LAST_DB_ERROR = ""
+_db_pool = None          # ThreadedConnectionPool — created on first use
+_pool_lock = threading.Lock()
 
 
-def get_db():
-    """Return a fresh PostgreSQL connection."""
+def _build_pool():
+    """Create a ThreadedConnectionPool (min=1, max=5) using DATABASE_URL or individual params."""
     global LAST_DB_ERROR
     try:
         db_url = os.environ.get('DATABASE_URL', '').strip()
         if db_url and DB_HOST == 'localhost':
-            conn = psycopg2.connect(db_url, connect_timeout=10)
+            pool = psycopg2.pool.ThreadedConnectionPool(1, 5, db_url, connect_timeout=10)
         else:
-            conn = psycopg2.connect(
-                host=DB_HOST,
-                port=DB_PORT,
-                user=DB_USER,
-                password=DB_PASS,
-                dbname=DB_NAME,
-                connect_timeout=10
+            pool = psycopg2.pool.ThreadedConnectionPool(
+                1, 5,
+                host=DB_HOST, port=DB_PORT,
+                user=DB_USER, password=DB_PASS,
+                dbname=DB_NAME, connect_timeout=10,
             )
         LAST_DB_ERROR = ""
-        return conn
-    except Error as e:
+        print("[DB] Connection pool ready ✓")
+        return pool
+    except Exception as e:
         LAST_DB_ERROR = str(e)
-        print(f"[DB ERROR] {e}")
+        print(f"[DB ERROR] Cannot create pool: {e}")
         return None
 
 
+def get_db():
+    """Borrow a connection from the pool (creates pool on first call)."""
+    global _db_pool, LAST_DB_ERROR
+    with _pool_lock:
+        if _db_pool is None:
+            _db_pool = _build_pool()
+        if _db_pool is None:
+            return None
+    try:
+        conn = _db_pool.getconn()
+        if conn.closed:
+            # Connection went stale — reset pool
+            with _pool_lock:
+                try:
+                    _db_pool.closeall()
+                except Exception:
+                    pass
+                _db_pool = _build_pool()
+            conn = _db_pool.getconn() if _db_pool else None
+        return conn
+    except Exception as e:
+        LAST_DB_ERROR = str(e)
+        print(f"[DB ERROR] getconn: {e}")
+        return None
+
+
+def release_db(conn):
+    """Return a connection back to the pool."""
+    global _db_pool
+    if conn and _db_pool:
+        try:
+            _db_pool.putconn(conn)
+        except Exception:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
 def query_db(sql, args=(), one=False, commit=False):
-    """Execute a parameterized query and return results."""
+    """Execute a parameterized query and return results (uses pool)."""
     conn = get_db()
     if not conn:
         print(f"[QUERY ERROR] DB connection failed — cannot execute: {sql[:60]}")
@@ -98,7 +139,6 @@ def query_db(sql, args=(), one=False, commit=False):
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(sql, args)
         if commit:
-            # Fetch RETURNING rows BEFORE commit (psycopg2 requirement)
             try:
                 row = cur.fetchone() if cur.description else None
             except Exception:
@@ -123,10 +163,7 @@ def query_db(sql, args=(), one=False, commit=False):
             pass
         return None
     finally:
-        try:
-            conn.close()
-        except Exception:
-            pass
+        release_db(conn)
 
 
 # ═════════════════════════════════════════════
@@ -314,7 +351,7 @@ def init_db():
         except Exception:
             pass
     finally:
-        conn.close()
+        release_db(conn)
 
 
 # ═════════════════════════════════════════════
