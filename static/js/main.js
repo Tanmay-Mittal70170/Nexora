@@ -891,6 +891,16 @@ const FAQ_BOT_KB = {
     answer: 'Email nexorainnovationshub@gmail.com or call +91 7017096272 / +91 7015993958. Enquiries receive a response within 24 hours.',
     links: [{ label: 'Send Enquiry →', href: '/enquiry' }],
   },
+  services: {
+    question: 'What services do you offer right now?',
+    answer: 'We currently build Web Development (from ₹7,999), UI/UX Design (from ₹5,999), Graphic Design (from ₹4,999), and Custom Solutions (Final ₹ set by our team). AI & Automation is Coming Soon.',
+    links: [{ label: 'Explore Services', href: '#services' }, { label: 'Place Order →', href: '/order' }],
+  },
+  reviews: {
+    question: 'How do client reviews work?',
+    answer: 'Clients can submit a review anytime from the website or My Orders page. Reviews stay hidden by default until verified and published by the Nexora Labs admin team.',
+    links: [{ label: 'Share a Review →', href: '#share-review' }],
+  },
 };
 
 function appendFaqBotMsg(role, text, links = []) {
@@ -900,7 +910,10 @@ function appendFaqBotMsg(role, text, links = []) {
   div.className = `bot-msg ${role}`;
   let html = `<div>${escHtml(text)}</div>`;
   if (links && links.length) {
-    html += `<div class="bot-msg-actions">${links.map((l) => `<a class="bot-msg-link" href="${escHtml(l.href)}">${escHtml(l.label)}</a>`).join('')}</div>`;
+    html += `<div class="bot-msg-actions">${links.map((l) => {
+      const clickAttr = l.href === '#share-review' ? ' onclick="event.preventDefault();openReviewModal();"' : '';
+      return `<a class="bot-msg-link" href="${escHtml(l.href)}"${clickAttr}>${escHtml(l.label)}</a>`;
+    }).join('')}</div>`;
   }
   div.innerHTML = html;
   box.appendChild(div);
@@ -936,6 +949,10 @@ if (faqBotForm) {
       topic = 'ai';
     } else if (/(track|order|status|eta|date|nl-|delivery|time)/.test(low)) {
       topic = 'track';
+    } else if (/(review|feedback|rating|testimonial)/.test(low)) {
+      topic = 'reviews';
+    } else if (/(web|ui|ux|graphic|logo|design|service|hi|hello|hey)/.test(low)) {
+      topic = 'services';
     }
 
     const reply = FAQ_BOT_KB[topic];

@@ -10,22 +10,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --bg-900: #020814;
-  --bg-800: #061124;
-  --blue: #2563eb;
-  --blue-bright: #3b82f6;
-  --aqua: #00e5ff;
-  --purple: #7c3aed;
-  --red: #ef4444;
-  --green: #10b981;
-  --amber: #f59e0b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --glass-bg: rgba(6, 17, 36, 0.84);
-  --glass-border: rgba(148, 163, 184, 0.14);
-  --aqua-border: rgba(0, 229, 255, 0.25);
-  --radius: 18px;
+  --bg-950: #020203;
+  --bg-900: #050507;
+  --bg-850: #0a0a0d;
+  --bg-800: #101014;
+  --white: #ffffff;
+  --silver: #e4e4e7;
+  --silver-dim: #a1a1aa;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --text-primary: #f5f5f7;
+  --text-secondary: #9c9ca6;
+  --text-muted: #686873;
+  --glass-bg: rgba(12, 12, 16, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-strong: rgba(255, 255, 255, 0.22);
+  --radius: 20px;
   --radius-sm: 10px;
   --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -34,11 +35,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg-950); }
 
 body {
   font-family: var(--font-body);
-  background: var(--bg-900);
+  background: var(--bg-950);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
@@ -48,16 +49,13 @@ body {
 h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
 .mono { font-family: var(--font-mono); }
 
-/* Architectural Cyber Grid */
+/* Subtle Obsidian Horizon Vignette */
 body::before {
   content: '';
   position: fixed; inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
+  background:
+    radial-gradient(ellipse 75% 48% at 50% 0%, rgba(255, 255, 255, 0.045) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 55% at 50% 100%, rgba(255, 255, 255, 0.025) 0%, transparent 70%);
   pointer-events: none; z-index: 0;
 }
 
@@ -68,20 +66,17 @@ body::before {
 
 .cursor-spotlight {
   position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 40%), rgba(0, 229, 255, 0.06), transparent 60%);
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.045), transparent 60%);
 }
 
-.orb {
-  position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0;
-  animation: orb-drift 20s ease-in-out infinite;
-}
-.orb-1 { width: 580px; height: 580px; background: rgba(37, 99, 235, 0.12); top: -180px; left: -120px; }
-.orb-2 { width: 420px; height: 420px; background: rgba(0, 229, 255, 0.08); bottom: 60px; right: -100px; animation-delay: -7s; }
-.orb-3 { width: 320px; height: 320px; background: rgba(124, 58, 237, 0.09); top: 48%; left: 42%; animation-delay: -14s; }
-@keyframes orb-drift {
-  0%, 100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(28px,-18px) scale(1.05); }
-  66% { transform: translate(-18px,26px) scale(0.95); }
+/* Volumetric Center Light Pillar behind Emblem (Image 1 Horizon Aesthetic) */
+.horizon-beam {
+  position: fixed;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 240px; height: 420px;
+  background: radial-gradient(ellipse 55% 75% at 50% 25%, rgba(255, 255, 255, 0.12), transparent 72%);
+  filter: blur(28px);
+  pointer-events: none; z-index: 0;
 }
 
 .login-page {
@@ -90,15 +85,15 @@ body::before {
   position: relative; z-index: 10; padding: 28px 16px;
 }
 
-.login-container { width: 100%; max-width: 490px; position: relative; z-index: 1; }
+.login-container { width: 100%; max-width: 486px; position: relative; z-index: 1; }
 
 .telemetry-bar {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: fit-content; margin: 0 auto 20px;
   padding: 5px 14px; border-radius: 999px;
-  background: rgba(0, 229, 255, 0.07); border: 1px solid var(--aqua-border);
-  font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--aqua);
-  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.13);
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--silver);
+  letter-spacing: 0.09em; backdrop-filter: blur(10px);
 }
 .telemetry-dot {
   width: 6px; height: 6px; border-radius: 50%; background: var(--green);
@@ -107,26 +102,32 @@ body::before {
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.35); } }
 
 .login-logo { text-align: center; margin-bottom: 24px; }
-.login-logo .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.logo-icon {
-  width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
-  border: 1px solid rgba(0, 229, 255, 0.38);
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.35);
-  animation: pulse-glow 3s ease-in-out infinite; flex-shrink: 0;
+.login-logo .logo-mark { display: inline-flex; align-items: center; gap: 13px; margin-bottom: 9px; }
+
+/* Monochrome Glass Emblem Tile matching Reference Horizon Design */
+.logo-emblem {
+  width: 50px; height: 50px; border-radius: 14px; padding: 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 32px rgba(255, 255, 255, 0.15);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.32); }
-  50% { box-shadow: 0 0 36px rgba(0, 229, 255, 0.6); }
+.logo-emblem-inner {
+  width: 100%; height: 100%; border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #232329 0%, #0d0d10 78%, #070709 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex; align-items: center; justify-content: center; color: #ffffff;
 }
+.logo-emblem-inner svg { filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5)); }
+
 .logo-text {
-  font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #fff 35%, var(--aqua));
+  font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #ffffff 25%, #b8b8c2 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 .login-logo p {
-  color: var(--text-secondary); font-size: 12px; font-family: var(--font-mono);
-  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-secondary); font-size: 11.5px; font-family: var(--font-mono);
+  letter-spacing: 2.2px; text-transform: uppercase;
 }
 
 .login-card {
@@ -135,48 +136,50 @@ body::before {
   border-radius: var(--radius);
   padding: 30px;
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 229, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.8), 0 0 42px rgba(255, 255, 255, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative; overflow: hidden;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .login-card::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--aqua), var(--blue-bright), transparent);
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
 }
 .login-card:hover {
-  border-color: rgba(0, 229, 255, 0.24);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(0, 229, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.85), 0 0 54px rgba(255, 255, 255, 0.07);
 }
 
 /* Mode Tabs */
 .auth-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  background: rgba(2, 8, 20, 0.65); border: 1px solid var(--glass-border);
-  padding: 5px; border-radius: 12px; margin-bottom: 24px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+  padding: 5px; border-radius: 999px; margin-bottom: 24px;
 }
 .auth-tab {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 9px 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+  padding: 9px 10px; border: 1px solid transparent; border-radius: 999px; cursor: pointer;
   background: transparent; color: var(--text-secondary);
   font-size: 12px; font-weight: 600; font-family: inherit; transition: var(--transition);
 }
-.auth-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+.auth-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
 .auth-tab.active {
-  background: linear-gradient(135deg, var(--blue), #1d4ed8);
-  border-color: rgba(0, 229, 255, 0.35);
-  color: #fff; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #050507;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.22);
 }
 .auth-tab.danger-tab.active {
-  background: linear-gradient(135deg, #b91c1c, #ef4444);
-  border-color: rgba(239, 68, 68, 0.45);
-  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.18);
 }
 
 .auth-panel { display: none; animation: fadeSlide 0.25s ease; }
 .auth-panel.active { display: block; }
 @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-.login-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
 .login-card p.sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; line-height: 1.55; }
 
 .form-group { margin-bottom: 16px; }
@@ -190,8 +193,8 @@ body::before {
   color: var(--text-muted); display: flex; align-items: center; pointer-events: none; transition: var(--transition);
 }
 .form-group input, .form-group select {
-  width: 100%; background: rgba(2, 8, 20, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  width: 100%; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: var(--radius-sm);
   padding: 12px 14px 12px 40px;
   color: var(--text-primary); font-size: 14px; outline: none;
@@ -199,96 +202,106 @@ body::before {
 }
 .form-group input::placeholder { color: var(--text-muted); }
 .form-group input:focus {
-  border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.04);
-  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.48); background: rgba(255, 255, 255, 0.055);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
-.input-wrap:focus-within .input-icon { color: var(--aqua); }
+.input-wrap:focus-within .input-icon { color: #ffffff; }
 
 .pwd-toggle {
   position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
   background: none; border: none; color: var(--text-secondary); cursor: pointer;
   display: flex; align-items: center; padding: 4px; transition: var(--transition);
 }
-.pwd-toggle:hover { color: var(--aqua); }
+.pwd-toggle:hover { color: #ffffff; }
 
 .divider-label {
   font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--aqua); margin: 16px 0 12px; padding-top: 14px;
+  text-transform: uppercase; color: var(--silver); margin: 16px 0 12px; padding-top: 14px;
   border-top: 1px solid var(--glass-border);
 }
 
 .btn-login {
-  width: 100%; padding: 13px;
-  background: linear-gradient(135deg, var(--blue), #1d4ed8);
-  border: 1px solid rgba(59, 130, 246, 0.55); border-radius: var(--radius-sm);
-  color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
-  letter-spacing: 0.3px; margin-top: 6px; position: relative; overflow: hidden;
-  transition: var(--transition); box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
-  font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 13.5px 18px;
+  background: #ffffff;
+  border: 1px solid #ffffff; border-radius: 999px;
+  color: #050507; font-size: 14px; font-weight: 700; cursor: pointer;
+  letter-spacing: -0.01em; margin-top: 8px; position: relative; overflow: hidden;
+  transition: var(--transition);
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.65);
+  font-family: var(--font-display); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37, 99, 235, 0.6); border-color: rgba(0, 229, 255, 0.5); }
+.btn-login:hover {
+  transform: translateY(-2px); background: #f2f2f5;
+  box-shadow: 0 0 46px rgba(255, 255, 255, 0.34), 0 12px 30px rgba(0, 0, 0, 0.78);
+}
 .btn-login:active { transform: translateY(0); }
+
 .btn-danger {
-  background: linear-gradient(135deg, #b91c1c, #ef4444);
-  border-color: rgba(239, 68, 68, 0.5);
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.42);
+  box-shadow: 0 0 24px rgba(248, 113, 113, 0.15);
 }
-.btn-danger:hover { box-shadow: 0 8px 30px rgba(239, 68, 68, 0.55); border-color: #fca5a5; }
+.btn-danger:hover {
+  background: rgba(248, 113, 113, 0.24);
+  color: #ffffff;
+  border-color: rgba(248, 113, 113, 0.7);
+  box-shadow: 0 0 30px rgba(248, 113, 113, 0.28);
+}
 
 .btn-secondary-mini {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 6px 11px; border-radius: 8px; border: 1px solid var(--aqua-border);
-  background: rgba(0, 229, 255, 0.08); color: var(--aqua);
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--glass-strong);
+  background: rgba(255, 255, 255, 0.05); color: #ffffff;
   font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition);
 }
-.btn-secondary-mini:hover { background: rgba(0, 229, 255, 0.18); }
+.btn-secondary-mini:hover { background: #ffffff; color: #050507; }
 
 .status-msg {
   font-size: 13px; margin-top: 14px; text-align: center;
   display: none; border-radius: var(--radius-sm); padding: 10px 12px; line-height: 1.5;
 }
-.status-msg.error { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
-.status-msg.success { color: #6ee7b7; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); }
+.status-msg.error { color: #fca5a5; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); }
+.status-msg.success { color: #6ee7b7; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }
 
 .admin-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .admin-chip {
-  font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
   background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
   color: var(--text-primary); transition: var(--transition); font-family: inherit;
 }
-.admin-chip:hover { border-color: var(--red); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+.admin-chip:hover { border-color: var(--red); color: #fca5a5; background: rgba(248, 113, 113, 0.1); }
 
 .restricted-notice {
-  margin-top: 18px; padding: 12px 14px;
-  background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.2);
-  border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 18px; padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-.restricted-notice p { color: var(--amber); font-size: 12px; font-weight: 500; }
+.restricted-notice p { color: var(--silver-dim); font-size: 12px; font-weight: 500; }
 
 .back-link { text-align: center; margin-top: 18px; }
 .back-link a {
   color: var(--text-secondary); font-size: 13px; text-decoration: none;
   transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
 }
-.back-link a:hover { color: var(--aqua); }
+.back-link a:hover { color: #ffffff; }
 
 .spinner {
-  width: 15px; height: 15px; border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #fff;
+  width: 15px; height: 15px; border: 2px solid rgba(5, 5, 7, 0.25); border-top-color: #050507;
   border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;
 }
+.btn-danger .spinner { border-color: rgba(255, 255, 255, 0.25); border-top-color: #ffffff; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-800); }
-::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.18); border-radius: 3px; }
+::-webkit-scrollbar-track { background: var(--bg-950); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 3px; }
 </style>
 </head>
 <body>
 
 <div class="cursor-spotlight" id="cursorSpotlight"></div>
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
+<div class="horizon-beam"></div>
 <canvas id="auth-canvas"></canvas>
 
 <div class="login-page">
@@ -301,7 +314,15 @@ body::before {
 
     <div class="login-logo">
       <div class="logo-mark">
-        <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
+        <div class="logo-emblem" aria-hidden="true">
+          <div class="logo-emblem-inner">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="12.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
+              <path d="M16 5C18.4 11.4 20.6 13.6 27 16C20.6 18.4 18.4 20.6 16 27C13.6 20.6 11.4 18.4 5 16C11.4 13.6 13.6 11.4 16 5Z" fill="currentColor"/>
+              <circle cx="16" cy="16" r="3" fill="#0d0d10"/>
+            </svg>
+          </div>
+        </div>
         <span class="logo-text">NEXORA LABS</span>
       </div>
       <p>Executive Control Center</p>
@@ -443,7 +464,7 @@ body::before {
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-            <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--aqua);">Target Admin</span>
+            <span class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--silver);">Target Admin</span>
             <button type="button" class="btn-secondary-mini" onclick="loadAdminChips()">Load Admin List</button>
           </div>
 
@@ -466,7 +487,7 @@ body::before {
     </div>
 
     <div class="restricted-notice">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <p>Restricted Session — Auto-locks when admin tab closes</p>
     </div>
 
@@ -479,42 +500,94 @@ body::before {
 <script>
 sessionStorage.removeItem('nexora_admin_tab');
 
-// Spotlight & Neural Canvas
 const sp = document.getElementById('cursorSpotlight');
 document.addEventListener('mousemove', e => {
   if (sp) { sp.style.setProperty('--mx', e.clientX + 'px'); sp.style.setProperty('--my', e.clientY + 'px'); }
 }, { passive: true });
 
+/* Obsidian Monochrome Grooved Horizon & Falling Light Streaks Canvas (matches Image 1) */
 (function () {
   const c = document.getElementById('auth-canvas');
   if (!c) return;
   const ctx = c.getContext('2d');
   let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
-  const pts = Array.from({ length: 42 }, () => ({
-    x: Math.random() * W, y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 1.6 + 1
-  }));
+  let mx = 0;
+  window.addEventListener('mousemove', e => { mx = (e.clientX / W - 0.5) * 2; }, { passive: true });
   window.addEventListener('resize', () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; });
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,229,255,0.4)'; ctx.fill();
-      for (let j = i + 1; j < pts.length; j++) {
-        const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
-        if (d < 130) {
-          ctx.strokeStyle = `rgba(0,229,255,${(1 - d / 130) * 0.16})`;
-          ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
-        }
-      }
+
+  const streaks = Array.from({ length: 18 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H * 0.72,
+    len: 40 + Math.random() * 75,
+    speed: 22 + Math.random() * 38,
+    alpha: 0.14 + Math.random() * 0.28
+  }));
+
+  const stars = Array.from({ length: 34 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H * 0.65,
+    r: Math.random() * 1.1 + 0.5,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  let last = performance.now();
+  function draw(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now * 0.001;
+
+    ctx.fillStyle = '#020203';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle stars
+    for (const st of stars) {
+      const a = 0.08 + 0.18 * (0.5 + 0.5 * Math.sin(t * 1.4 + st.phase));
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
     }
+
+    // Vertical falling light streaks (Image 1 sky effect)
+    for (const s of streaks) {
+      s.y += s.speed * dt;
+      if (s.y - s.len > H * 0.75) { s.y = -10; s.x = Math.random() * W; }
+      const g = ctx.createLinearGradient(s.x, s.y - s.len, s.x, s.y);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(1, `rgba(255,255,255,${s.alpha})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y - s.len);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+    }
+
+    // Sweeping monochrome sculpted horizon grooves
+    const horizonY = H * 0.64;
+    const cx = W * 0.5 + mx * 16;
+    const glow = ctx.createRadialGradient(cx, horizonY, 10, cx, horizonY, W * 0.44);
+    glow.addColorStop(0, 'rgba(255,255,255,0.12)');
+    glow.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, horizonY - W * 0.3, W, W * 0.6);
+
+    for (let i = -28; i <= 28; i++) {
+      const ratio = Math.abs(i) / 28;
+      const lift = Math.pow(ratio, 1.8) * (H * 0.24);
+      const alpha = 0.05 + ratio * 0.11;
+      ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 7, horizonY - lift * 0.38);
+      ctx.quadraticCurveTo(cx + i * (W / 44), horizonY - lift * 0.15, cx + i * (W / 22), H);
+      ctx.stroke();
+    }
+
     requestAnimationFrame(draw);
   }
-  draw();
+  requestAnimationFrame(draw);
 })();
 
 function togglePwd(id) {

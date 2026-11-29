@@ -11,88 +11,76 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
 /* ======================================================
-   NEXORA ADMIN — EXECUTIVE CONTROL CENTER v4.0
+   NEXORA ADMIN — OBSIDIAN MONOCHROME CONTROL CENTER v5.0
    ====================================================== */
 :root {
-  --navy-900: #020814;
-  --navy-800: #061124;
-  --navy-700: #0a1a33;
-  --navy-600: #0e2444;
-  --blue-royal: #2563eb;
-  --blue-bright: #3b82f6;
-  --blue-light: #60a5fa;
-  --aqua: #00e5ff;
-  --aqua-dim: #00b8d4;
-  --aqua-glow: rgba(0, 229, 255, 0.12);
-  --aqua-border: rgba(0, 229, 255, 0.24);
-  --purple: #7c3aed;
-  --purple-light: #a78bfa;
-  --green: #10b981;
-  --amber: #f59e0b;
-  --red: #ef4444;
-  --pink: #ec4899;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --glass-bg: rgba(10, 22, 46, 0.62);
-  --glass-border: rgba(148, 163, 184, 0.13);
-  --glass-hover: rgba(14, 30, 62, 0.85);
+  --bg-950: #020203;
+  --bg-900: #050507;
+  --bg-850: #0a0a0d;
+  --bg-800: #101014;
+  --bg-700: #18181d;
+
+  --white: #ffffff;
+  --silver: #e4e4e7;
+  --silver-dim: #a1a1aa;
+  --aqua: #ffffff;
+  --aqua-dim: #d4d4d8;
+  --aqua-glow: rgba(255, 255, 255, 0.08);
+  --aqua-border: rgba(255, 255, 255, 0.22);
+
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+
+  --text-primary: #f5f5f7;
+  --text-secondary: #9c9ca6;
+  --text-muted: #686873;
+
+  --glass-bg: rgba(12, 12, 16, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-hover: rgba(22, 22, 28, 0.92);
+  --glass-strong: rgba(255, 255, 255, 0.18);
+
   --sidebar-width: 262px;
   --header-height: 68px;
   --radius: 16px;
   --radius-sm: 10px;
   --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-  --shadow-aqua: 0 0 28px rgba(0, 229, 255, 0.12);
-  --gradient: linear-gradient(135deg, #00e5ff, #3b82f6, #7c3aed);
+  --shadow-glow: 0 0 32px rgba(255, 255, 255, 0.08);
+  --gradient: linear-gradient(90deg, rgba(255, 255, 255, 0.2), #ffffff, rgba(255, 255, 255, 0.2));
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg-950); }
 
 body {
   font-family: var(--font-body);
-  background: var(--navy-900);
+  background: var(--bg-950);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Architectural Grid */
+/* Subtle Monochrome Horizon & Vignette */
 body::before {
   content: '';
   position: fixed; inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 85% 80% at 50% 25%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 25%, #000 40%, transparent 100%);
+  background:
+    radial-gradient(ellipse 85% 45% at 55% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
   pointer-events: none; z-index: 0;
 }
 
 #admin-canvas {
   position: fixed; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 0; opacity: 0.55;
+  pointer-events: none; z-index: 0; opacity: 0.7;
 }
 
-.orb {
-  position: fixed; border-radius: 50%; filter: blur(110px);
-  pointer-events: none; z-index: 0; animation: orb-drift 22s ease-in-out infinite;
-}
-.orb-1 { width: 580px; height: 580px; background: rgba(37, 99, 235, 0.11); top: -200px; left: -100px; }
-.orb-2 { width: 420px; height: 420px; background: rgba(0, 229, 255, 0.07); bottom: 80px; right: -100px; animation-delay: -7s; }
-.orb-3 { width: 320px; height: 320px; background: rgba(124, 58, 237, 0.07); top: 45%; left: 42%; animation-delay: -14s; }
-@keyframes orb-drift {
-  0%, 100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(28px,-18px) scale(1.05); }
-  66% { transform: translate(-18px,28px) scale(0.95); }
-}
-
-h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; color: #ffffff; }
 .mono, code { font-family: var(--font-mono); }
 
 #app { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; position: relative; z-index: 1; }
@@ -102,32 +90,38 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
    ====================================================== */
 .sidebar {
   position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width);
-  background: rgba(6, 17, 36, 0.92);
+  background: rgba(7, 7, 9, 0.95);
   border-right: 1px solid var(--glass-border);
   backdrop-filter: blur(22px);
   display: flex; flex-direction: column; z-index: 50;
   transition: transform 0.3s ease;
 }
 .sidebar-logo {
-  padding: 20px 20px 18px; display: flex; align-items: center; gap: 11px;
+  padding: 19px 20px 17px; display: flex; align-items: center; gap: 11px;
   border-bottom: 1px solid var(--glass-border);
 }
-.sidebar-logo .logo-icon {
-  width: 38px; height: 38px; border-radius: 10px; overflow: hidden;
-  border: 1px solid rgba(0, 229, 255, 0.35);
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
-  flex-shrink: 0;
+.logo-emblem {
+  width: 38px; height: 38px; border-radius: 10px; padding: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 22px rgba(255, 255, 255, 0.12);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.sidebar-logo .logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo-emblem-inner {
+  width: 100%; height: 100%; border-radius: 7px;
+  background: radial-gradient(circle at 50% 35%, #232329 0%, #0d0d10 78%, #070709 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex; align-items: center; justify-content: center; color: #ffffff;
+}
 .sidebar-logo .logo-text {
-  font-family: var(--font-display); font-size: 19px; font-weight: 800;
-  background: linear-gradient(135deg, #fff 35%, var(--aqua));
+  font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.025em;
+  background: linear-gradient(180deg, #ffffff 30%, #b8b8c2 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 .sidebar-badge {
   font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--aqua); background: rgba(0, 229, 255, 0.1);
-  border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 5px; padding: 2px 7px; margin-left: auto;
+  text-transform: uppercase; color: #ffffff; background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 2px 8px; margin-left: auto;
 }
 
 .sidebar-nav { flex: 1; padding: 16px 14px; overflow-y: auto; }
@@ -142,40 +136,43 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
   color: var(--text-secondary); font-size: 13.5px; font-weight: 500;
   position: relative; margin-bottom: 2px; user-select: none; border: 1px solid transparent;
 }
-.nav-item .nav-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: 0.85; transition: var(--transition); }
-.nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); }
-.nav-item:hover .nav-icon { color: var(--aqua); opacity: 1; }
+.nav-item .nav-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: 0.8; transition: var(--transition); }
+.nav-item:hover { background: rgba(255, 255, 255, 0.045); color: #ffffff; }
+.nav-item:hover .nav-icon { color: #ffffff; opacity: 1; }
 .nav-item.active {
-  background: rgba(0, 229, 255, 0.08); color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.2); font-weight: 600;
+  background: rgba(255, 255, 255, 0.085); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22); font-weight: 600;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
+.nav-item.active .nav-icon { color: #ffffff; opacity: 1; }
 .nav-item.active::before {
-  content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
-  width: 3px; background: var(--aqua); border-radius: 0 3px 3px 0; box-shadow: 0 0 10px var(--aqua);
+  content: ''; position: absolute; left: 0; top: 22%; bottom: 22%;
+  width: 3px; background: #ffffff; border-radius: 0 3px 3px 0; box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
 }
 .nav-badge {
-  margin-left: auto; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  padding: 2px 7px; border-radius: 20px; background: rgba(0, 229, 255, 0.14);
-  color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.3); display: none;
+  margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px; background: rgba(255, 255, 255, 0.12);
+  color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.24); display: none;
 }
-.nav-badge.orange { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
-.nav-badge.pink   { background: rgba(236, 72, 153, 0.14); color: var(--pink); border-color: rgba(236, 72, 153, 0.3); }
-.nav-item.danger { color: #f87171; }
-.nav-item.danger:hover { background: rgba(239, 68, 68, 0.09); border-color: rgba(239, 68, 68, 0.18); color: var(--red); }
+.nav-badge.orange { background: rgba(251, 191, 36, 0.12); color: var(--amber); border-color: rgba(251, 191, 36, 0.3); }
+.nav-badge.silver { background: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
+.nav-item.danger { color: #fca5a5; }
+.nav-item.danger:hover { background: rgba(248, 113, 113, 0.09); border-color: rgba(248, 113, 113, 0.22); color: var(--red); }
 
 .sidebar-footer { padding: 14px; border-top: 1px solid var(--glass-border); }
 .admin-profile {
   display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-  border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.025);
+  border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border); cursor: pointer; transition: var(--transition);
 }
-.admin-profile:hover { border-color: var(--aqua-border); background: rgba(0, 229, 255, 0.05); }
+.admin-profile:hover { border-color: rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.06); }
 .avatar {
-  width: 36px; height: 36px; background: linear-gradient(135deg, var(--blue-royal), var(--aqua-dim));
+  width: 36px; height: 36px; background: #ffffff;
   border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 13px; flex-shrink: 0; color: white; font-family: var(--font-mono);
+  font-weight: 800; font-size: 13px; flex-shrink: 0; color: #050507; font-family: var(--font-mono);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
 }
 .admin-info .name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-.admin-info .role { font-size: 11px; color: var(--aqua); }
+.admin-info .role { font-size: 11px; color: var(--silver-dim); }
 
 /* ======================================================
    MAIN & TOPBAR
@@ -187,7 +184,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
 .topbar {
   position: sticky; top: 0; height: var(--header-height); width: 100%; min-width: 0;
-  background: rgba(6, 17, 36, 0.86); backdrop-filter: blur(20px);
+  background: rgba(5, 5, 7, 0.88); backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--glass-border);
   display: flex; align-items: center; padding: 0 24px; gap: 12px; z-index: 40;
 }
@@ -197,47 +194,47 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
 .page-title {
   font-size: clamp(16px, 1.5vw, 19px); font-weight: 700; flex: 1; min-width: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff;
 }
-.page-title span { color: var(--aqua); font-weight: 600; }
+.page-title span { color: var(--silver-dim); font-weight: 500; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
-  width: 36px; height: 36px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+  width: 36px; height: 36px; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: var(--transition); position: relative;
   color: var(--text-secondary); flex-shrink: 0; white-space: nowrap;
 }
-.topbar-btn:hover { border-color: var(--aqua-border); color: var(--aqua); background: var(--aqua-glow); }
+.topbar-btn:hover { border-color: var(--aqua-border); color: #ffffff; background: var(--aqua-glow); }
 .notif-dot {
   position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); display: none;
+  border-radius: 50%; background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.8); display: none;
 }
 
 .cmd-trigger {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(2, 8, 20, 0.7); border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm); padding: 7px 11px; color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+  border-radius: 999px; padding: 7px 12px; color: var(--text-secondary);
   font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit;
 }
-.cmd-trigger:hover { border-color: var(--aqua-border); color: var(--text-primary); }
+.cmd-trigger:hover { border-color: var(--aqua-border); color: #ffffff; background: rgba(255, 255, 255, 0.07); }
 .cmd-kbd {
   font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 5px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); color: var(--aqua);
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); color: var(--silver);
 }
 
 .search-bar {
-  display: flex; align-items: center; gap: 8px; background: rgba(2, 8, 20, 0.7);
-  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
-  padding: 7px 11px; transition: var(--transition); width: 175px;
+  display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border); border-radius: 999px;
+  padding: 7px 13px; transition: var(--transition); width: 175px;
 }
-.search-bar:focus-within { border-color: var(--aqua-border); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
+.search-bar:focus-within { border-color: rgba(255, 255, 255, 0.36); background: rgba(255, 255, 255, 0.06); box-shadow: var(--shadow-glow); }
 .search-bar input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 12.5px; width: 100%; font-family: inherit; }
 .search-bar input::placeholder { color: var(--text-muted); }
 
 .startup-pill {
   display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-  color: var(--green); background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 20px; padding: 5px 11px; white-space: nowrap;
+  color: var(--silver); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px; padding: 5px 11px; white-space: nowrap;
 }
 .startup-dot {
   width: 6px; height: 6px; background: var(--green); border-radius: 50%;
@@ -255,79 +252,79 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
 .card {
   background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: var(--radius); backdrop-filter: blur(14px); transition: var(--transition);
+  border-radius: var(--radius); backdrop-filter: blur(16px); transition: var(--transition);
   min-width: 0; position: relative;
 }
-.card:hover { border-color: rgba(0, 229, 255, 0.22); box-shadow: var(--shadow-aqua); }
+.card:hover { border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--shadow-glow); }
 
 /* Quick Action Strip */
 .quick-actions-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   padding: 12px 16px; margin-bottom: 22px;
-  background: rgba(6, 17, 36, 0.72); border: 1px solid var(--glass-border);
+  background: rgba(10, 10, 13, 0.88); border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
 }
 .qa-label {
   font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-  color: var(--aqua); letter-spacing: 1px; text-transform: uppercase; margin-right: 6px;
+  color: var(--silver); letter-spacing: 1px; text-transform: uppercase; margin-right: 6px;
 }
 
 /* KPI Cards */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
 .kpi-card { padding: 22px; position: relative; overflow: hidden; cursor: pointer; }
 .kpi-card::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: var(--accent, var(--aqua)); opacity: 0.65;
-  box-shadow: 0 0 12px var(--accent, var(--aqua));
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--accent, #ffffff), transparent);
+  opacity: 0.75;
 }
 .kpi-card::after {
   content: ''; position: absolute; top: -55px; right: -55px; width: 145px; height: 145px;
-  background: radial-gradient(circle, var(--accent, var(--aqua)) 0%, transparent 70%);
-  opacity: 0.06; pointer-events: none; transition: var(--transition);
+  background: radial-gradient(circle, var(--accent, #ffffff) 0%, transparent 70%);
+  opacity: 0.05; pointer-events: none; transition: var(--transition);
 }
-.kpi-card:hover { transform: translateY(-4px); border-color: rgba(0, 229, 255, 0.26); }
-.kpi-card:hover::after { opacity: 0.12; }
+.kpi-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.25); }
+.kpi-card:hover::after { opacity: 0.1; }
 .kpi-icon-box {
   width: 40px; height: 40px; border-radius: 10px; margin-bottom: 14px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--accent, var(--aqua));
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--accent, #ffffff);
 }
 .kpi-value {
   font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em;
   line-height: 1; margin-bottom: 6px;
-  background: linear-gradient(135deg, #fff, var(--accent, var(--aqua)));
+  background: linear-gradient(180deg, #ffffff 30%, #b8b8c2 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 .kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 12px; }
 .kpi-status { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
 .kpi-status::before {
   content: ''; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--accent, var(--aqua)); opacity: 0.6; flex-shrink: 0;
+  background: var(--accent, #ffffff); opacity: 0.7; flex-shrink: 0;
 }
 
-/* Section Headers & Buttons */
+/* Section Headers & Buttons (Image 1 Crisp White Pill Primary) */
 .section-header {
   display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap;
 }
 .section-header h2 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
-.section-header h2 svg { color: var(--aqua); }
+.section-header h2 svg { color: #ffffff; opacity: 0.9; }
 
 .btn {
-  padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  padding: 8.5px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
   cursor: pointer; transition: var(--transition); border: none;
   display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
 }
 .btn-primary {
-  background: linear-gradient(135deg, var(--blue-royal), #1d4ed8);
-  color: #fff; border: 1px solid rgba(59, 130, 246, 0.5);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  background: #ffffff;
+  color: #050507; border: 1px solid #ffffff;
+  box-shadow: 0 0 26px rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.55);
 }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(37, 99, 235, 0.55); border-color: rgba(0, 229, 255, 0.45); }
+.btn-primary:hover { transform: translateY(-1px); background: #f2f2f5; box-shadow: 0 0 36px rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.7); }
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.03); color: var(--text-secondary); border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.045); color: var(--text-secondary); border: 1px solid var(--glass-strong);
 }
-.btn-ghost:hover { border-color: var(--aqua-border); color: var(--aqua); background: var(--aqua-glow); }
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.36); color: #ffffff; background: rgba(255, 255, 255, 0.1); }
 
 /* Dashboard Grid */
 .dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 24px; }
@@ -343,18 +340,18 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
   background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 2px 8px; border-radius: 20px;
 }
 .kanban-empty {
-  border: 1px dashed rgba(148, 163, 184, 0.16); border-radius: var(--radius-sm);
+  border: 1px dashed rgba(255, 255, 255, 0.14); border-radius: var(--radius-sm);
   padding: 28px 14px; text-align: center; color: var(--text-muted);
-  font-size: 12px; line-height: 1.6; background: rgba(255, 255, 255, 0.01); transition: var(--transition);
+  font-size: 12px; line-height: 1.6; background: rgba(255, 255, 255, 0.015); transition: var(--transition);
 }
-.kanban-empty:hover { border-color: rgba(0, 229, 255, 0.22); color: var(--text-secondary); }
-.kanban-empty .k-empty-icon { display: flex; justify-content: center; opacity: 0.35; margin-bottom: 8px; color: var(--aqua); }
+.kanban-empty:hover { border-color: rgba(255, 255, 255, 0.25); color: var(--text-secondary); }
+.kanban-empty .k-empty-icon { display: flex; justify-content: center; opacity: 0.45; margin-bottom: 8px; color: #ffffff; }
 .kanban-list { display: flex; flex-direction: column; gap: 10px; }
 .kanban-card {
-  background: rgba(2, 8, 20, 0.65); border: 1px solid var(--glass-border);
+  background: rgba(10, 10, 13, 0.9); border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm); padding: 13px; transition: var(--transition); cursor: pointer;
 }
-.kanban-card:hover { border-color: var(--aqua-border); background: rgba(0, 229, 255, 0.05); transform: translateY(-2px); }
+.kanban-card:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); transform: translateY(-2px); }
 .kanban-card-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
 .kanban-card-meta { font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .kanban-card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
@@ -368,19 +365,22 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 .chart-empty-overlay {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 8px;
-  background: rgba(2, 8, 20, 0.6); border-radius: var(--radius-sm); backdrop-filter: blur(2px); z-index: 2;
+  background: rgba(5, 5, 7, 0.65); border-radius: var(--radius-sm); backdrop-filter: blur(2px); z-index: 2;
 }
-.chart-empty-overlay .ce-icon { opacity: 0.35; color: var(--aqua); }
+.chart-empty-overlay .ce-icon { opacity: 0.45; color: #ffffff; }
 .chart-empty-overlay .ce-text { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
 .chart-empty-overlay .ce-sub  { font-size: 12px; color: var(--text-muted); }
 
 /* Analytics Rings */
 .analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.analytics-card { padding: 18px 12px; text-align: center; position: relative; overflow: hidden; border-radius: var(--radius-sm); }
+.analytics-card {
+  padding: 18px 12px; text-align: center; position: relative; overflow: hidden; border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.09);
+}
 .ring-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto 14px; }
 .ring-wrap canvas { position: absolute; top: 0; left: 0; }
 .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-label .ring-val  { font-family: var(--font-mono); font-size: 18px; font-weight: 700; line-height: 1; }
+.ring-label .ring-val  { font-family: var(--font-mono); font-size: 18px; font-weight: 700; line-height: 1; color: #ffffff; }
 .ring-label .ring-unit { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
 .analytics-card h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
 .analytics-card p  { font-size: 12px; color: var(--text-secondary); }
@@ -390,7 +390,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 .mini-stats h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
 .mini-stat-item {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .mini-stat-item:last-child { border-bottom: none; }
 .mini-stat-info { display: flex; flex-direction: column; gap: 2px; }
@@ -407,70 +407,70 @@ thead th {
   letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted);
   border-bottom: 1px solid var(--glass-border); white-space: nowrap;
 }
-td { padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, 0.045); font-size: 13px; }
+td { padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; vertical-align: middle; }
 tr { transition: background 0.18s ease; }
-tr:hover td { background: rgba(0, 229, 255, 0.04); }
+tr:hover td { background: rgba(255, 255, 255, 0.035); }
 .nowrap { white-space: nowrap; }
 
 /* Empty State */
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; gap: 12px; }
-.empty-icon { opacity: 0.35; color: var(--aqua); animation: float 4s ease-in-out infinite; }
+.empty-icon { opacity: 0.4; color: #ffffff; animation: float 4s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .empty-title { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
-.empty-desc { font-size: 13px; color: var(--text-muted); max-width: 340px; line-height: 1.6; }
+.empty-desc { font-size: 13px; color: var(--text-muted); max-width: 360px; line-height: 1.6; }
 .empty-badge {
-  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--aqua);
-  background: rgba(0, 229, 255, 0.07); border: 1px solid var(--aqua-border);
-  border-radius: 20px; padding: 4px 13px; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--silver);
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-strong);
+  border-radius: 999px; padding: 4px 13px; text-transform: uppercase;
 }
 
 /* Badges & Action Buttons */
-.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; }
-.badge-pending, .badge-onboarding, .badge-proposal { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
-.badge-accepted, .badge-new, .badge-active, .badge-contacted { background: rgba(0, 229, 255, 0.12); color: var(--aqua); border: 1px solid rgba(0, 229, 255, 0.3); }
-.badge-inprogress, .badge-replied { background: rgba(124, 58, 237, 0.15); color: var(--purple-light); border: 1px solid rgba(124, 58, 237, 0.35); }
-.badge-completed, .badge-read, .badge-paid, .badge-converted { background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
-.badge-rejected, .badge-overdue, .badge-lost, .badge-paused { background: rgba(239, 68, 68, 0.14); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; }
+.badge-pending, .badge-onboarding, .badge-proposal, .badge-hidden { background: rgba(251, 191, 36, 0.12); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+.badge-accepted, .badge-new, .badge-active, .badge-contacted { background: rgba(255, 255, 255, 0.1); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); }
+.badge-inprogress, .badge-replied { background: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.38); }
+.badge-completed, .badge-read, .badge-paid, .badge-converted, .badge-published { background: rgba(52, 211, 153, 0.13); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.32); }
+.badge-rejected, .badge-overdue, .badge-lost, .badge-paused { background: rgba(248, 113, 113, 0.13); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); }
 
 .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn-sm {
-  padding: 6px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
   border: 1px solid transparent; cursor: pointer; transition: var(--transition); font-family: inherit;
   display: inline-flex; align-items: center; gap: 4px;
 }
-.btn-accept { background: rgba(0, 229, 255, 0.12); color: var(--aqua); border-color: rgba(0, 229, 255, 0.25); }
-.btn-accept:hover { background: rgba(0, 229, 255, 0.25); }
-.btn-reject { background: rgba(239, 68, 68, 0.12); color: var(--red); border-color: rgba(239, 68, 68, 0.25); }
-.btn-reject:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-accept { background: #ffffff; color: #050507; border-color: #ffffff; }
+.btn-accept:hover { background: #e4e4e7; box-shadow: 0 0 16px rgba(255, 255, 255, 0.25); }
+.btn-reject { background: rgba(248, 113, 113, 0.12); color: var(--red); border-color: rgba(248, 113, 113, 0.28); }
+.btn-reject:hover { background: rgba(248, 113, 113, 0.25); }
 .btn-view { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); border-color: var(--glass-border); }
-.btn-view:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--aqua-border); }
-.btn-delete { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
-.btn-delete:hover { background: rgba(239, 68, 68, 0.25); }
-.btn-complete { background: rgba(16, 185, 129, 0.14); color: var(--green); border-color: rgba(16, 185, 129, 0.28); }
-.btn-complete:hover { background: rgba(16, 185, 129, 0.28); }
+.btn-view:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; }
+.btn-delete { background: rgba(248, 113, 113, 0.1); color: #fca5a5; border-color: rgba(248, 113, 113, 0.22); }
+.btn-delete:hover { background: rgba(248, 113, 113, 0.25); color: #ffffff; }
+.btn-complete { background: rgba(52, 211, 153, 0.13); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
+.btn-complete:hover { background: rgba(52, 211, 153, 0.26); }
 
 /* Toolbar, Filter Pills & Pipeline */
 .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 18px; }
 .search-box-wrap { position: relative; flex: 1; min-width: 220px; max-width: 340px; }
 .search-box-wrap input {
-  width: 100%; padding: 9px 14px 9px 36px; font-size: 13px; border-radius: var(--radius-sm);
-  background: rgba(2, 8, 20, 0.7); border: 1px solid var(--glass-border);
+  width: 100%; padding: 9px 14px 9px 36px; font-size: 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
   color: var(--text-primary); outline: none; transition: var(--transition); font-family: inherit;
 }
-.search-box-wrap input:focus { border-color: var(--aqua-border); background: var(--aqua-glow); box-shadow: var(--shadow-aqua); }
+.search-box-wrap input:focus { border-color: rgba(255, 255, 255, 0.38); background: rgba(255, 255, 255, 0.06); box-shadow: var(--shadow-glow); }
 .search-box-wrap input::placeholder { color: var(--text-muted); }
-.search-box-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.search-box-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
 
 .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .filter-pill {
-  padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
   border: 1px solid var(--glass-border); background: var(--glass-bg);
   color: var(--text-secondary); cursor: pointer; transition: var(--transition); font-family: inherit;
 }
-.filter-pill:hover { border-color: var(--aqua-border); color: white; }
+.filter-pill:hover { border-color: rgba(255, 255, 255, 0.3); color: #ffffff; }
 .filter-pill.active {
-  background: linear-gradient(135deg, var(--blue-royal), var(--purple));
-  border-color: rgba(0, 229, 255, 0.35); color: white; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  background: #ffffff;
+  border-color: #ffffff; color: #050507; box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
 }
 
 .pipeline-card {
@@ -486,8 +486,20 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
   border-radius: var(--radius); padding: 22px; position: relative;
   overflow: hidden; transition: var(--transition); backdrop-filter: blur(12px);
 }
-.work-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gradient); }
-.work-card:hover { transform: translateY(-4px); border-color: var(--aqua-border); box-shadow: var(--shadow-aqua); }
+.work-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px; background: var(--gradient); }
+.work-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.26); box-shadow: var(--shadow-glow); }
+
+/* Custom Order Alert Banner inside Order Modal */
+.custom-order-banner {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--silver);
+  display: flex; align-items: center; gap: 8px;
+}
 
 /* Settings Form & Toggles */
 .input-wrap { position: relative; }
@@ -496,56 +508,57 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
   color: var(--text-muted); display: flex; align-items: center; pointer-events: none; transition: var(--transition);
 }
 .input-wrap input { padding-left: 40px !important; }
-.input-wrap:focus-within .input-icon { color: var(--aqua); }
+.input-wrap:focus-within .input-icon { color: #ffffff; }
 
 .toggle-row {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 13px 15px; background: rgba(2, 8, 20, 0.55); border: 1px solid var(--glass-border);
+  padding: 13px 15px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm); margin-bottom: 12px; transition: var(--transition);
 }
-.toggle-row:hover { border-color: var(--aqua-border); }
+.toggle-row:hover { border-color: rgba(255, 255, 255, 0.24); }
 .toggle-info .toggle-label { font-size: 13.5px; font-weight: 600; }
 .toggle-info .toggle-desc  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 .toggle {
-  width: 44px; height: 24px; background: rgba(255, 255, 255, 0.08);
+  width: 44px; height: 24px; background: rgba(255, 255, 255, 0.1);
   border-radius: 12px; cursor: pointer; position: relative; transition: var(--transition); flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.toggle.on { background: var(--aqua); box-shadow: 0 0 10px rgba(0, 229, 255, 0.45); }
+.toggle.on { background: #ffffff; border-color: #ffffff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
 .toggle .knob {
-  width: 18px; height: 18px; background: #fff; border-radius: 50%;
+  width: 16px; height: 16px; background: #ffffff; border-radius: 50%;
   position: absolute; top: 3px; left: 3px; transition: var(--transition);
 }
-.toggle.on .knob { left: 23px; }
+.toggle.on .knob { left: 23px; background: #050507; }
 
 /* Modals & Command Palette */
 .modal-overlay {
-  position: fixed; inset: 0; background: rgba(2, 8, 20, 0.78); backdrop-filter: blur(8px);
+  position: fixed; inset: 0; background: rgba(2, 2, 3, 0.84); backdrop-filter: blur(10px);
   z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem;
   opacity: 0; pointer-events: none; transition: var(--transition);
 }
 .modal-overlay.active { opacity: 1; pointer-events: all; }
 .modal {
-  background: var(--navy-800); border: 1px solid var(--aqua-border);
-  border-radius: 18px; padding: 28px; width: 100%; max-width: 560px;
+  background: #0c0c10; border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px; padding: 28px; width: 100%; max-width: 580px;
   transform: scale(0.94); transition: var(--transition); position: relative;
   max-height: 90vh; overflow-y: auto;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 229, 255, 0.1);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82), 0 0 42px rgba(255, 255, 255, 0.06);
 }
 .modal-overlay.active .modal { transform: scale(1); }
-.modal h3 { font-size: 16px; margin-bottom: 18px; color: var(--aqua); }
+.modal h3 { font-size: 16.5px; margin-bottom: 18px; color: #ffffff; }
 .modal-close {
   position: absolute; top: 14px; right: 14px; background: rgba(255, 255, 255, 0.08);
   border: none; color: white; width: 30px; height: 30px; border-radius: 50%;
   cursor: pointer; font-size: 13px; transition: var(--transition);
 }
-.modal-close:hover { background: rgba(239, 68, 68, 0.35); }
+.modal-close:hover { background: rgba(248, 113, 113, 0.35); }
 
 .cmd-item {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; border-radius: 9px; cursor: pointer;
   color: var(--text-primary); font-size: 13px; border: 1px solid transparent; transition: var(--transition);
 }
-.cmd-item:hover { background: rgba(0, 229, 255, 0.08); border-color: var(--aqua-border); color: var(--aqua); }
+.cmd-item:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); color: #ffffff; }
 
 .form-group { margin-bottom: 15px; }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -554,36 +567,36 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
   letter-spacing: 0.07em; margin-bottom: 6px; text-transform: uppercase;
 }
 .form-group input, .form-group textarea, .form-group select {
-  width: 100%; padding: 10px 13px; background: rgba(2, 8, 20, 0.65);
-  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  width: 100%; padding: 10px 13px; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius-sm);
   color: var(--text-primary); font-size: 13.5px; outline: none; transition: var(--transition); font-family: inherit;
 }
-.form-group select option { background: var(--navy-800); color: var(--text-primary); }
+.form-group select option { background: #101014; color: var(--text-primary); }
 .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-  border-color: var(--aqua); background: rgba(0, 229, 255, 0.04); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.055); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 .form-group textarea { resize: vertical; min-height: 80px; }
 
 /* Toast */
 .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 20000; display: flex; flex-direction: column; gap: 8px; }
 .toast {
-  background: rgba(6, 17, 36, 0.96); border: 1px solid var(--aqua-border);
-  color: white; padding: 11px 18px; border-radius: 11px; font-size: 13.5px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); animation: fade-in 0.25s ease; backdrop-filter: blur(12px);
+  background: rgba(12, 12, 16, 0.96); border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); animation: fade-in 0.25s ease; backdrop-filter: blur(12px);
 }
-.toast.success { border-color: rgba(16, 185, 129, 0.45); color: var(--green); }
-.toast.error   { border-color: rgba(239, 68, 68, 0.45); color: var(--red); }
+.toast.success { border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+.toast.error   { border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
 
-.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 49; backdrop-filter: blur(4px); }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 49; backdrop-filter: blur(4px); }
 .sidebar-overlay.show { display: block; }
 
 .spin-anim { animation: spinIcon 0.7s linear infinite; }
 @keyframes spinIcon { to { transform: rotate(360deg); } }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--navy-800); }
-::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.16); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.35); }
+::-webkit-scrollbar-track { background: var(--bg-950); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
 
 @media (max-width: 1200px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -618,9 +631,6 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
 </head>
 <body>
 
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
 <canvas id="admin-canvas"></canvas>
 
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
@@ -630,7 +640,15 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-      <div class="logo-icon"><img src="/static/images/nexora-logo.jpg" alt="Nexora Logo"/></div>
+      <div class="logo-emblem" aria-hidden="true">
+        <div class="logo-emblem-inner">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="12.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
+            <path d="M16 5C18.4 11.4 20.6 13.6 27 16C20.6 18.4 18.4 20.6 16 27C13.6 20.6 11.4 18.4 5 16C11.4 13.6 13.6 11.4 16 5Z" fill="currentColor"/>
+            <circle cx="16" cy="16" r="3" fill="#0d0d10"/>
+          </svg>
+        </div>
+      </div>
       <span class="logo-text">Nexora</span>
       <span class="sidebar-badge">CORE</span>
     </div>
@@ -651,7 +669,11 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
       </div>
       <div class="nav-item" data-section="enquiries" onclick="navTo(this,'enquiries')">
         <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
-        Enquiries <span class="nav-badge pink" id="new-badge"></span>
+        Enquiries <span class="nav-badge silver" id="new-badge"></span>
+      </div>
+      <div class="nav-item" data-section="reviews" onclick="navTo(this,'reviews')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        Client Reviews <span class="nav-badge orange" id="reviews-badge"></span>
       </div>
       <div class="nav-item" data-section="clients" onclick="navTo(this,'clients')">
         <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
@@ -718,7 +740,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           <span class="cmd-kbd">Ctrl K</span>
         </button>
         <div class="search-bar">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#686873" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="topbar-search" placeholder="Filter orders..." oninput="handleTopbarSearch(this.value)" />
         </div>
         <div class="topbar-btn" title="Notifications" onclick="jumpToNotifications()">
@@ -728,7 +750,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         <div class="topbar-btn" title="Refresh" onclick="manualRefresh()" id="refresh-btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </div>
-        <div class="topbar-btn mono" title="System Time" id="dash-time" style="width:auto;padding:0 11px;font-size:11.5px;color:var(--aqua);"></div>
+        <div class="topbar-btn mono" title="System Time" id="dash-time" style="width:auto;padding:0 11px;font-size:11.5px;color:var(--silver);"></div>
       </div>
     </header>
 
@@ -757,30 +779,31 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           <button class="btn-sm btn-view" onclick="openModal('clientModal')">+ Client</button>
           <button class="btn-sm btn-view" onclick="openModal('leadModal')">+ Lead</button>
           <button class="btn-sm btn-view" onclick="openModal('paymentModal')">+ Payment</button>
+          <button class="btn-sm btn-view" onclick="openModal('reviewModal')">+ Review</button>
           <button class="btn-sm btn-accept" style="margin-left:auto;" onclick="exportSummaryCSV()">Export CSV</button>
         </div>
 
         <!-- KPI Cards -->
         <div class="kpi-grid">
-          <div class="card kpi-card" style="--accent:#00e5ff;" onclick="navToById('clients')">
+          <div class="card kpi-card" style="--accent:#ffffff;" onclick="navToById('clients')">
             <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
             <div class="kpi-value" id="stat-clients">0</div>
             <div class="kpi-label">Total Clients</div>
             <div class="kpi-status" id="stat-clients-sub">Awaiting First Client</div>
           </div>
-          <div class="card kpi-card" style="--accent:#3b82f6;" onclick="navToById('orders')">
+          <div class="card kpi-card" style="--accent:#e4e4e7;" onclick="navToById('orders')">
             <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
             <div class="kpi-value" id="stat-total-orders">0</div>
             <div class="kpi-label">Total Orders</div>
             <div class="kpi-status" id="stat-orders-sub">Portfolio Building Phase</div>
           </div>
-          <div class="card kpi-card" style="--accent:#a78bfa;" onclick="navToById('enquiries')">
+          <div class="card kpi-card" style="--accent:#a1a1aa;" onclick="navToById('enquiries')">
             <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg></div>
             <div class="kpi-value" id="stat-leads-enq">0</div>
             <div class="kpi-label">Leads &amp; Enquiries</div>
             <div class="kpi-status" id="stat-leads-sub">No Leads Captured Yet</div>
           </div>
-          <div class="card kpi-card" style="--accent:#10b981;" onclick="navToById('payments')">
+          <div class="card kpi-card" style="--accent:#34d399;" onclick="navToById('payments')">
             <div class="kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
             <div class="kpi-value" id="stat-revenue">₹0</div>
             <div class="kpi-label">Total Revenue</div>
@@ -792,7 +815,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         <div class="pipeline-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h3 style="font-size:14px;">Order Pipeline Breakdown</h3>
-            <span class="mono" style="font-size:12px;color:var(--aqua);" id="pipeline-summary">0 orders</span>
+            <span class="mono" style="font-size:12px;color:var(--silver);" id="pipeline-summary">0 orders</span>
           </div>
           <div class="pipeline-bar" id="pipeline-bar"></div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);" id="pipeline-legend"></div>
@@ -826,7 +849,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="table-wrap">
               <table>
                 <thead><tr>
-                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Action</th>
+                  <th>Order ID</th><th>Customer</th><th>Service &amp; Quote</th><th>Status</th><th>Action</th>
                 </tr></thead>
                 <tbody id="recent-orders-tbody">
                   <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Loading...</td></tr>
@@ -841,33 +864,33 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           <div class="card" style="padding:24px;">
             <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;">Analytics Snapshot</h3>
             <div class="analytics-grid">
-              <div class="analytics-card" style="background:rgba(0,229,255,0.03);border:1px solid rgba(0,229,255,0.1);">
+              <div class="analytics-card">
                 <div class="ring-wrap">
                   <canvas id="ring1" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring1-val" style="color:var(--aqua);">—</div>
+                    <div class="ring-val" id="ring1-val">—</div>
                     <div class="ring-unit">Conv.</div>
                   </div>
                 </div>
                 <h4>Order Acceptance</h4>
                 <p id="ring1-sub">No data yet</p>
               </div>
-              <div class="analytics-card" style="background:rgba(59,130,246,0.03);border:1px solid rgba(59,130,246,0.12);">
+              <div class="analytics-card">
                 <div class="ring-wrap">
                   <canvas id="ring2" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring2-val" style="color:var(--blue-light);">—</div>
+                    <div class="ring-val" id="ring2-val">—</div>
                     <div class="ring-unit">Done</div>
                   </div>
                 </div>
                 <h4>Delivery Rate</h4>
                 <p id="ring2-sub">No data yet</p>
               </div>
-              <div class="analytics-card" style="background:rgba(167,139,250,0.03);border:1px solid rgba(167,139,250,0.12);">
+              <div class="analytics-card">
                 <div class="ring-wrap">
                   <canvas id="ring3" width="100" height="100"></canvas>
                   <div class="ring-label">
-                    <div class="ring-val" id="ring3-val" style="color:var(--purple-light);">—</div>
+                    <div class="ring-val" id="ring3-val">—</div>
                     <div class="ring-unit">Reply</div>
                   </div>
                 </div>
@@ -884,8 +907,8 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
               <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-pending" style="width:0%;background:var(--amber);"></div></div>
             </div>
             <div class="mini-stat-item">
-              <div class="mini-stat-info"><span class="ms-label">Active Work List</span><span class="ms-val" id="qs-inprogress" style="color:var(--blue-light);">0</span></div>
-              <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-inprogress" style="width:0%;background:var(--blue-light);"></div></div>
+              <div class="mini-stat-info"><span class="ms-label">Active Work List</span><span class="ms-val" id="qs-inprogress" style="color:#ffffff;">0</span></div>
+              <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-inprogress" style="width:0%;background:#ffffff;"></div></div>
             </div>
             <div class="mini-stat-item">
               <div class="mini-stat-info"><span class="ms-label">Projects Done</span><span class="ms-val" id="qs-completed" style="color:var(--green);">0</span></div>
@@ -896,8 +919,8 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
               <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-overdue" style="width:0%;background:var(--red);"></div></div>
             </div>
             <div class="mini-stat-item">
-              <div class="mini-stat-info"><span class="ms-label">New Enquiries</span><span class="ms-val" id="qs-enquiries" style="color:var(--aqua);">0</span></div>
-              <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-enquiries" style="width:0%;background:var(--aqua);"></div></div>
+              <div class="mini-stat-info"><span class="ms-label">New Enquiries</span><span class="ms-val" id="qs-enquiries" style="color:var(--silver);">0</span></div>
+              <div class="mini-bar-wrap"><div class="mini-bar" id="qsb-enquiries" style="width:0%;background:var(--silver);"></div></div>
             </div>
           </div>
         </div>
@@ -913,7 +936,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         <div class="kanban" id="dash-kanban">
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#f59e0b;"></div> Pending</div>
+              <div class="col-title"><div class="col-dot" style="color:#fbbf24;"></div> Pending</div>
               <div class="col-count" id="kc-pending">0</div>
             </div>
             <div class="kanban-list" id="kl-pending"></div>
@@ -921,7 +944,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#00e5ff;"></div> Accepted</div>
+              <div class="col-title"><div class="col-dot" style="color:#e4e4e7;"></div> Accepted</div>
               <div class="col-count" id="kc-accepted">0</div>
             </div>
             <div class="kanban-list" id="kl-accepted"></div>
@@ -929,7 +952,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#7c3aed;"></div> In Progress</div>
+              <div class="col-title"><div class="col-dot" style="color:#ffffff;"></div> In Progress</div>
               <div class="col-count" id="kc-inprogress">0</div>
             </div>
             <div class="kanban-list" id="kl-inprogress"></div>
@@ -937,7 +960,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#10b981;"></div> Completed</div>
+              <div class="col-title"><div class="col-dot" style="color:#34d399;"></div> Completed</div>
               <div class="col-count" id="kc-completed">0</div>
             </div>
             <div class="kanban-list" id="kl-completed"></div>
@@ -949,7 +972,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         <div class="card" id="dashboard-admins-card" style="padding:24px;">
           <div class="section-header" style="margin-bottom:14px;">
             <div>
-              <h3 style="font-size:16px;font-weight:700;color:var(--aqua);margin-bottom:4px;">Admin Accounts (Shared Workspace Access)</h3>
+              <h3 style="font-size:16px;font-weight:700;color:#ffffff;margin-bottom:4px;">Admin Accounts (Shared Workspace Access)</h3>
               <p style="font-size:13px;color:var(--text-secondary);">Provision or revoke admin credentials directly. Every admin shares the same live dashboard state.</p>
             </div>
             <button class="btn btn-primary" onclick="openModal('addAdminModal')">+ Add Admin</button>
@@ -991,7 +1014,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           <h2>Customer Orders</h2>
           <button class="btn btn-ghost" onclick="manualRefresh()">Refresh</button>
         </div>
-        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Accepting an order moves it to the active Work List &amp; updates the Customer Tracker immediately.</p>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Click Manage on any order to define the confirmed <strong>Final Amount (₹)</strong> (for Custom Orders &amp; quotes), set Expected Completion Date, and update status.</p>
 
         <div class="admin-toolbar">
           <div class="search-box-wrap">
@@ -1005,7 +1028,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           <div class="table-wrap">
             <table>
               <thead><tr>
-                <th>Order ID</th><th>Customer &amp; Contact</th><th>Service &amp; Budget</th>
+                <th>Order ID</th><th>Customer &amp; Contact</th><th>Service &amp; Final ₹</th>
                 <th>Status</th><th>Expected Date</th><th>Actions</th>
               </tr></thead>
               <tbody id="orders-tbody">
@@ -1028,7 +1051,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <button class="filter-pill" onclick="setWorkFilter('inprogress', this)">In Progress</button>
           </div>
         </div>
-        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Accepted &amp; in-progress builds with live countdown deadline tracking.</p>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">Accepted &amp; in-progress builds with confirmed Final Amount (₹) and live countdown deadline tracking.</p>
         <div class="work-grid" id="worklist-grid"></div>
       </div>
 
@@ -1065,6 +1088,44 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
       </div>
 
       <!-- ===================================================
+           CLIENT REVIEWS (Hidden By Default Until Approved)
+           =================================================== -->
+      <div class="section" id="section-reviews">
+        <div class="section-header">
+          <h2>Client Reviews</h2>
+          <button class="btn btn-primary" onclick="openModal('reviewModal')">+ Add Review</button>
+        </div>
+        <p style="color:var(--text-secondary);font-size:13px;margin:-10px 0 18px;">User-submitted reviews stay <strong>hidden by default</strong>. Publish verified reviews for restaurants, retail stores, clinics, startups, and institutes.</p>
+
+        <div class="admin-toolbar">
+          <div class="search-box-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="review-search" placeholder="Search reviewer, business, industry..." oninput="renderReviews()"/>
+          </div>
+          <div class="filter-pills" id="review-filters"></div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reviewer</th><th>Industry &amp; Rating</th><th>Review</th><th>Visibility</th><th>Date</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="reviews-empty">
+              <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <div class="empty-title">No Client Reviews Yet</div>
+              <div class="empty-desc">Public reviews remain hidden by default until you publish or add one here.</div>
+              <div class="empty-badge">Reviews Removed By Default</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================
            CLIENTS
            =================================================== -->
       <div class="section" id="section-clients">
@@ -1077,7 +1138,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <table>
               <thead>
                 <tr>
-                  <th>#</th><th>Institute Name</th><th>Owner</th><th>Location</th>
+                  <th>#</th><th>Business / Client Name</th><th>Owner</th><th>Location</th>
                   <th>Projects</th><th>Status</th><th>Joined</th><th>Actions</th>
                 </tr>
               </thead>
@@ -1086,7 +1147,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="empty-state" id="clients-empty">
               <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
               <div class="empty-title">No Client Data Yet</div>
-              <div class="empty-desc">Use "Add Client" above to register an onboarded client or institute.</div>
+              <div class="empty-desc">Use "Add Client" above to register an onboarded restaurant, store, clinic, startup, or institute.</div>
               <div class="empty-badge">Awaiting First Client</div>
             </div>
           </div>
@@ -1106,7 +1167,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <table>
               <thead>
                 <tr>
-                  <th>#</th><th>Institute Name</th><th>Owner Name</th><th>Phone</th>
+                  <th>#</th><th>Business / Brand Name</th><th>Owner Name</th><th>Phone</th>
                   <th>Location</th><th>Source</th><th>Status</th><th>Actions</th>
                 </tr>
               </thead>
@@ -1115,7 +1176,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="empty-state" id="leads-empty">
               <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg></div>
               <div class="empty-title">No Leads Captured Yet</div>
-              <div class="empty-desc">Leads from referrals, outreach, and campaigns appear here.</div>
+              <div class="empty-desc">Leads from restaurants, retail brands, businesses, referrals, and outreach appear here.</div>
               <div class="empty-badge">Pipeline Ready</div>
             </div>
           </div>
@@ -1133,7 +1194,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         <div class="kanban">
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#a78bfa;"></div> Design</div>
+              <div class="col-title"><div class="col-dot" style="color:#d4d4d8;"></div> Design</div>
               <div class="col-count" id="pc-design">0</div>
             </div>
             <div class="kanban-list" id="pl-design"></div>
@@ -1141,7 +1202,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#3b82f6;"></div> Development</div>
+              <div class="col-title"><div class="col-dot" style="color:#ffffff;"></div> Development</div>
               <div class="col-count" id="pc-development">0</div>
             </div>
             <div class="kanban-list" id="pl-development"></div>
@@ -1149,7 +1210,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#f59e0b;"></div> Testing</div>
+              <div class="col-title"><div class="col-dot" style="color:#fbbf24;"></div> Testing</div>
               <div class="col-count" id="pc-testing">0</div>
             </div>
             <div class="kanban-list" id="pl-testing"></div>
@@ -1157,7 +1218,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
           <div class="kanban-col">
             <div class="kanban-header">
-              <div class="col-title"><div class="col-dot" style="color:#10b981;"></div> Delivered</div>
+              <div class="col-title"><div class="col-dot" style="color:#34d399;"></div> Delivered</div>
               <div class="col-count" id="pc-delivered">0</div>
             </div>
             <div class="kanban-list" id="pl-delivered"></div>
@@ -1176,22 +1237,22 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         </div>
 
         <div class="kpi-grid" style="margin-bottom:24px;">
-          <div class="card kpi-card" style="--accent:#10b981;">
+          <div class="card kpi-card" style="--accent:#34d399;">
             <div class="kpi-value" id="pay-received">₹0</div>
             <div class="kpi-label">Total Received</div>
             <div class="kpi-status" id="pay-received-sub">No payments yet</div>
           </div>
-          <div class="card kpi-card" style="--accent:#f59e0b;">
+          <div class="card kpi-card" style="--accent:#fbbf24;">
             <div class="kpi-value" id="pay-pending">₹0</div>
             <div class="kpi-label">Pending</div>
             <div class="kpi-status" id="pay-pending-sub">No pending invoices</div>
           </div>
-          <div class="card kpi-card" style="--accent:#3b82f6;">
+          <div class="card kpi-card" style="--accent:#ffffff;">
             <div class="kpi-value" id="pay-month">₹0</div>
             <div class="kpi-label">This Month</div>
             <div class="kpi-status" id="pay-month-sub">No data yet</div>
           </div>
-          <div class="card kpi-card" style="--accent:#ef4444;">
+          <div class="card kpi-card" style="--accent:#f87171;">
             <div class="kpi-value" id="pay-overdue">₹0</div>
             <div class="kpi-label">Overdue</div>
             <div class="kpi-status" id="pay-overdue-sub">All clear</div>
@@ -1233,7 +1294,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
               <canvas id="ring-a1" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a1-val" style="color:var(--aqua);">—</div>
+                <div class="ring-val" id="ring-a1-val">—</div>
                 <div class="ring-unit">Conv.</div>
               </div>
             </div>
@@ -1244,7 +1305,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
               <canvas id="ring-a2" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a2-val" style="color:var(--blue-light);">—</div>
+                <div class="ring-val" id="ring-a2-val">—</div>
                 <div class="ring-unit">Done</div>
               </div>
             </div>
@@ -1255,7 +1316,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
             <div class="ring-wrap" style="width:116px;height:116px;margin-bottom:18px;">
               <canvas id="ring-a3" width="116" height="116"></canvas>
               <div class="ring-label">
-                <div class="ring-val" id="ring-a3-val" style="color:var(--purple-light);">—</div>
+                <div class="ring-val" id="ring-a3-val">—</div>
                 <div class="ring-unit">Reply</div>
               </div>
             </div>
@@ -1291,7 +1352,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
         </div>
         <div class="dash-row">
           <div class="card" style="padding:24px;">
-            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:var(--aqua);">Profile Settings</h3>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:#ffffff;">Profile Settings</h3>
             <div class="form-group">
               <label>Full Name</label>
               <div class="input-wrap">
@@ -1323,7 +1384,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
           </div>
 
           <div class="card" style="padding:24px;">
-            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:var(--aqua);">Notification Settings</h3>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:18px;color:#ffffff;">Notification Settings</h3>
             <div class="toggle-row">
               <div class="toggle-info">
                 <div class="toggle-label">Email Notifications</div>
@@ -1353,12 +1414,12 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
               <div class="toggle on" id="tog-leads" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
             </div>
 
-            <div style="margin-top:20px;padding:14px;background:rgba(0,229,255,0.04);border:1px dashed rgba(0,229,255,0.18);border-radius:var(--radius-sm);">
-              <div class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--aqua);text-transform:uppercase;margin-bottom:6px;">Workspace Identity</div>
+            <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.18);border-radius:var(--radius-sm);">
+              <div class="mono" style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--silver);text-transform:uppercase;margin-bottom:6px;">Workspace Identity</div>
               <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
                 Nexora Innovations Hub<br/>
                 nexorainnovationshub@gmail.com<br/>
-                <span class="mono" style="color:var(--aqua);font-size:12px;">CORE v4.0 • India</span>
+                <span class="mono" style="color:#ffffff;font-size:12px;">CORE v5.0 • Obsidian</span>
               </div>
             </div>
           </div>
@@ -1366,7 +1427,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
 
         <div class="card" style="padding:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <h3 style="font-size:15px;color:var(--aqua);margin-bottom:4px;">Admin Accounts</h3>
+            <h3 style="font-size:15px;color:#ffffff;margin-bottom:4px;">Admin Accounts</h3>
             <p style="font-size:13px;color:var(--text-secondary);">Manage administrator logins from the Overview screen.</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1384,7 +1445,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
 <div class="modal-overlay" id="cmdModal">
   <div class="modal" style="max-width:500px;padding:20px;">
     <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);margin-bottom:12px;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--aqua)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="text" id="cmd-input" placeholder="Type a command or section name..." oninput="renderCmdList(this.value)" style="background:none;border:none;outline:none;color:#fff;font-size:14px;width:100%;"/>
       <span class="cmd-kbd">ESC</span>
     </div>
@@ -1399,12 +1460,16 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
     <h3 id="modal-title">Order Details</h3>
     <div id="modal-body"></div>
 
-    <div class="form-group" style="margin-top:20px;">
-      <label>Expected Project Completion Date (shown to customer)</label>
+    <div class="form-group" style="margin-top:18px;">
+      <label for="modal-final-amount">Final Amount (₹) — Defined by Nexora Labs (shown in My Orders)</label>
+      <input type="text" id="modal-final-amount" class="mono" placeholder="e.g. ₹12,500 (Leave blank if not yet quoted)"/>
+    </div>
+    <div class="form-group">
+      <label for="modal-completion-date">Expected Project Completion Date (shown to customer)</label>
       <input type="date" id="modal-completion-date"/>
     </div>
     <div class="form-group">
-      <label>Admin Notes (shown to customer)</label>
+      <label for="modal-admin-notes">Admin Notes (shown to customer)</label>
       <textarea id="modal-admin-notes" rows="3" placeholder="Optional milestone note visible in customer portal..."></textarea>
     </div>
 
@@ -1415,7 +1480,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
       <button class="btn-sm btn-reject" onclick="updateOrderStatus('rejected')">Reject</button>
     </div>
 
-    <button class="btn btn-primary" onclick="saveOrderUpdates()" style="margin-top:16px;width:100%;justify-content:center;">Save Date &amp; Notes</button>
+    <button class="btn btn-primary" onclick="saveOrderUpdates()" style="margin-top:16px;width:100%;justify-content:center;">Save Final ₹, Date &amp; Notes</button>
   </div>
 </div>
 
@@ -1428,9 +1493,59 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
     <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-sm btn-accept" onclick="setEnquiryStatus('read')">Mark Read</button>
       <button class="btn-sm btn-view" onclick="setEnquiryStatus('replied')">Mark Replied</button>
-      <a id="enquiry-reply-mail" href="#" class="btn-sm btn-accept" style="text-decoration:none;">Reply via Email</a>
+      <a id="enquiry-reply-mail" href="#" class="btn-sm btn-view" style="text-decoration:none;">Reply via Email</a>
       <button class="btn-sm btn-delete" onclick="deleteEnquiry()">Delete</button>
     </div>
+  </div>
+</div>
+
+<!-- Add Review Modal -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+    <h3>Add Client Review</h3>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">Public reviews are hidden by default until published. Choose visibility below.</p>
+    <form onsubmit="submitAdminReview(event)">
+      <div class="form-row-2">
+        <div class="form-group"><label>Client Name *</label><input type="text" id="rv-name" required placeholder="e.g. Rohan Verma"/></div>
+        <div class="form-group"><label>Business / Role *</label><input type="text" id="rv-role" required placeholder="e.g. Owner, Spice Garden"/></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Industry</label>
+          <select id="rv-category">
+            <option value="Restaurant & Cafe">Restaurant &amp; Cafe</option>
+            <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+            <option value="Healthcare & Clinic">Healthcare &amp; Clinic</option>
+            <option value="Coaching & Education">Coaching &amp; Education</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <select id="rv-rating">
+            <option value="5">5 Stars (★★★★★)</option>
+            <option value="4">4 Stars (★★★★☆)</option>
+            <option value="3">3 Stars (★★★☆☆)</option>
+            <option value="2">2 Stars (★★☆☆☆)</option>
+            <option value="1">1 Star (★☆☆☆☆)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Order ID (optional)</label><input type="text" id="rv-order-id" class="mono" placeholder="NL-123456"/></div>
+        <div class="form-group">
+          <label>Website Visibility</label>
+          <select id="rv-visible">
+            <option value="0" selected>Hidden by Default (Pending)</option>
+            <option value="1">Publish to Website Immediately</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Review Text *</label><textarea id="rv-text" rows="3" required placeholder="Client experience with Nexora Labs..."></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Review</button>
+    </form>
   </div>
 </div>
 
@@ -1440,7 +1555,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
     <button class="modal-close" onclick="closeModal('clientModal')">✕</button>
     <h3>Add New Client</h3>
     <form onsubmit="submitClient(event)">
-      <div class="form-group"><label>Institute / Company Name *</label><input type="text" id="cl-institute" required placeholder="e.g. Apex Academy"/></div>
+      <div class="form-group"><label>Business / Brand / Institute Name *</label><input type="text" id="cl-institute" required placeholder="e.g. Urban Bistro / Apex Studio"/></div>
       <div class="form-row-2">
         <div class="form-group"><label>Owner Name *</label><input type="text" id="cl-owner" required placeholder="e.g. Rahul Sharma"/></div>
         <div class="form-group"><label>Location</label><input type="text" id="cl-location" placeholder="e.g. Delhi, India"/></div>
@@ -1468,7 +1583,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
     <button class="modal-close" onclick="closeModal('leadModal')">✕</button>
     <h3>Add New Lead</h3>
     <form onsubmit="submitLead(event)">
-      <div class="form-group"><label>Institute / Business Name *</label><input type="text" id="ld-institute" required placeholder="e.g. Bright Future Coaching"/></div>
+      <div class="form-group"><label>Business / Brand Name *</label><input type="text" id="ld-institute" required placeholder="e.g. Spice Garden Restaurant / Retail Brand"/></div>
       <div class="form-row-2">
         <div class="form-group"><label>Owner Name *</label><input type="text" id="ld-owner" required placeholder="Owner name"/></div>
         <div class="form-group"><label>Phone *</label><input type="tel" id="ld-phone" required placeholder="+91 XXXXX XXXXX"/></div>
@@ -1495,10 +1610,19 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
     <button class="modal-close" onclick="closeModal('projectModal')">✕</button>
     <h3>New Project</h3>
     <form onsubmit="submitProject(event)">
-      <div class="form-group"><label>Project Title *</label><input type="text" id="pr-title" required placeholder="e.g. Coaching Portal & LMS"/></div>
+      <div class="form-group"><label>Project Title *</label><input type="text" id="pr-title" required placeholder="e.g. Restaurant Ordering Website / Store"/></div>
       <div class="form-row-2">
-        <div class="form-group"><label>Client Name *</label><input type="text" id="pr-client" required placeholder="Client or institute"/></div>
-        <div class="form-group"><label>Service</label><input type="text" id="pr-service" value="Web Development"/></div>
+        <div class="form-group"><label>Client Name *</label><input type="text" id="pr-client" required placeholder="Client, restaurant, or brand"/></div>
+        <div class="form-group">
+          <label>Service</label>
+          <select id="pr-service">
+            <option value="Web Development">Web Development (From ₹7,999)</option>
+            <option value="UI/UX Design">UI/UX Design (From ₹5,999)</option>
+            <option value="Graphic Design">Graphic Design (From ₹4,999)</option>
+            <option value="Custom Solution">Custom Solution (Final ₹)</option>
+            <option value="AI & Automation">AI &amp; Automation (Coming Soon)</option>
+          </select>
+        </div>
       </div>
       <div class="form-row-2">
         <div class="form-group">
@@ -1525,7 +1649,7 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
       </div>
       <div class="form-row-2">
         <div class="form-group"><label>Project</label><input type="text" id="py-project" placeholder="Project name"/></div>
-        <div class="form-group"><label>Amount (₹) *</label><input type="number" id="py-amount" required min="1" step="0.01" placeholder="15000"/></div>
+        <div class="form-group"><label>Amount (₹) *</label><input type="number" id="py-amount" required min="1" step="0.01" placeholder="7999"/></div>
       </div>
       <div class="form-row-2">
         <div class="form-group"><label>Payment Date</label><input type="date" id="py-date"/></div>
@@ -1561,38 +1685,63 @@ tr:hover td { background: rgba(0, 229, 255, 0.04); }
 
 <script>
 /* ======================================================
-   BACKGROUND NEURAL CANVAS
+   OBSIDIAN MONOCHROME HORIZON & STREAK CANVAS (Image 1)
    ====================================================== */
 (function () {
   const c = document.getElementById('admin-canvas');
   if (!c) return;
   const ctx = c.getContext('2d');
   let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
-  const pts = Array.from({ length: 36 }, () => ({
+  const streaks = Array.from({ length: 14 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H * 0.7,
+    len: 35 + Math.random() * 60,
+    speed: 18 + Math.random() * 32,
+    alpha: 0.08 + Math.random() * 0.2
+  }));
+  const pts = Array.from({ length: 30 }, () => ({
     x: Math.random() * W, y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.4 + 0.9
+    vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22, r: Math.random() * 1.2 + 0.6
   }));
   window.addEventListener('resize', () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; });
-  function loop() {
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
     ctx.clearRect(0, 0, W, H);
+
+    for (const s of streaks) {
+      s.y += s.speed * dt;
+      if (s.y - s.len > H * 0.72) { s.y = -10; s.x = Math.random() * W; }
+      const g = ctx.createLinearGradient(s.x, s.y - s.len, s.x, s.y);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(1, `rgba(255,255,255,${s.alpha})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y - s.len);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+    }
+
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > W) p.vx *= -1;
       if (p.y < 0 || p.y > H) p.vy *= -1;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,229,255,0.35)'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
       for (let j = i + 1; j < pts.length; j++) {
         const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
         if (d < 120) {
-          ctx.strokeStyle = `rgba(0,229,255,${(1 - d / 120) * 0.12})`;
-          ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${(1 - d / 120) * 0.08})`;
+          ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
         }
       }
     }
     requestAnimationFrame(loop);
   }
-  loop();
+  requestAnimationFrame(loop);
 })();
 
 /* ======================================================
@@ -1603,12 +1752,14 @@ const CMD_ACTIONS = [
   { label: 'Go to All Orders', tag: 'NAV', fn: () => navToById('orders') },
   { label: 'Go to Active Work List', tag: 'NAV', fn: () => navToById('worklist') },
   { label: 'Go to Enquiries', tag: 'NAV', fn: () => navToById('enquiries') },
+  { label: 'Go to Client Reviews', tag: 'NAV', fn: () => navToById('reviews') },
   { label: 'Go to Clients', tag: 'NAV', fn: () => navToById('clients') },
   { label: 'Go to Leads Pipeline', tag: 'NAV', fn: () => navToById('leads') },
   { label: 'Go to Projects Kanban', tag: 'NAV', fn: () => navToById('projects') },
   { label: 'Go to Payments & Invoices', tag: 'NAV', fn: () => navToById('payments') },
   { label: 'Go to Analytics & Charts', tag: 'NAV', fn: () => navToById('analytics') },
   { label: 'Go to System Settings', tag: 'NAV', fn: () => navToById('settings') },
+  { label: 'Action: Add Client Review', tag: 'MODAL', fn: () => openModal('reviewModal') },
   { label: 'Action: Add New Client', tag: 'MODAL', fn: () => openModal('clientModal') },
   { label: 'Action: Add New Lead', tag: 'MODAL', fn: () => openModal('leadModal') },
   { label: 'Action: Create New Project', tag: 'MODAL', fn: () => openModal('projectModal') },
@@ -1631,7 +1782,7 @@ function renderCmdList(q) {
   const list = document.getElementById('cmd-list');
   const term = q.trim().toLowerCase();
   const matches = CMD_ACTIONS.filter(a => !term || a.label.toLowerCase().includes(term) || a.tag.toLowerCase().includes(term));
-  list.innerHTML = matches.map((a, idx) => `
+  list.innerHTML = matches.map((a) => `
     <div class="cmd-item" onclick="runCmdAction(${CMD_ACTIONS.indexOf(a)})">
       <span>${esc(a.label)}</span>
       <span class="cmd-kbd">${esc(a.tag)}</span>
@@ -1656,9 +1807,9 @@ document.addEventListener('keydown', (e) => {
 /* ======================================================
    STATE & HELPERS
    ====================================================== */
-let allOrders = [], allEnquiries = [], allClients = [], allLeads = [], allProjects = [], allPayments = [], allAdmins = [];
+let allOrders = [], allEnquiries = [], allReviews = [], allClients = [], allLeads = [], allProjects = [], allPayments = [], allAdmins = [];
 let currentOrderId = null, currentEnquiryId = null;
-let orderFilter = 'all', enquiryFilter = 'all', workFilter = 'all';
+let orderFilter = 'all', enquiryFilter = 'all', workFilter = 'all', reviewFilter = 'all';
 let revenueChart = null, analyticsChart = null;
 
 function esc(str) {
@@ -1669,6 +1820,16 @@ function esc(str) {
 
 function formatINR(num) {
   return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+
+function formatAmountDisplay(val) {
+  const clean = String(val || '').trim();
+  if (!clean) return '';
+  return clean.startsWith('₹') || /^rs\.?/i.test(clean) ? clean : '₹' + clean;
+}
+
+function isCustomOrder(o) {
+  return (o.service || '').toLowerCase().includes('custom') || (o.budget || '').toLowerCase().includes('custom');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1703,6 +1864,7 @@ const pageTitles = {
   orders:    ['Orders',    'All Orders'],
   worklist:  ['Work List', 'Active Projects'],
   enquiries: ['Enquiries', 'Messages'],
+  reviews:   ['Reviews',   'Client Feedback'],
   clients:   ['Clients',   'All Clients'],
   leads:     ['Leads',     'Pipeline'],
   projects:  ['Projects',  'Kanban Board'],
@@ -1741,6 +1903,9 @@ function handleTopbarSearch(val) {
   if (activeSec === 'section-enquiries') {
     document.getElementById('enquiry-search').value = val;
     renderEnquiries();
+  } else if (activeSec === 'section-reviews') {
+    document.getElementById('review-search').value = val;
+    renderReviews();
   } else {
     document.getElementById('order-search').value = val;
     renderOrders();
@@ -1753,6 +1918,7 @@ function handleTopbarSearch(val) {
 function jumpToNotifications() {
   const pending = allOrders.filter(o => o.status === 'pending').length;
   const newEnq = allEnquiries.filter(e => e.status === 'new').length;
+  const pendingReviews = allReviews.filter(r => !Number(r.is_visible)).length;
   if (pending > 0) {
     jumpOrdersFilter('pending');
     showToast(`${pending} pending order(s) awaiting approval`);
@@ -1762,6 +1928,12 @@ function jumpToNotifications() {
     renderEnquiryFilterPills();
     renderEnquiries();
     showToast(`${newEnq} unread enquiry(s)`);
+  } else if (pendingReviews > 0) {
+    reviewFilter = 'hidden';
+    navToById('reviews');
+    renderReviewFilterPills();
+    renderReviews();
+    showToast(`${pendingReviews} review(s) pending approval`);
   } else {
     showToast('All caught up! No pending notifications.');
   }
@@ -1791,9 +1963,10 @@ async function fetchJson(url) {
 }
 
 async function loadAll() {
-  const [orders, enquiries, clients, leads, projects, payments, settings, admins] = await Promise.all([
+  const [orders, enquiries, reviews, clients, leads, projects, payments, settings, admins] = await Promise.all([
     fetchJson('/api/admin/orders'),
     fetchJson('/api/admin/enquiries'),
+    fetchJson('/api/admin/reviews'),
     fetchJson('/api/admin/clients'),
     fetchJson('/api/admin/leads'),
     fetchJson('/api/admin/projects'),
@@ -1805,6 +1978,7 @@ async function loadAll() {
 
   allOrders    = orders;
   allEnquiries = enquiries || [];
+  allReviews   = reviews || [];
   allClients   = clients || [];
   allLeads     = leads || [];
   allProjects  = projects || [];
@@ -1818,6 +1992,8 @@ async function loadAll() {
   renderWorkList();
   renderEnquiryFilterPills();
   renderEnquiries();
+  renderReviewFilterPills();
+  renderReviews();
   renderClients();
   renderLeads();
   renderProjectsBoard();
@@ -1840,6 +2016,7 @@ function updateDashboard() {
   };
   const activeCount = counts.accepted + counts.inprogress;
   const newEnqCount = allEnquiries.filter(e => e.status === 'new').length;
+  const pendingReviewCount = allReviews.filter(r => !Number(r.is_visible)).length;
   const totalLeadsAndEnq = allLeads.length + allEnquiries.length;
   const paidRevenue = allPayments.filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount || 0), 0);
 
@@ -1858,10 +2035,12 @@ function updateDashboard() {
   const pb = document.getElementById('pending-badge');
   const ab = document.getElementById('active-badge');
   const nb = document.getElementById('new-badge');
+  const rb = document.getElementById('reviews-badge');
   pb.textContent = counts.pending; pb.style.display = counts.pending ? 'inline-block' : 'none';
   ab.textContent = activeCount;    ab.style.display = activeCount ? 'inline-block' : 'none';
   nb.textContent = newEnqCount;    nb.style.display = newEnqCount ? 'inline-block' : 'none';
-  document.getElementById('notif-dot').style.display = (counts.pending + newEnqCount) > 0 ? 'block' : 'none';
+  if (rb) { rb.textContent = pendingReviewCount; rb.style.display = pendingReviewCount ? 'inline-block' : 'none'; }
+  document.getElementById('notif-dot').style.display = (counts.pending + newEnqCount + pendingReviewCount) > 0 ? 'block' : 'none';
 
   const total = allOrders.length || 1;
   document.getElementById('qs-pending').textContent = counts.pending;
@@ -1883,16 +2062,20 @@ function updateDashboard() {
     const emptyEl = document.getElementById('ke-' + st);
     if (items.length) {
       emptyEl.style.display = 'none';
-      listEl.innerHTML = items.slice(0, 4).map(o => `
-        <div class="kanban-card" onclick="openOrderModal(${o.id})">
-          <div class="kanban-card-title">${esc(o.name)}</div>
-          <div class="kanban-card-meta">
-            <span class="mono" style="color:var(--aqua);">${esc(o.order_id)}</span>
-            <span>${esc(o.service)}</span>
+      listEl.innerHTML = items.slice(0, 4).map(o => {
+        const finalAmt = formatAmountDisplay(o.final_amount);
+        return `
+          <div class="kanban-card" onclick="openOrderModal(${o.id})">
+            <div class="kanban-card-title">${esc(o.name)}</div>
+            <div class="kanban-card-meta">
+              <span class="mono" style="color:#ffffff;">${esc(o.order_id)}</span>
+              <span>${esc(o.service)}</span>
+            </div>
+            ${finalAmt ? `<div class="mono" style="font-size:11px;color:var(--green);margin-top:5px;">Final: ${esc(finalAmt)}</div>` : (isCustomOrder(o) ? `<div class="mono" style="font-size:11px;color:var(--amber);margin-top:5px;">Set Final ₹ Quote</div>` : '')}
+            ${o.expected_completion_date ? `<div class="mono" style="font-size:11px;color:var(--silver-dim);margin-top:4px;">ETA ${esc(o.expected_completion_date)}</div>` : ''}
           </div>
-          ${o.expected_completion_date ? `<div class="mono" style="font-size:11px;color:var(--green);margin-top:6px;">ETA ${esc(o.expected_completion_date)}</div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     } else {
       listEl.innerHTML = '';
       emptyEl.style.display = 'block';
@@ -1900,10 +2083,10 @@ function updateDashboard() {
   });
 
   const segs = [
-    { key: 'pending', label: 'Pending', color: '#f59e0b', count: counts.pending },
-    { key: 'accepted', label: 'Accepted', color: '#00e5ff', count: counts.accepted },
-    { key: 'inprogress', label: 'In Progress', color: '#7c3aed', count: counts.inprogress },
-    { key: 'completed', label: 'Completed', color: '#10b981', count: counts.completed },
+    { key: 'pending', label: 'Pending', color: '#fbbf24', count: counts.pending },
+    { key: 'accepted', label: 'Accepted', color: '#a1a1aa', count: counts.accepted },
+    { key: 'inprogress', label: 'In Progress', color: '#ffffff', count: counts.inprogress },
+    { key: 'completed', label: 'Completed', color: '#34d399', count: counts.completed },
   ];
   document.getElementById('pipeline-summary').textContent = `${allOrders.length} total orders`;
   document.getElementById('pipeline-bar').innerHTML = allOrders.length
@@ -1915,24 +2098,30 @@ function updateDashboard() {
 
   const tbody = document.getElementById('recent-orders-tbody');
   const recent = allOrders.slice(0, 5);
-  tbody.innerHTML = recent.length ? recent.map(o => `
-    <tr>
-      <td class="nowrap"><code style="color:var(--aqua);font-weight:700;">${esc(o.order_id)}</code></td>
-      <td><div style="font-weight:600">${esc(o.name)}</div><div style="color:var(--text-muted);font-size:12px;">${esc(o.phone)}</div></td>
-      <td>${esc(o.service)}</td>
-      <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
-      <td class="nowrap"><button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button></td>
-    </tr>
-  `).join('') : '<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">No orders yet</td></tr>';
+  tbody.innerHTML = recent.length ? recent.map(o => {
+    const finalAmt = formatAmountDisplay(o.final_amount);
+    return `
+      <tr>
+        <td class="nowrap"><code style="color:#ffffff;font-weight:700;">${esc(o.order_id)}</code></td>
+        <td><div style="font-weight:600">${esc(o.name)}</div><div style="color:var(--text-muted);font-size:12px;">${esc(o.phone)}</div></td>
+        <td>
+          <div>${esc(o.service)}</div>
+          ${finalAmt ? `<div class="mono" style="font-size:11px;color:var(--green);">Final: ${esc(finalAmt)}</div>` : (isCustomOrder(o) ? `<div class="mono" style="font-size:11px;color:var(--amber);">Custom: Set Final ₹</div>` : '')}
+        </td>
+        <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
+        <td class="nowrap"><button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button></td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">No orders yet</td></tr>';
 
   const acceptPct   = allOrders.length ? Math.round(((counts.accepted + counts.inprogress + counts.completed) / allOrders.length) * 100) : null;
   const completePct = allOrders.length ? Math.round((counts.completed / allOrders.length) * 100) : null;
   const repliedCnt  = allEnquiries.filter(e => e.status !== 'new').length;
   const replyPct    = allEnquiries.length ? Math.round((repliedCnt / allEnquiries.length) * 100) : null;
 
-  updateRingDisplay('ring1', 'ring1-val', 'ring1-sub', acceptPct, '#00e5ff', allOrders.length ? `${counts.accepted + counts.inprogress + counts.completed}/${allOrders.length} accepted` : 'No data yet');
-  updateRingDisplay('ring2', 'ring2-val', 'ring2-sub', completePct, '#3b82f6', allOrders.length ? `${counts.completed}/${allOrders.length} completed` : 'No data yet');
-  updateRingDisplay('ring3', 'ring3-val', 'ring3-sub', replyPct, '#a78bfa', allEnquiries.length ? `${repliedCnt}/${allEnquiries.length} handled` : 'No data yet');
+  updateRingDisplay('ring1', 'ring1-val', 'ring1-sub', acceptPct, '#ffffff', allOrders.length ? `${counts.accepted + counts.inprogress + counts.completed}/${allOrders.length} accepted` : 'No data yet');
+  updateRingDisplay('ring2', 'ring2-val', 'ring2-sub', completePct, '#d4d4d8', allOrders.length ? `${counts.completed}/${allOrders.length} completed` : 'No data yet');
+  updateRingDisplay('ring3', 'ring3-val', 'ring3-sub', replyPct, '#a1a1aa', allEnquiries.length ? `${repliedCnt}/${allEnquiries.length} handled` : 'No data yet');
 
   renderRevenueLineChart();
 }
@@ -1960,32 +2149,40 @@ function renderOrders() {
   const q = (document.getElementById('order-search')?.value || '').trim().toLowerCase();
   const filtered = allOrders.filter(o => {
     const matchStatus = orderFilter === 'all' || o.status === orderFilter;
-    const matchQuery = !q || [o.order_id, o.name, o.email, o.phone, o.service].some(v => (v || '').toLowerCase().includes(q));
+    const matchQuery = !q || [o.order_id, o.name, o.email, o.phone, o.service, o.final_amount].some(v => (v || '').toLowerCase().includes(q));
     return matchStatus && matchQuery;
   });
 
-  tbody.innerHTML = filtered.length ? filtered.map(o => `
-    <tr>
-      <td class="nowrap"><code style="color:var(--aqua);font-weight:700;">${esc(o.order_id)}</code></td>
-      <td>
-        <div style="font-weight:600;color:white;">${esc(o.name)}</div>
-        <div style="color:var(--text-muted);font-size:12px;">${esc(o.email)} • ${esc(o.phone)}</div>
-      </td>
-      <td>
-        <div style="font-weight:500;">${esc(o.service)}</div>
-        <div style="color:var(--text-muted);font-size:12px;">${esc(o.budget)}</div>
-      </td>
-      <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
-      <td class="nowrap mono" style="font-size:12px;">${o.expected_completion_date ? esc(o.expected_completion_date) : '<span style="color:var(--text-muted)">Not set</span>'}</td>
-      <td class="nowrap">
-        <div class="action-btns">
-          <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
-          ${o.status === 'pending' ? `<button class="btn-sm btn-accept" onclick="openOrderModal(${o.id}, true)">Accept</button>` : ''}
-          <button class="btn-sm btn-delete" onclick="deleteOrder(${o.id})" title="Delete">Delete</button>
-        </div>
-      </td>
-    </tr>
-  `).join('') : '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">No matching orders found</td></tr>';
+  tbody.innerHTML = filtered.length ? filtered.map(o => {
+    const finalAmt = formatAmountDisplay(o.final_amount);
+    const quoteMeta = finalAmt
+      ? `<div class="mono" style="color:var(--green);font-size:11.5px;margin-top:2px;">Final ₹: ${esc(finalAmt)}</div>`
+      : (isCustomOrder(o)
+          ? `<div class="mono" style="color:var(--amber);font-size:11.5px;margin-top:2px;">Custom • Define Final ₹</div>`
+          : `<div style="color:var(--text-muted);font-size:12px;">${esc(o.budget)}</div>`);
+    return `
+      <tr>
+        <td class="nowrap"><code style="color:#ffffff;font-weight:700;">${esc(o.order_id)}</code></td>
+        <td>
+          <div style="font-weight:600;color:white;">${esc(o.name)}</div>
+          <div style="color:var(--text-muted);font-size:12px;">${esc(o.email)} • ${esc(o.phone)}</div>
+        </td>
+        <td>
+          <div style="font-weight:500;">${esc(o.service)}</div>
+          ${quoteMeta}
+        </td>
+        <td class="nowrap"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></td>
+        <td class="nowrap mono" style="font-size:12px;">${o.expected_completion_date ? esc(o.expected_completion_date) : '<span style="color:var(--text-muted)">Not set</span>'}</td>
+        <td class="nowrap">
+          <div class="action-btns">
+            <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
+            ${o.status === 'pending' ? `<button class="btn-sm btn-accept" onclick="openOrderModal(${o.id}, true)">Accept</button>` : ''}
+            <button class="btn-sm btn-delete" onclick="deleteOrder(${o.id})" title="Delete">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">No matching orders found</td></tr>';
 }
 
 /* ======================================================
@@ -2020,7 +2217,7 @@ function renderEnquiries() {
         <div style="color:var(--text-muted);font-size:12px;">${esc(e.subject || 'No subject')}</div>
       </td>
       <td>
-        <div><a href="mailto:${esc(e.email)}" style="color:var(--aqua);text-decoration:none;">${esc(e.email)}</a></div>
+        <div><a href="mailto:${esc(e.email)}" style="color:#ffffff;text-decoration:none;">${esc(e.email)}</a></div>
         <div style="font-size:12px;"><a href="tel:${esc(e.phone)}" style="color:var(--text-muted);text-decoration:none;">${esc(e.phone)}</a></div>
       </td>
       <td>${esc(e.service)}</td>
@@ -2037,6 +2234,110 @@ function renderEnquiries() {
 }
 
 /* ======================================================
+   CLIENT REVIEWS TAB (Hidden By Default Until Approved)
+   ====================================================== */
+function renderReviewFilterPills() {
+  const filters = [
+    { key: 'all', label: 'All', count: allReviews.length },
+    { key: 'hidden', label: 'Pending / Hidden', count: allReviews.filter(r => !Number(r.is_visible)).length },
+    { key: 'published', label: 'Published', count: allReviews.filter(r => Number(r.is_visible)).length },
+  ];
+  const el = document.getElementById('review-filters');
+  if (el) {
+    el.innerHTML = filters.map(f =>
+      `<button class="filter-pill ${reviewFilter === f.key ? 'active' : ''}" onclick="setReviewFilter('${f.key}')">${f.label} (${f.count})</button>`
+    ).join('');
+  }
+}
+
+function setReviewFilter(status) { reviewFilter = status; renderReviewFilterPills(); renderReviews(); }
+
+function renderReviews() {
+  const tbody = document.getElementById('reviews-tbody');
+  const empty = document.getElementById('reviews-empty');
+  if (!tbody || !empty) return;
+  const q = (document.getElementById('review-search')?.value || '').trim().toLowerCase();
+  const filtered = allReviews.filter(r => {
+    const visible = Boolean(Number(r.is_visible));
+    const matchStatus = reviewFilter === 'all' || (reviewFilter === 'published' ? visible : !visible);
+    const matchQuery = !q || [r.name, r.business_role, r.category, r.review_text, r.order_id].some(v => (v || '').toLowerCase().includes(q));
+    return matchStatus && matchQuery;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'flex';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map(r => {
+    const visible = Boolean(Number(r.is_visible));
+    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) + '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:600;color:#fff;">${esc(r.name)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${esc(r.business_role)}</div>
+          ${r.order_id ? `<div class="mono" style="font-size:11px;color:var(--silver);margin-top:2px;">Order #${esc(r.order_id)}</div>` : ''}
+        </td>
+        <td>
+          <div style="font-size:12.5px;color:#fff;">${esc(r.category || 'Business')}</div>
+          <div style="color:#ffffff;font-size:12px;letter-spacing:1.5px;">${stars}</div>
+        </td>
+        <td style="max-width:300px;color:var(--text-secondary);font-size:12.5px;line-height:1.5;">"${esc(r.review_text)}"</td>
+        <td class="nowrap">
+          <span class="badge ${visible ? 'badge-published' : 'badge-hidden'}">${visible ? 'PUBLISHED' : 'HIDDEN (DEFAULT)'}</span>
+        </td>
+        <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(r.created_at)}</td>
+        <td class="nowrap">
+          <div class="action-btns">
+            ${visible
+              ? `<button class="btn-sm btn-view" onclick="toggleReviewVisibility(${r.id}, false)">Hide</button>`
+              : `<button class="btn-sm btn-accept" onclick="toggleReviewVisibility(${r.id}, true)">Publish</button>`}
+            <button class="btn-sm btn-delete" onclick="deleteReview(${r.id})">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function submitAdminReview(e) {
+  e.preventDefault();
+  const res = await fetch('/api/admin/reviews', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: document.getElementById('rv-name').value.trim(),
+      business_role: document.getElementById('rv-role').value.trim(),
+      category: document.getElementById('rv-category').value,
+      rating: Number(document.getElementById('rv-rating').value || 5),
+      order_id: document.getElementById('rv-order-id').value.trim().toUpperCase(),
+      is_visible: document.getElementById('rv-visible').value === '1',
+      review_text: document.getElementById('rv-text').value.trim(),
+    })
+  });
+  const json = await res.json();
+  if (!json.success) { showToast(json.message || 'Failed to save review', 'error'); return; }
+  e.target.reset(); closeModal('reviewModal'); await loadAll();
+  showToast('Review saved!');
+}
+
+async function toggleReviewVisibility(id, makeVisible) {
+  await fetch(`/api/admin/review/${id}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_visible: makeVisible })
+  });
+  await loadAll();
+  showToast(makeVisible ? 'Review published on website!' : 'Review hidden from website');
+}
+
+async function deleteReview(id) {
+  if (!confirm('Delete this review permanently?')) return;
+  await fetch(`/api/admin/review/${id}`, { method: 'DELETE' });
+  await loadAll(); showToast('Review deleted', 'error');
+}
+
+/* ======================================================
    WORK LIST TAB
    ====================================================== */
 function setWorkFilter(status, btn) {
@@ -2050,9 +2351,9 @@ function getDaysRemainingBadge(dateStr) {
   if (!dateStr) return '<p style="color:var(--amber);font-size:12px;margin-top:12px;">Expected completion date not set</p>';
   const diff = Math.ceil((new Date(dateStr) - new Date().setHours(0,0,0,0)) / 86400000);
   const note = diff > 0 ? `${diff} day${diff === 1 ? '' : 's'} left` : diff === 0 ? 'Due today' : `${Math.abs(diff)} day(s) overdue`;
-  return `<div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:9px;padding:9px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+  return `<div style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.22);border-radius:9px;padding:9px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
     <span class="mono" style="color:var(--green);font-size:12px;font-weight:600;">ETA ${esc(dateStr)}</span>
-    <span class="mono" style="font-size:11px;color:${diff < 0 ? 'var(--red)' : 'var(--aqua)'};font-weight:700;">${note}</span>
+    <span class="mono" style="font-size:11px;color:${diff < 0 ? 'var(--red)' : '#ffffff'};font-weight:700;">${note}</span>
   </div>`;
 }
 
@@ -2061,23 +2362,27 @@ function renderWorkList() {
   let active = allOrders.filter(o => ['accepted', 'inprogress'].includes(o.status));
   if (workFilter !== 'all') active = active.filter(o => o.status === workFilter);
 
-  grid.innerHTML = active.length ? active.map(o => `
-    <div class="work-card">
-      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px;">
-        <code style="color:var(--aqua);font-size:13.5px;font-weight:700;">${esc(o.order_id)}</code>
-        <span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span>
+  grid.innerHTML = active.length ? active.map(o => {
+    const finalAmt = formatAmountDisplay(o.final_amount);
+    return `
+      <div class="work-card">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px;">
+          <code style="color:#ffffff;font-size:13.5px;font-weight:700;">${esc(o.order_id)}</code>
+          <span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span>
+        </div>
+        <h4 style="font-size:16px;margin-bottom:4px;color:white;">${esc(o.name)}</h4>
+        <p style="color:var(--text-secondary);font-size:13px;margin-bottom:6px;">${esc(o.service)} • ${esc(o.phone)}</p>
+        ${finalAmt ? `<p class="mono" style="font-size:12px;color:var(--green);margin-bottom:6px;">Final Amount: ${esc(finalAmt)}</p>` : (isCustomOrder(o) ? `<p class="mono" style="font-size:12px;color:var(--amber);margin-bottom:6px;">Custom Order • Final ₹ Pending</p>` : '')}
+        <p style="color:var(--text-muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(o.project_details)}</p>
+        ${getDaysRemainingBadge(o.expected_completion_date)}
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
+          ${o.status === 'accepted' ? `<button class="btn-sm btn-accept" onclick="quickSetStatus(${o.id}, 'inprogress')">Start Work</button>` : ''}
+          <button class="btn-sm btn-complete" onclick="quickSetStatus(${o.id}, 'completed')">Complete</button>
+        </div>
       </div>
-      <h4 style="font-size:16px;margin-bottom:4px;color:white;">${esc(o.name)}</h4>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:6px;">${esc(o.service)} • ${esc(o.phone)}</p>
-      <p style="color:var(--text-muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(o.project_details)}</p>
-      ${getDaysRemainingBadge(o.expected_completion_date)}
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-sm btn-view" onclick="openOrderModal(${o.id})">Manage</button>
-        ${o.status === 'accepted' ? `<button class="btn-sm btn-accept" onclick="quickSetStatus(${o.id}, 'inprogress')">Start Work</button>` : ''}
-        <button class="btn-sm btn-complete" onclick="quickSetStatus(${o.id}, 'completed')">Complete</button>
-      </div>
-    </div>
-  `).join('') : '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-title">No active work items</div><div class="empty-desc">Accept a customer order to schedule it into the active Work List.</div></div>';
+    `;
+  }).join('') : '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-title">No active work items</div><div class="empty-desc">Accept a customer order to schedule it into the active Work List.</div></div>';
 }
 
 /* ======================================================
@@ -2094,7 +2399,7 @@ function renderClients() {
       <td><div style="font-weight:600;color:#fff;">${esc(c.institute_name)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(c.email)}</div></td>
       <td><div>${esc(c.owner_name)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(c.phone)}</div></td>
       <td>${esc(c.location || '—')}</td>
-      <td><b class="mono" style="color:var(--aqua);">${c.projects_count}</b></td>
+      <td><b class="mono" style="color:#ffffff;">${c.projects_count}</b></td>
       <td><span class="badge badge-${esc(c.status)}">${esc(c.status).toUpperCase()}</span></td>
       <td class="nowrap mono" style="color:var(--text-muted);font-size:12px;">${esc(c.joined_date)}</td>
       <td class="nowrap"><button class="btn-sm btn-delete" onclick="deleteClient(${c.id})">Delete</button></td>
@@ -2138,11 +2443,11 @@ function renderLeads() {
       <td class="mono">${idx + 1}</td>
       <td style="font-weight:600;color:#fff;">${esc(l.institute_name)}</td>
       <td>${esc(l.owner_name)}</td>
-      <td><a href="tel:${esc(l.phone)}" class="mono" style="color:var(--aqua);text-decoration:none;font-size:12.5px;">${esc(l.phone)}</a></td>
+      <td><a href="tel:${esc(l.phone)}" class="mono" style="color:#ffffff;text-decoration:none;font-size:12.5px;">${esc(l.phone)}</a></td>
       <td>${esc(l.location || '—')}</td>
       <td>${esc(l.source)}</td>
       <td>
-        <select onchange="updateLeadStatus(${l.id}, this.value)" style="background:rgba(2,8,20,0.7);color:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:4px 8px;font-size:11.5px;">
+        <select onchange="updateLeadStatus(${l.id}, this.value)" style="background:rgba(12,12,16,0.9);color:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:4px 8px;font-size:11.5px;">
           ${['new','contacted','proposal','converted','lost'].map(s => `<option value="${s}" ${l.status===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}
         </select>
       </td>
@@ -2195,7 +2500,7 @@ function renderProjectsBoard() {
       <div class="kanban-card">
         <div class="kanban-card-title">${esc(p.title)}</div>
         <div class="kanban-card-meta">
-          <span style="color:var(--aqua);">${esc(p.client_name)}</span>
+          <span style="color:#ffffff;">${esc(p.client_name)}</span>
           <span>${esc(p.service)}</span>
         </div>
         ${p.due_date ? `<div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:6px;">Due ${esc(p.due_date)}</div>` : ''}
@@ -2260,7 +2565,7 @@ function renderPayments() {
   empty.style.display = 'none';
   tbody.innerHTML = allPayments.map(p => `
     <tr>
-      <td class="nowrap"><code style="color:var(--aqua);font-weight:700;">${esc(p.invoice_no)}</code></td>
+      <td class="nowrap"><code style="color:#ffffff;font-weight:700;">${esc(p.invoice_no)}</code></td>
       <td style="font-weight:600;color:#fff;">${esc(p.client_name)}</td>
       <td>${esc(p.project_name || '—')}</td>
       <td class="nowrap mono" style="font-weight:700;color:var(--green);">${formatINR(p.amount)}</td>
@@ -2310,7 +2615,7 @@ async function deletePayment(id) {
 let settingsInitialized = false;
 
 function applySettingsToUI(s, force = false) {
-  const activeAdmin = s.current_admin || s.full_name || 'Nexora Admin';
+  const activeAdmin = s.current_admin || s.full_name || s.username || 'Nexora Admin';
   document.getElementById('sidebar-admin-name').textContent = activeAdmin;
   document.getElementById('sidebar-avatar').textContent = activeAdmin.slice(0, 2).toUpperCase() || 'NA';
 
@@ -2441,37 +2746,53 @@ function openOrderModal(id, focusDate = false) {
   if (!o) return;
   currentOrderId = id;
   document.getElementById('modal-title').textContent = `Order #${o.order_id} — ${o.name}`;
+  document.getElementById('modal-final-amount').value = o.final_amount || '';
   document.getElementById('modal-completion-date').value = o.expected_completion_date || '';
   document.getElementById('modal-admin-notes').value = o.admin_notes || '';
+
+  const finalAmtDisplay = formatAmountDisplay(o.final_amount);
+  const customBanner = isCustomOrder(o)
+    ? `<div class="custom-order-banner"><span class="mono" style="color:#ffffff;font-weight:700;">CUSTOM ORDER:</span> Define the <strong>Final Amount (₹)</strong> below — it displays live inside the customer's My Orders tracker.</div>`
+    : '';
+
   document.getElementById('modal-body').innerHTML = `
+    ${customBanner}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Customer</span><p style="font-weight:600;margin-top:4px;">${esc(o.name)}</p></div>
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Service</span><p style="font-weight:600;margin-top:4px;">${esc(o.service)}</p></div>
-      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Email</span><p style="margin-top:4px;"><a href="mailto:${esc(o.email)}" style="color:var(--aqua)">${esc(o.email)}</a></p></div>
-      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Phone</span><p style="margin-top:4px;"><a href="tel:${esc(o.phone)}" style="color:var(--aqua)">${esc(o.phone)}</a></p></div>
-      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Budget</span><p style="margin-top:4px;">${esc(o.budget)}</p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Email</span><p style="margin-top:4px;"><a href="mailto:${esc(o.email)}" style="color:#ffffff">${esc(o.email)}</a></p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Phone</span><p style="margin-top:4px;"><a href="tel:${esc(o.phone)}" style="color:#ffffff">${esc(o.phone)}</a></p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Requested Budget</span><p style="margin-top:4px;">${esc(o.budget)}</p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Final Amount (₹)</span><p class="mono" style="margin-top:4px;font-weight:700;color:${finalAmtDisplay ? 'var(--green)' : 'var(--amber)'};">${finalAmtDisplay ? esc(finalAmtDisplay) : 'Not defined yet'}</p></div>
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Timeline</span><p style="margin-top:4px;">${esc(o.timeline)}</p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Status</span><p style="margin-top:4px;"><span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></p></div>
     </div>
-    <div style="background:rgba(2,8,20,0.6);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
+    <div style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
       <span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Project Details</span>
       <p style="margin-top:6px;font-size:13.5px;line-height:1.6;">${esc(o.project_details)}</p>
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
-      <span>Status: <span class="badge badge-${esc(o.status)}">${esc(o.status).toUpperCase()}</span></span>
       <span class="mono" style="color:var(--text-muted);font-size:12px;">Submitted: ${esc(o.created_at)}</span>
     </div>
   `;
   openModal('orderModal');
-  if (focusDate) setTimeout(() => document.getElementById('modal-completion-date').focus(), 150);
+  if (focusDate) {
+    setTimeout(() => {
+      const amtEl = document.getElementById('modal-final-amount');
+      if (isCustomOrder(o) && !o.final_amount && amtEl) amtEl.focus();
+      else document.getElementById('modal-completion-date').focus();
+    }, 150);
+  }
 }
 
 async function updateOrderStatus(status) {
   if (!currentOrderId) return;
+  const finalAmount = document.getElementById('modal-final-amount').value.trim();
   const date = document.getElementById('modal-completion-date').value || null;
   const notes = document.getElementById('modal-admin-notes').value;
   await fetch(`/api/admin/order/${currentOrderId}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status, expected_completion_date: date, admin_notes: notes })
+    body: JSON.stringify({ status, final_amount: finalAmount, expected_completion_date: date, admin_notes: notes })
   });
   closeModal('orderModal'); await loadAll(); showToast(`Order updated to ${status.toUpperCase()}!`);
 }
@@ -2487,7 +2808,10 @@ async function quickSetStatus(id, status) {
   await fetch(`/api/admin/order/${id}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      status, expected_completion_date: o ? o.expected_completion_date : null, admin_notes: o ? (o.admin_notes || '') : ''
+      status,
+      final_amount: o ? (o.final_amount || '') : '',
+      expected_completion_date: o ? o.expected_completion_date : null,
+      admin_notes: o ? (o.admin_notes || '') : ''
     })
   });
   await loadAll(); showToast(`Project marked as ${status.toUpperCase()}!`);
@@ -2508,11 +2832,11 @@ function openEnquiryModal(id) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Name</span><p style="font-weight:600;margin-top:4px;">${esc(e.name)}</p></div>
       <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Enquiry Basis</span><p style="margin-top:4px;">${esc(e.service)}</p></div>
-      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Email</span><p style="margin-top:4px;"><a href="mailto:${esc(e.email)}" style="color:var(--aqua)">${esc(e.email)}</a></p></div>
-      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Phone</span><p style="margin-top:4px;"><a href="tel:${esc(e.phone)}" style="color:var(--aqua)">${esc(e.phone)}</a></p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Email</span><p style="margin-top:4px;"><a href="mailto:${esc(e.email)}" style="color:#ffffff">${esc(e.email)}</a></p></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Phone</span><p style="margin-top:4px;"><a href="tel:${esc(e.phone)}" style="color:#ffffff">${esc(e.phone)}</a></p></div>
     </div>
     ${e.subject ? `<div style="margin-bottom:12px;"><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Subject</span><p style="font-weight:600;margin-top:4px;">${esc(e.subject)}</p></div>` : ''}
-    <div style="background:rgba(2,8,20,0.6);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
+    <div style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;padding:14px;">
       <span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Message</span>
       <p style="margin-top:6px;font-size:13.5px;line-height:1.6;">${esc(e.message)}</p>
     </div>
@@ -2556,7 +2880,7 @@ async function doLogout() {
 }
 
 /* ======================================================
-   CHARTS & RINGS
+   CHARTS & RINGS (Monochrome Obsidian Palette)
    ====================================================== */
 function getMonthlyRevenueSeries() {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2586,21 +2910,21 @@ function renderRevenueLineChart() {
       labels,
       datasets: [{
         data: totals,
-        borderColor: hasData ? '#00e5ff' : 'rgba(0,229,255,0.15)',
-        backgroundColor: hasData ? 'rgba(0,229,255,0.12)' : 'rgba(0,229,255,0.03)',
+        borderColor: hasData ? '#ffffff' : 'rgba(255,255,255,0.2)',
+        backgroundColor: hasData ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.025)',
         borderWidth: hasData ? 2.5 : 1.5,
         borderDash: hasData ? [] : [6,4],
-        fill: true, tension: 0.4, pointRadius: hasData ? 4 : 0, pointBackgroundColor: '#00e5ff',
+        fill: true, tension: 0.4, pointRadius: hasData ? 4 : 0, pointBackgroundColor: '#ffffff',
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false }, tooltip: { enabled: hasData } },
       scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
         y: {
           grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
+          ticks: { color: '#a1a1aa', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
           min: 0, suggestedMax: hasData ? undefined : 10000
         }
       }
@@ -2616,12 +2940,12 @@ function drawRing(id, pct, color, lineWidth = 8) {
   const cx = size / 2, cy = size / 2, r = size / 2 - lineWidth;
   ctx.clearRect(0, 0, size, size);
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = lineWidth; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = lineWidth; ctx.stroke();
 
   const angle = pct === null ? 0.4 : (Math.max(0, Math.min(100, pct)) / 100) * 2 * Math.PI;
   if (angle > 0) {
     ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + angle);
-    ctx.strokeStyle = pct === null ? color + '33' : color;
+    ctx.strokeStyle = pct === null ? 'rgba(255,255,255,0.22)' : color;
     ctx.lineWidth = lineWidth; ctx.lineCap = 'round'; ctx.stroke();
   }
 }
@@ -2640,9 +2964,9 @@ function renderAnalyticsSection() {
   const enqHandled = allEnquiries.filter(e => e.status !== 'new').length;
   const enqPct = allEnquiries.length ? Math.round((enqHandled / allEnquiries.length) * 100) : null;
 
-  updateRingDisplay('ring-a1', 'ring-a1-val', 'ring-a1-sub', leadPct, '#00e5ff', allLeads.length ? `${leadConverted}/${allLeads.length} leads converted` : 'Leads analytics will appear here', 10);
-  updateRingDisplay('ring-a2', 'ring-a2-val', 'ring-a2-sub', orderPct, '#3b82f6', allOrders.length ? `${completeOrders}/${allOrders.length} orders completed` : 'Completion data will appear here', 10);
-  updateRingDisplay('ring-a3', 'ring-a3-val', 'ring-a3-sub', enqPct, '#a78bfa', allEnquiries.length ? `${enqHandled}/${allEnquiries.length} enquiries handled` : 'Enquiry rate will appear here', 10);
+  updateRingDisplay('ring-a1', 'ring-a1-val', 'ring-a1-sub', leadPct, '#ffffff', allLeads.length ? `${leadConverted}/${allLeads.length} leads converted` : 'Leads analytics will appear here', 10);
+  updateRingDisplay('ring-a2', 'ring-a2-val', 'ring-a2-sub', orderPct, '#d4d4d8', allOrders.length ? `${completeOrders}/${allOrders.length} orders completed` : 'Completion data will appear here', 10);
+  updateRingDisplay('ring-a3', 'ring-a3-val', 'ring-a3-sub', enqPct, '#a1a1aa', allEnquiries.length ? `${enqHandled}/${allEnquiries.length} enquiries handled` : 'Enquiry rate will appear here', 10);
 
   const canvas = document.getElementById('analyticsChart');
   if (!canvas) return;
@@ -2656,8 +2980,8 @@ function renderAnalyticsSection() {
       labels,
       datasets: [{
         data: totals,
-        backgroundColor: hasData ? 'rgba(0,229,255,0.35)' : 'rgba(37,99,235,0.08)',
-        borderColor: hasData ? '#00e5ff' : 'rgba(37,99,235,0.2)',
+        backgroundColor: hasData ? 'rgba(255,255,255,0.68)' : 'rgba(255,255,255,0.07)',
+        borderColor: hasData ? '#ffffff' : 'rgba(255,255,255,0.18)',
         borderWidth: 1, borderRadius: 6,
       }]
     },
@@ -2665,10 +2989,10 @@ function renderAnalyticsSection() {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false }, tooltip: { enabled: hasData } },
       scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
         y: {
           grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
+          ticks: { color: '#a1a1aa', font: { size: 11 }, callback: v => '₹' + Number(v).toLocaleString('en-IN') },
           min: 0, suggestedMax: hasData ? undefined : 10000
         }
       }
@@ -2677,10 +3001,10 @@ function renderAnalyticsSection() {
 }
 
 function exportSummaryCSV() {
-  const rows = [['Type', 'ID/Ref', 'Name', 'Detail', 'Status', 'Date']];
-  allOrders.forEach(o => rows.push(['Order', o.order_id, o.name, o.service, o.status, o.created_at]));
-  allEnquiries.forEach(e => rows.push(['Enquiry', e.id, e.name, e.service, e.status, e.created_at]));
-  allPayments.forEach(p => rows.push(['Payment', p.invoice_no, p.client_name, p.amount, p.status, p.payment_date]));
+  const rows = [['Type', 'ID/Ref', 'Name', 'Detail', 'Quote / Final Amount', 'Status', 'Date']];
+  allOrders.forEach(o => rows.push(['Order', o.order_id, o.name, o.service, o.final_amount || o.budget || '', o.status, o.created_at]));
+  allEnquiries.forEach(e => rows.push(['Enquiry', e.id, e.name, e.service, e.subject || '', e.status, e.created_at]));
+  allPayments.forEach(p => rows.push(['Payment', p.invoice_no, p.client_name, p.project_name || '', p.amount, p.status, p.payment_date]));
   const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
   const a = document.createElement('a');
