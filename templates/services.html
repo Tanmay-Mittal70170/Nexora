@@ -1,0 +1,56 @@
+{% extends '_base.html' %}
+{% block content %}
+<section class="page-hero" data-aos="fade-up">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Services</span>
+  </nav>
+  <span class="section-tag">Core Capabilities</span>
+  <h1>Engineering &amp; <span class="gradient-text">Design Services</span></h1>
+  <p>Explore our specialized services built for restaurants, retail stores, clinics, coaching institutes, startups, and ambitious founders.</p>
+</section>
+
+<section class="page-section">
+  <div class="container content-stack">
+    <div class="services-grid">
+      {% for s in services_list %}
+      <div class="service-card spotlight-card {% if s.featured %}featured{% endif %} {% if s.coming_soon %}coming-soon{% endif %}" data-aos="fade-up" data-tilt>
+        {% if s.featured %}<div class="featured-badge">CORE</div>{% endif %}
+        {% if s.coming_soon %}<div class="coming-soon-badge">COMING SOON</div>{% endif %}
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.tagline }}</p>
+        <ul class="service-features">
+          {% for item in s.included[:4] %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        <div class="service-price">
+          {{ s.price_prefix }} <strong>{{ s.starting_price }}</strong>
+          {% if s.coming_soon %}<span class="coming-tag">Coming Soon</span>{% endif %}
+        </div>
+        <div class="service-card-actions">
+          <a href="/services/{{ s.slug }}" class="service-learn-link">Learn more →</a>
+          {% if s.coming_soon %}
+          <a href="/services/{{ s.slug }}#waitlist" class="service-cta service-cta-muted">Join Waitlist →</a>
+          {% else %}
+          <a href="/enquiry?service={{ s.query_name | urlencode }}" class="service-cta">Enquire Now →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:1.25rem;flex-wrap:wrap;" data-aos="fade-up">
+      <div>
+        <span class="section-tag" style="margin-bottom:0.4rem;">Custom Engineering</span>
+        <h2 style="font-size:1.35rem;margin-bottom:0.35rem;">Need a Custom Full-Stack Solution?</h2>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Compare our Website Packages or submit a custom brief so our team can confirm your Final Amount (₹) and ETA.</p>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a href="/pricing" class="btn-secondary">Compare Packages</a>
+        <a href="/order?service=Custom+Solution" class="btn-primary btn-shine">Place Custom Order →</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

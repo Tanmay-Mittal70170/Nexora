@@ -33,18 +33,44 @@ document.querySelectorAll('.spotlight-card').forEach((card) => {
   }, { passive: true });
 });
 
-// ── Hamburger Menu ─────────────────────────────────────
+// ── Hamburger Menu & Services Dropdown ─────────────────
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');
+const servicesDropdown = document.getElementById('navServicesDropdown');
+const servicesToggle = document.getElementById('navServicesBtn');
+
+if (servicesDropdown && servicesToggle) {
+  servicesToggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = servicesDropdown.classList.toggle('open');
+    servicesToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  document.addEventListener('click', (e) => {
+    if (!servicesDropdown.contains(e.target)) {
+      servicesDropdown.classList.remove('open');
+      servicesToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      servicesDropdown.classList.remove('open');
+      servicesToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
 if (hamburger && navLinks) {
   hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('open');
-    hamburger.classList.toggle('active');
+    const isOpen = navLinks.classList.toggle('open');
+    hamburger.classList.toggle('active', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   });
-  navLinks.querySelectorAll('.nav-link').forEach((link) => {
+  navLinks.querySelectorAll('a.nav-link, .nav-dropdown-item').forEach((link) => {
     link.addEventListener('click', () => {
       navLinks.classList.remove('open');
       hamburger.classList.remove('active');
+      hamburger.setAttribute('aria-expanded', 'false');
     });
   });
 }
@@ -1155,6 +1181,24 @@ initAjaxForm('enquiry-form', '/api/enquiry', (json, payload) => {
     type: 'enquiry',
     name: json.name || payload.name || '',
     service: json.service || payload.service || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
+});
+
+initAjaxForm('contact-form', '/api/enquiry', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'enquiry',
+    name: json.name || payload.name || '',
+    service: json.service || payload.service || '',
+  });
+  window.location.href = `/thank-you?${q.toString()}`;
+});
+
+initAjaxForm('waitlist-form', '/api/enquiry', (json, payload) => {
+  const q = new URLSearchParams({
+    type: 'enquiry',
+    name: json.name || payload.name || '',
+    service: json.service || payload.service || 'AI & Automation',
   });
   window.location.href = `/thank-you?${q.toString()}`;
 });

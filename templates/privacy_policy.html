@@ -1,0 +1,59 @@
+{% extends '_base.html' %}
+{% block content %}
+<section class="page-hero" data-aos="fade-up">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Privacy Policy</span>
+  </nav>
+  <span class="section-tag">Legal &amp; Data Protection • Updated Dec 1, 2026</span>
+  <h1>Privacy <span class="gradient-text">Policy</span></h1>
+  <p>How Nexora Labs collects, uses, secures, and lets you manage your personal information under applicable Indian data protection law.</p>
+</section>
+
+<section class="page-section">
+  <div class="legal-wrapper">
+    <div class="legal-notice" role="note">
+      <strong>Legal Review Notice:</strong> Please have this reviewed by a legal professional before final launch.
+    </div>
+
+    <div class="legal-card" data-aos="fade-up">
+      <p><strong>Effective / Last Updated Date:</strong> December 1, 2026 • <strong>Entity:</strong> Nexora Labs (Greater Noida, Uttar Pradesh, India)</p>
+
+      <h2>1. Information We Collect</h2>
+      <p>When you submit an enquiry, contact message, project order, client review, or waitlist request on Nexora Labs, we collect only the details necessary to communicate with you and execute your project:</p>
+      <ul>
+        <li><strong>Identity &amp; Contact Information:</strong> Full name, email address, and phone number.</li>
+        <li><strong>Project &amp; Order Details:</strong> Selected service category, project scope description, estimated budget, preferred timeline, and optional review text.</li>
+        <li><strong>Technical &amp; Security Metadata:</strong> Request trace identifiers, IP addresses for sliding-window rate limiting and brute-force protection, and cryptographically hashed single-use access tokens.</li>
+      </ul>
+
+      <h2>2. Why We Collect Your Data</h2>
+      <ul>
+        <li>To review project requirements, send confirmed Final Amount (₹) quotes, and establish Expected Completion Dates.</li>
+        <li>To generate your unique Order ID (<span class="mono">NL-XXXXXX</span>) and Private Access UUID for 24/7 order status tracking.</li>
+        <li>To send transactional email notifications (such as order confirmations and 30-minute expiring private order access links).</li>
+        <li>To protect forms, tracking APIs, and accounts from automated abuse, spam, or unauthorized access.</li>
+      </ul>
+
+      <h2>3. Storage &amp; Security Safeguards</h2>
+      <p>Submitted enquiries, orders, and reviews are stored in managed PostgreSQL infrastructure with parameterized database queries, strict server-side input sanitization, and encrypted HTTPS transport in production.</p>
+      <ul>
+        <li>Customer order access is strictly locked to the owning UUID v4 key or a verified browser session.</li>
+        <li>Email-verified tracking links use cryptographic tokens stored only as SHA-256 hashes that expire automatically after 30 minutes and a single use.</li>
+      </ul>
+
+      <h2>4. Who Can Access Your Data</h2>
+      <p>Only authorized Nexora Labs team members working on scoping, engineering, design, billing, and customer support can view submitted project records inside our access-controlled Admin Control Center. We do <strong>not</strong> sell, rent, or trade your personal information to third-party marketers or data brokers.</p>
+
+      <h2>5. Cookies &amp; Analytics</h2>
+      <p>We use a strictly necessary first-party HTTP-only session cookie (<span class="mono">nexora_session</span>) to preserve your verified order tracking session and protect forms. If optional analytics (<span class="mono">GA_MEASUREMENT_ID</span>) is enabled in production, aggregate traffic metrics help us understand site performance without selling individual visitor profiles.</p>
+
+      <h2>6. Indian Statutory Compliance (IT Act &amp; DPDP Act 2023)</h2>
+      <p>Nexora Labs aims to handle personal data fairly, transparently, and solely for lawful, consented purposes consistent with the Information Technology Act, 2000 (and SPDI Rules) as well as the principles of the Digital Personal Data Protection (DPDP) Act, 2023 of India.</p>
+
+      <h2>7. Data Deletion &amp; Correction Requests</h2>
+      <p>You may request access to, correction of, or permanent deletion of your personal contact or enquiry records at any time (subject to statutory accounting/tax record retention where invoices apply). Send your request from your registered email address to <a href="mailto:nexorainnovationshub@gmail.com">nexorainnovationshub@gmail.com</a> or call <a href="tel:+917017096272">+91 7017096272</a>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

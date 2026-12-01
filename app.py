@@ -9,6 +9,7 @@
 """
 
 import gzip
+import json
 import os
 import random
 import re
@@ -1020,6 +1021,9 @@ def render_error_response(status_code: int, title: str, message: str, hint: str 
             message=message,
             hint=hint,
             request_id=req_id,
+            active_page="",
+            meta_title=f"{status_code} — {title} | Nexora Labs",
+            meta_description=message,
         )
         resp = make_response(html_body, status_code)
 
@@ -1297,23 +1301,435 @@ def health_check():
 
 
 # ═════════════════════════════════════════════
-#  PUBLIC VISITOR ROUTES
+#  SERVICE CATALOG & PUBLIC VISITOR ROUTES
 # ═════════════════════════════════════════════
+SERVICE_CATALOG = [
+    {
+        "slug": "web-development",
+        "title": "Web Development",
+        "query_name": "Web Development",
+        "featured": True,
+        "coming_soon": False,
+        "price_prefix": "Starting from",
+        "starting_price": "₹7,999",
+        "price_numeric": "7999",
+        "timeline": "5–14 Days (Custom builds 2–4 Weeks)",
+        "tagline": "Restaurant ordering sites, e-commerce stores, clinic & business sites, coaching portals, and custom full-stack web apps.",
+        "hero_subtitle": "Custom-engineered responsive websites, ordering systems, business portals, and full-stack web applications built cleanly from scratch.",
+        "overview": "Every Web Development build at Nexora Labs uses clean semantic HTML5, modular CSS, ES6 JavaScript or React, and Python/Flask + PostgreSQL backends when dynamic data, admin panels, or live order flows are needed.",
+        "included": [
+            "Restaurant Menus & Table Booking Systems",
+            "Business, Clinic, Salon & Startup Websites",
+            "E-Commerce Stores & Admin Dashboards",
+            "Coaching & Institute Admission Portals",
+            "Mobile-First Responsive Architecture & Speed Tuning",
+            "Transactional Email Alerts & Contact Pipelines",
+        ],
+        "deliverables": [
+            "Clean source code files (Git-ready & documented)",
+            "Deployed production build on Pro (3-year hosting/domain) or Premium (5-year hosting/domain) plans",
+            "Technical SEO meta tags, Open Graph & sitemap integration",
+            "Post-delivery launch verification & walkthrough",
+        ],
+        "process": [
+            {"title": "Scope & Requirements", "desc": "Confirm pages, features, and business goals."},
+            {"title": "Final ₹ & ETA Lock", "desc": "Approved on Work List with confirmed timeline."},
+            {"title": "UI & Backend Build", "desc": "Responsive frontend + secure API & database."},
+            {"title": "QA & Security Check", "desc": "Cross-device testing, sanitization, and speed checks."},
+            {"title": "Production Launch", "desc": "Go live on your domain with post-launch support."},
+        ],
+        "faqs": [
+            {"q": "Which package includes hosting and domain registration?", "a": "The Basic plan (₹7,999) delivers source code files without hosting/domain. Pro (₹12,300) includes 3 years hosting and domain; Premium (₹19,000) includes 5 years hosting, domain, advanced SEO, and priority support."},
+            {"q": "Can I get a custom full-stack dashboard with login?", "a": "Yes! Select Custom Solution or Business Growth / Full Custom Pro, and our team will scope and set the Final Amount (₹) before work starts."},
+            {"q": "Will my website work cleanly on phones and tablets?", "a": "Yes, every layout is mobile-first and tested across mobile, tablet, and desktop breakpoints."},
+        ],
+    },
+    {
+        "slug": "ui-ux-design",
+        "title": "UI/UX Design",
+        "query_name": "UI/UX Design",
+        "featured": False,
+        "coming_soon": False,
+        "price_prefix": "Starting from",
+        "starting_price": "₹5,999",
+        "price_numeric": "5999",
+        "timeline": "5–10 Days",
+        "tagline": "Clean, modern interfaces, wireframes, and interactive Figma prototypes engineered to convert visitors into clients.",
+        "hero_subtitle": "Conversion-focused user journeys, responsive wireframes, high-contrast dark or light UI systems, and developer-ready Figma prototypes.",
+        "overview": "Great software starts with effortless clarity. Our UI/UX Design engagement maps user flows, reduces friction on key conversion screens, and hands off organized Figma component systems ready for engineering.",
+        "included": [
+            "Landing Page UI Architecture & Visual Hierarchy",
+            "Complete Website & Portal Redesigns",
+            "Interactive Clickable Figma Prototypes",
+            "Mobile App & SaaS Dashboard UX Screens",
+            "Reusable Typography, Color & Component Tokens",
+        ],
+        "deliverables": [
+            "Organized Figma design file with auto-layout frames",
+            "Desktop + mobile responsive screen artboards",
+            "Interactive prototype link for stakeholder review",
+            "Developer handoff specs (spacing, tokens, exported SVGs)",
+        ],
+        "process": [
+            {"title": "User Flow Audit", "desc": "Review current friction points and conversion goals."},
+            {"title": "Low-Fi Wireframes", "desc": "Approve information architecture and section flow."},
+            {"title": "High-Fi Visual System", "desc": "Typography, glass/surface contrast, and UI states."},
+            {"title": "Interactive Prototype", "desc": "Clickable navigation & modal flow review."},
+            {"title": "Design Handoff", "desc": "Structured Figma source & asset export."},
+        ],
+        "faqs": [
+            {"q": "Do I receive the editable Figma source file?", "a": "Yes, full Figma source files and design tokens belong to you upon completion and final payment."},
+            {"q": "Can Nexora Labs also build the approved Figma UI into code?", "a": "Yes! We can seamlessly convert any UI/UX project into a live production website under Web Development."},
+        ],
+    },
+    {
+        "slug": "graphic-design",
+        "title": "Graphic Design",
+        "query_name": "Graphic Design",
+        "featured": False,
+        "coming_soon": False,
+        "price_prefix": "Starting from",
+        "starting_price": "₹4,999",
+        "price_numeric": "4999",
+        "timeline": "3–7 Days",
+        "tagline": "Distinctive visual identities, restaurant menus, social creatives, and pitch materials tailored for your brand.",
+        "hero_subtitle": "Sharp brand marks, print-ready restaurant menus, social media launch kits, and investor pitch graphics designed to stand out.",
+        "overview": "Consistent visuals build immediate credibility online and in print. From brand identity systems to cafe menus and high-converting social creatives, every asset is delivered in print-ready and web-optimized formats.",
+        "included": [
+            "Brand Identity, Logo Marks & Color Systems",
+            "Social Media Launch Kits & Ad Creatives",
+            "Restaurant Menus, Flyers & Promotional Posters",
+            "Investor Pitch Decks & Presentation Templates",
+            "Print & Business Stationery Assets",
+        ],
+        "deliverables": [
+            "Vector master files (SVG / PDF / AI or source)",
+            "High-resolution PNG / Web-optimized social exports",
+            "Print-ready CMYK PDF layouts with bleed margins",
+            "Typography & brand color usage quick-guide",
+        ],
+        "process": [
+            {"title": "Brand Brief", "desc": "Understand audience, tone, and industry references."},
+            {"title": "Concept Direction", "desc": "Explore layout directions and logo concepts."},
+            {"title": "Design Craft", "desc": "Refine typography, balance, and visual hierarchy."},
+            {"title": "Revisions", "desc": "Tighten details based on your feedback."},
+            {"title": "Master Export", "desc": "Deliver print & digital vector/raster bundles."},
+        ],
+        "faqs": [
+            {"q": "Are restaurant menus delivered print-ready?", "a": "Yes, menu and flyer projects include print-ready PDF files alongside digital QR/WhatsApp versions."},
+            {"q": "What file formats are included?", "a": "You receive vector/master source files plus ready-to-post PNG/JPEG/PDF exports."},
+        ],
+    },
+    {
+        "slug": "ai-automation",
+        "title": "AI & Automation",
+        "query_name": "AI & Automation",
+        "featured": False,
+        "coming_soon": True,
+        "price_prefix": "Est. from",
+        "starting_price": "₹7,999",
+        "price_numeric": "7999",
+        "timeline": "Coming Soon • Beta Waitlist Open",
+        "tagline": "Intelligent chatbots, automated lead pipelines, and business workflow tools currently in final release prep.",
+        "hero_subtitle": "Upcoming 24/7 AI assistants, WhatsApp/Email routing hooks, and Python workflow automation tailored for Indian SMBs.",
+        "overview": "Our AI & Automation suite is currently in final engineering validation. Register on the early-access waitlist below to share your workflow use case and receive priority onboarding when slots open.",
+        "included": [
+            "24/7 Website & Support AI Chatbots",
+            "Automated Lead Qualification & Capture Pipelines",
+            "WhatsApp & Email Notification Routing",
+            "Custom Python & API Sync Automations",
+        ],
+        "deliverables": [
+            "Custom prompt & knowledge-base configuration",
+            "Webhook / API connectors into your dashboard or sheets",
+            "Safety guardrails, rate limits & logging hooks",
+            "Onboarding guide and monitoring handoff",
+        ],
+        "process": [
+            {"title": "Waitlist Registration", "desc": "Submit your workflow use case below."},
+            {"title": "Early Access Invite", "desc": "Prioritized by readiness and business fit."},
+            {"title": "Workflow Blueprint", "desc": "Define triggers, channels, and safety rules."},
+            {"title": "Sandbox Validation", "desc": "Test responses & webhooks end-to-end."},
+            {"title": "Production Rollout", "desc": "Go live with telemetry & fallback controls."},
+        ],
+        "faqs": [
+            {"q": "Can I place a paid order for AI & Automation today?", "a": "AI & Automation is currently marked Coming Soon. Join the waitlist on this page or submit an early-access enquiry — we notify waitlist teams before public launch."},
+            {"q": "What workflows are planned first?", "a": "Lead-qualifying website chatbots, WhatsApp enquiry notifications, and CRM/order-sheet sync automations."},
+        ],
+    },
+]
+
+_SERVICES_BY_SLUG = {s["slug"]: s for s in SERVICE_CATALOG}
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        active_page="home",
+        meta_title="Nexora Labs – Building Digital Futures",
+        meta_description="Nexora Labs – Engineering fast web apps, UI/UX design systems, graphic identities, and upcoming AI automation from Greater Noida, India.",
+    )
+
+
+@app.route("/services")
+def services_overview():
+    return render_template(
+        "services.html",
+        active_page="services",
+        service_slug="overview",
+        services_list=SERVICE_CATALOG,
+        meta_title="Services – Web Development, UI/UX & Graphic Design | Nexora Labs",
+        meta_description="Explore Nexora Labs services: custom Web Development, UI/UX Design, Graphic Design, and upcoming AI & Automation workflows with transparent pricing.",
+    )
+
+
+@app.route("/services/<slug>")
+def service_detail(slug):
+    clean_slug = sanitize_text(slug, max_length=64).lower()
+    svc = _SERVICES_BY_SLUG.get(clean_slug)
+    if not svc:
+        return render_error_response(
+            404,
+            "Service Not Found",
+            "The requested service page could not be found.",
+            "Browse all Nexora Labs services or contact our team.",
+        )
+    related = [s for s in SERVICE_CATALOG if s["slug"] != clean_slug]
+    schema_obj = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": svc["title"],
+        "description": svc["tagline"],
+        "serviceType": svc["title"],
+        "provider": {
+            "@type": "Organization",
+            "name": "Nexora Labs",
+            "url": APP_URL,
+            "email": "nexorainnovationshub@gmail.com",
+        },
+        "areaServed": "IN",
+        "offers": {
+            "@type": "Offer",
+            "priceCurrency": "INR",
+            "price": svc["price_numeric"],
+            "url": f"{APP_URL}/services/{svc['slug']}",
+        },
+    }
+    return render_template(
+        "service_detail.html",
+        active_page="services",
+        service_slug=clean_slug,
+        service=svc,
+        related_services=related,
+        meta_title=f"{svc['title']} ({svc['starting_price']}) – Nexora Labs",
+        meta_description=svc["hero_subtitle"],
+        extra_schema_json=json.dumps(schema_obj),
+    )
+
+
+@app.route("/about")
+def about_page():
+    return render_template(
+        "about.html",
+        active_page="about",
+        meta_title="About Us – Engineering & Digital Studio | Nexora Labs",
+        meta_description="Learn about Nexora Labs in Greater Noida, India: our mission, custom code philosophy, tech stack, and transparent 5-step project delivery.",
+    )
+
+
+@app.route("/contact")
+def contact_page():
+    contact_schema = {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "Contact Nexora Labs",
+        "url": f"{APP_URL}/contact",
+        "mainEntity": {
+            "@type": "LocalBusiness",
+            "name": "Nexora Labs",
+            "email": "nexorainnovationshub@gmail.com",
+            "telephone": ["+91-7017096272", "+91-7015993958"],
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Greater Noida",
+                "addressRegion": "Uttar Pradesh",
+                "addressCountry": "IN",
+            },
+            "openingHours": "Mo-Su 10:00-20:00",
+        },
+    }
+    return render_template(
+        "contact.html",
+        active_page="contact",
+        meta_title="Contact Us – Greater Noida, India | Nexora Labs",
+        meta_description="Contact Nexora Labs in Greater Noida, India by form, email, phone, or WhatsApp. Our team replies within 24 hours.",
+        extra_schema_json=json.dumps(contact_schema),
+    )
+
+
+@app.route("/portfolio")
+def portfolio_page():
+    return render_template(
+        "portfolio.html",
+        active_page="portfolio",
+        meta_title="Showcase & Portfolio Blueprints – Nexora Labs",
+        meta_description="Inspect Nexora Labs demo architectures across restaurants, retail e-commerce, clinics, coaching portals, dashboards, and AI chatbots.",
+    )
+
+
+@app.route("/pricing")
+def pricing_page():
+    return render_template(
+        "pricing.html",
+        active_page="pricing",
+        meta_title="Website Packages & Quote Estimator – Nexora Labs",
+        meta_description="Compare Basic (₹7,999), Pro (₹12,300), and Premium (₹19,000) website development packages or use the interactive quote estimator.",
+    )
+
+
+@app.route("/faq")
+def faq_page():
+    faq_schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "How does Nexora Labs' Order Tracking & Final Amount (₹) work?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "When you submit an order, you receive a unique Order ID (NL-XXXXXX). After reviewing your brief, our team defines the confirmed Final Amount (₹) and Expected Completion Date in My Orders.",
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "What are the starting prices and timelines?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Graphic Design starts from ₹4,999, UI/UX Design from ₹5,999, and Web Development from ₹7,999. Starter sites launch in 5–7 days, business platforms in 10–14 days, and custom builds in 2–4 weeks.",
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "What is included in the Basic, Pro, and Premium Website Packages?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Basic (₹7,999) includes code files and basic web design without hosting/domain. Pro (₹12,300) adds 3 years hosting and domain. Premium (₹19,000) includes custom web design, 5 years hosting, 5 years domain, advanced SEO, and priority support.",
+                },
+            },
+        ],
+    }
+    return render_template(
+        "faq.html",
+        active_page="faq",
+        meta_title="Frequently Asked Questions – Nexora Labs",
+        meta_description="Answers to common questions about Nexora Labs pricing, order tracking, hosting packages, revisions, and upcoming AI automation.",
+        extra_schema_json=json.dumps(faq_schema),
+    )
+
+
+@app.route("/privacy-policy")
+def privacy_policy():
+    return render_template(
+        "privacy_policy.html",
+        active_page="legal",
+        meta_title="Privacy Policy – Nexora Labs",
+        meta_description="Read how Nexora Labs collects, stores, protects, and handles user data and deletion requests under Indian IT Act & DPDP Act principles.",
+    )
+
+
+@app.route("/terms")
+def terms_page():
+    return render_template(
+        "terms.html",
+        active_page="legal",
+        meta_title="Terms & Conditions – Nexora Labs",
+        meta_description="Terms governing Nexora Labs project orders, confirmed Final Amount quotes, hosting/domain packages, revisions, and IP ownership.",
+    )
+
+
+@app.route("/disclaimer")
+def disclaimer_page():
+    return render_template(
+        "disclaimer.html",
+        active_page="legal",
+        meta_title="Disclaimer – Nexora Labs",
+        meta_description="Clarifications on starting prices, estimated completion dates, showcase demos, SEO results, and third-party services at Nexora Labs.",
+    )
+
+
+@app.route("/refund-policy")
+def refund_policy():
+    return render_template(
+        "refund_policy.html",
+        active_page="legal",
+        meta_title="Refund & Cancellation Policy – Nexora Labs",
+        meta_description="Nexora Labs refund and cancellation terms before project start, during active sprints, and after final delivery.",
+    )
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    base = APP_URL or request.url_root.rstrip("/")
+    urls = [
+        ("/", "1.0", "weekly"),
+        ("/services", "0.9", "weekly"),
+        ("/services/web-development", "0.9", "weekly"),
+        ("/services/ui-ux-design", "0.8", "weekly"),
+        ("/services/graphic-design", "0.8", "weekly"),
+        ("/services/ai-automation", "0.7", "weekly"),
+        ("/pricing", "0.9", "weekly"),
+        ("/portfolio", "0.8", "weekly"),
+        ("/about", "0.8", "monthly"),
+        ("/contact", "0.9", "monthly"),
+        ("/enquiry", "0.9", "monthly"),
+        ("/order", "0.9", "monthly"),
+        ("/track", "0.7", "monthly"),
+        ("/faq", "0.8", "monthly"),
+        ("/privacy-policy", "0.4", "yearly"),
+        ("/terms", "0.4", "yearly"),
+        ("/disclaimer", "0.4", "yearly"),
+        ("/refund-policy", "0.4", "yearly"),
+    ]
+    today_iso = utc_now_naive().strftime("%Y-%m-%d")
+    entries = "\n".join(
+        f"  <url><loc>{escape_html(base + path)}</loc><lastmod>{today_iso}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
+        for path, prio, freq in urls
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}\n</urlset>\n'
+    return Response(xml, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    base = APP_URL or request.url_root.rstrip("/")
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {base}/sitemap.xml\n"
+    return Response(body, mimetype="text/plain")
 
 
 @app.route("/enquiry")
 def enquiry():
     service = validate_enum(request.args.get("service", ""), ALLOWED_SERVICES, "")
-    return render_template("enquiry.html", preselect_service=service)
+    return render_template(
+        "enquiry.html",
+        preselect_service=service,
+        active_page="enquiry",
+        meta_title="Make an Enquiry – Nexora Labs",
+        meta_description="Submit a project enquiry or technical question to Nexora Labs. Get a response within 24 hours.",
+    )
 
 
 @app.route("/order")
 def order():
     service = validate_enum(request.args.get("service", ""), ALLOWED_ORDER_SERVICES, "")
-    return render_template("order.html", preselect_service=service)
+    return render_template(
+        "order.html",
+        preselect_service=service,
+        active_page="order",
+        meta_title="Place Project Order – Nexora Labs",
+        meta_description="Submit your project order to Nexora Labs and receive an instant NL-Order ID with live progress tracking.",
+    )
 
 
 @app.route("/track")
@@ -1347,6 +1763,9 @@ def track():
 
     return render_template(
         "track.html",
+        active_page="track",
+        meta_title="My Orders & Live Project Tracker – Nexora Labs",
+        meta_description="Track your Nexora Labs project order status, confirmed Final Amount (₹), and Expected Completion Date.",
         session_unlocked=bool(sanitize_uuid(session.get("customer_uuid"))),
         access_verified=access_verified,
         access_error=access_error,
@@ -1362,6 +1781,9 @@ def thank_you():
     service = sanitize_text(request.args.get("service", ""), max_length=100)
     return render_template(
         "thank_you.html",
+        active_page="",
+        meta_title="Thank You – Nexora Labs",
+        meta_description="Submission received by Nexora Labs. Save your Order ID or check next steps.",
         sub_type=sub_type,
         order_id=order_id,
         access_key=access_key,

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include 'partials/_head_seo.html' %}
+</head>
+<body>
+<div id="scroll-progress"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+<canvas id="bg-canvas"></canvas>
+
+{% include 'partials/_navbar.html' %}
+
+<main id="main-content">
+{% block content %}{% endblock %}
+</main>
+
+{% include 'partials/_footer.html' %}
+
+<script src="/static/js/main.js?v={{ asset_version }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

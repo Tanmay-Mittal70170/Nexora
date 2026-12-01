@@ -493,7 +493,7 @@ CSP_POLICY = (
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "
     "img-src 'self' data: blob: https://i.ytimg.com https://www.google-analytics.com; "
-    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; "
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://maps.google.com https://www.openstreetmap.org; "
     "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.ingest.sentry.io; "
     "manifest-src 'self'; "
     "worker-src 'self'; "

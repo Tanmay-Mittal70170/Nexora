@@ -1,0 +1,42 @@
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{{ meta_title | default('Nexora Labs – Building Digital Futures') }}</title>
+<meta name="description" content="{{ meta_description | default('Nexora Labs – Engineering fast web apps, UI/UX design systems, graphic identities, and workflow automation from Greater Noida, India.') }}"/>
+<link rel="canonical" href="{{ canonical_url }}"/>
+<meta property="og:site_name" content="Nexora Labs"/>
+<meta property="og:type" content="{{ og_type | default('website') }}"/>
+<meta property="og:title" content="{{ meta_title | default('Nexora Labs – Building Digital Futures') }}"/>
+<meta property="og:description" content="{{ meta_description | default('Nexora Labs – Engineering fast web apps, UI/UX design systems, graphic identities, and workflow automation from Greater Noida, India.') }}"/>
+<meta property="og:url" content="{{ canonical_url }}"/>
+<meta property="og:image" content="{{ app_url }}/static/images/nexora-logo.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="{{ meta_title | default('Nexora Labs – Building Digital Futures') }}"/>
+<meta name="twitter:description" content="{{ meta_description | default('Nexora Labs – Engineering fast web apps, UI/UX design systems, graphic identities, and workflow automation from Greater Noida, India.') }}"/>
+<meta name="twitter:image" content="{{ app_url }}/static/images/nexora-logo.jpg"/>
+<link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
+<link rel="stylesheet" href="/static/css/style.css?v={{ asset_version }}"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Nexora Labs",
+  "url": "{{ app_url }}",
+  "logo": "{{ app_url }}/static/images/nexora-logo.jpg",
+  "email": "nexorainnovationshub@gmail.com",
+  "telephone": ["+91-7017096272", "+91-7015993958"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Greater Noida",
+    "addressRegion": "Uttar Pradesh",
+    "addressCountry": "IN"
+  }
+}
+</script>
+{% if extra_schema_json %}
+<script type="application/ld+json">
+{{ extra_schema_json | safe }}
+</script>
+{% endif %}

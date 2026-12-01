@@ -1,0 +1,47 @@
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<nav class="navbar {% if active_page != 'home' %}scrolled{% endif %}" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="/" class="logo" aria-label="Nexora Labs Home">
+      <div class="logo-mark-svg" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
+          <path d="M16 4.5C18.5 11.2 20.8 13.5 27.5 16C20.8 18.5 18.5 20.8 16 27.5C13.5 20.8 11.2 18.5 4.5 16C11.2 13.5 13.5 11.2 16 4.5Z" fill="currentColor"/>
+          <circle cx="16" cy="16" r="3" fill="#050507"/>
+        </svg>
+      </div>
+      <span class="logo-text">Nexora<span class="accent">Labs</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="{% if active_page == 'home' %}#home{% else %}/{% endif %}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a></li>
+      <li class="nav-dropdown" id="navServicesDropdown">
+        <button type="button" class="nav-link nav-dropdown-trigger {% if active_page == 'services' %}active{% endif %}" id="navServicesBtn" aria-expanded="false" aria-haspopup="true" aria-controls="navServicesMenu">
+          Services
+          <svg class="nav-dropdown-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul class="nav-dropdown-menu" id="navServicesMenu" role="menu">
+          <li role="none"><a href="/services" class="nav-dropdown-item {% if service_slug == 'overview' %}active{% endif %}" role="menuitem"><span>All Services Overview</span><span class="nav-dropdown-pill">Hub</span></a></li>
+          <li class="nav-dropdown-divider" role="separator"></li>
+          <li role="none"><a href="/services/web-development" class="nav-dropdown-item {% if service_slug == 'web-development' %}active{% endif %}" role="menuitem"><span>Web Development</span><span class="nav-dropdown-pill">₹7,999</span></a></li>
+          <li role="none"><a href="/services/ui-ux-design" class="nav-dropdown-item {% if service_slug == 'ui-ux-design' %}active{% endif %}" role="menuitem"><span>UI/UX Design</span><span class="nav-dropdown-pill">₹5,999</span></a></li>
+          <li role="none"><a href="/services/graphic-design" class="nav-dropdown-item {% if service_slug == 'graphic-design' %}active{% endif %}" role="menuitem"><span>Graphic Design</span><span class="nav-dropdown-pill">₹4,999</span></a></li>
+          <li role="none"><a href="/services/ai-automation" class="nav-dropdown-item {% if service_slug == 'ai-automation' %}active{% endif %}" role="menuitem"><span>AI &amp; Automation</span><span class="nav-dropdown-pill soon">Soon</span></a></li>
+        </ul>
+      </li>
+      <li><a href="/pricing" class="nav-link {% if active_page == 'pricing' %}active{% endif %}">Packages</a></li>
+      <li><a href="/portfolio" class="nav-link {% if active_page == 'portfolio' %}active{% endif %}">Showcase</a></li>
+      <li><a href="/about" class="nav-link {% if active_page == 'about' %}active{% endif %}">About</a></li>
+      <li><a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Contact</a></li>
+      <li><a href="/enquiry" class="nav-link {% if active_page == 'enquiry' %}active{% endif %}">Enquiry</a></li>
+      <li><a href="/track" class="nav-link {% if active_page == 'track' %}active{% endif %}">My Orders</a></li>
+      <li class="nav-mobile-cta-li"><a href="/order" class="btn-primary" style="width:100%;">Place Order →</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="/order" class="btn-nav-cta">Place Order</a>
+      <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>

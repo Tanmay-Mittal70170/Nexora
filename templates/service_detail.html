@@ -1,0 +1,160 @@
+{% extends '_base.html' %}
+{% block content %}
+<section class="page-hero" data-aos="fade-up">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <a href="/services">Services</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ service.title }}</span>
+  </nav>
+  <span class="section-tag">{% if service.coming_soon %}Coming Soon • Early Access{% else %}Service Specification{% endif %}</span>
+  <h1>{{ service.title }}</h1>
+  <p>{{ service.hero_subtitle }}</p>
+  <div class="cta-buttons" style="margin-top:1.5rem;margin-bottom:0;">
+    {% if service.coming_soon %}
+    <a href="#waitlist" class="btn-primary btn-shine">Join Early-Access Waitlist →</a>
+    <a href="/enquiry?service={{ service.query_name | urlencode }}" class="btn-secondary">Enquire Now →</a>
+    {% else %}
+    <a href="/order?service={{ service.query_name | urlencode }}" class="btn-primary btn-shine">Place Order →</a>
+    <a href="/enquiry?service={{ service.query_name | urlencode }}" class="btn-secondary">Enquire Now →</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container content-stack">
+    <div class="detail-two-col">
+      <div class="content-stack">
+        <div class="detail-card spotlight-card" data-aos="fade-up">
+          <span class="section-tag" style="margin-bottom:0.6rem;">Scope &amp; Architecture</span>
+          <h2 style="font-size:1.45rem;margin-bottom:0.75rem;">What Is Included</h2>
+          <p style="color:var(--text-secondary);font-size:0.93rem;line-height:1.7;">{{ service.overview }}</p>
+          <ul class="detail-list">
+            {% for inc in service.included %}
+            <li>{{ inc }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="detail-card spotlight-card" data-aos="fade-up">
+          <span class="section-tag" style="margin-bottom:0.6rem;">Tangible Outputs</span>
+          <h2 style="font-size:1.45rem;margin-bottom:0.5rem;">Key Deliverables</h2>
+          <ul class="detail-list">
+            {% for deliv in service.deliverables %}
+            <li>{{ deliv }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="content-stack">
+        <div class="detail-card spotlight-card" data-aos="fade-up" data-aos-delay="80">
+          <span class="section-tag" style="margin-bottom:0.6rem;">Investment &amp; ETA</span>
+          <h2 style="font-size:1.3rem;margin-bottom:0.85rem;">Pricing &amp; Delivery Window</h2>
+          <div style="font-family:var(--font-display);font-size:2.1rem;font-weight:800;color:#ffffff;margin-bottom:0.35rem;">
+            {{ service.price_prefix }} {{ service.starting_price }}
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1.1rem;">Final Amount (₹) and exact ETA are confirmed in My Orders after brief inspection.</p>
+
+          <div class="est-meta-row"><span>Starting Rate</span><strong>{{ service.starting_price }}</strong></div>
+          <div class="est-meta-row"><span>Typical Timeline</span><strong>{{ service.timeline }}</strong></div>
+          <div class="est-meta-row" style="border-bottom:none;margin-bottom:1.25rem;"><span>Availability</span><strong style="color:{% if service.coming_soon %}var(--amber){% else %}var(--green){% endif %};">{% if service.coming_soon %}Coming Soon (Waitlist Open){% else %}Active &amp; Booking{% endif %}</strong></div>
+
+          <div style="display:grid;gap:0.65rem;">
+            {% if not service.coming_soon %}
+            <a href="/order?service={{ service.query_name | urlencode }}" class="btn-primary btn-shine" style="width:100%;">Place Order ({{ service.title }}) →</a>
+            {% endif %}
+            <a href="/enquiry?service={{ service.query_name | urlencode }}" class="btn-secondary" style="width:100%;">Enquire Now →</a>
+            {% if service.slug == 'web-development' %}
+            <a href="/pricing" class="btn-outline" style="width:100%;">Compare Basic / Pro / Premium Packages</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="detail-card spotlight-card" data-aos="fade-up" data-aos-delay="120">
+          <span class="section-tag" style="margin-bottom:0.6rem;">Delivery Workflow</span>
+          <h2 style="font-size:1.25rem;margin-bottom:0.85rem;">How This Service Ships</h2>
+          <div class="flow-preview">
+            {% for step in service.process %}
+            <div class="flow-step">
+              <span class="flow-badge">0{{ loop.index }}</span>
+              <div>
+                <div class="flow-title">{{ step.title }}</div>
+                <div class="flow-sub">{{ step.desc }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if service.coming_soon %}
+    <div id="waitlist" class="glass-form spotlight-card" data-aos="fade-up">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <h2 style="font-size:1.4rem;">Join the AI &amp; Automation Early-Access Waitlist</h2>
+        <span class="mono" style="font-size:0.72rem;color:var(--amber);padding:0.25rem 0.7rem;border:1px solid rgba(251,191,36,0.35);border-radius:999px;background:rgba(251,191,36,0.1);">COMING SOON • WAITLIST</span>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.25rem;">Tell us what workflow, chatbot, or WhatsApp/CRM automation you want to automate. We will notify you first as beta onboarding opens.</p>
+      <form id="waitlist-form" novalidate>
+        <input type="hidden" name="service" value="AI & Automation"/>
+        <input type="hidden" name="subject" value="AI & Automation Waitlist Registration"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required" for="wl-name">Full Name</label>
+            <input type="text" id="wl-name" name="name" placeholder="Your full name" required/>
+          </div>
+          <div class="form-group">
+            <label class="required" for="wl-email">Email Address</label>
+            <input type="email" id="wl-email" name="email" placeholder="your@email.com" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required" for="wl-phone">Phone / WhatsApp</label>
+            <input type="tel" id="wl-phone" name="phone" placeholder="+91 7017096272" required/>
+          </div>
+          <div class="form-group">
+            <label class="required" for="wl-msg">Workflow / Use Case</label>
+            <input type="text" id="wl-msg" name="message" placeholder="e.g. Restaurant booking WhatsApp bot or lead sync" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-shine" data-label="Join AI & Automation Waitlist →" style="width:100%;">Join AI &amp; Automation Waitlist →</button>
+        <div class="alert"></div>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="detail-card" data-aos="fade-up">
+      <span class="section-tag" style="margin-bottom:0.5rem;">Common Questions</span>
+      <h2 style="font-size:1.45rem;margin-bottom:1rem;">{{ service.title }} FAQs</h2>
+      <div class="faq-list">
+        {% for f in service.faqs %}
+        <div class="faq-item {% if loop.first %}open{% endif %}">
+          <button type="button" class="faq-question" aria-expanded="{{ 'true' if loop.first else 'false' }}">
+            {{ f.q }}
+            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-answer">{{ f.a }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div data-aos="fade-up">
+      <h2 style="font-size:1.35rem;margin-bottom:1rem;">Related Services</h2>
+      <div class="related-grid">
+        {% for rel in related_services %}
+        <div class="detail-card spotlight-card">
+          <h3 style="font-size:1.1rem;margin-bottom:0.45rem;">{{ rel.title }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.86rem;margin-bottom:0.9rem;">{{ rel.tagline }}</p>
+          <div class="service-card-actions">
+            <a href="/services/{{ rel.slug }}" class="service-learn-link">Learn more →</a>
+            <span class="mono" style="font-size:0.78rem;color:var(--silver);">{{ rel.starting_price }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

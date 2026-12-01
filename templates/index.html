@@ -1,15 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Nexora Labs – Building Digital Futures</title>
-<meta name="description" content="Nexora Labs – Engineering fast web apps, AI automation systems, UI/UX interfaces, and brand identities with transparent 24/7 order tracking."/>
-<link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
-<link rel="stylesheet" href="/static/css/style.css"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+{% include 'partials/_head_seo.html' %}
 </head>
 <body>
 
@@ -17,42 +9,9 @@
 <div class="cursor-spotlight" id="cursorSpotlight"></div>
 <canvas id="bg-canvas"></canvas>
 
-<!-- Navigation -->
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="logo">
-      <div class="logo-mark-svg" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-          <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
-          <path d="M16 4.5C18.5 11.2 20.8 13.5 27.5 16C20.8 18.5 18.5 20.8 16 27.5C13.5 20.8 11.2 18.5 4.5 16C11.2 13.5 13.5 11.2 16 4.5Z" fill="currentColor"/>
-          <circle cx="16" cy="16" r="3" fill="#050507"/>
-        </svg>
-      </div>
-      <span class="logo-text">Nexora<span class="accent">Labs</span></span>
-    </a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#home" class="nav-link active">Home</a></li>
-      <li><a href="#services" class="nav-link">Services</a></li>
-      <li><a href="#web-packages" class="nav-link">Packages</a></li>
-      <li><a href="#estimator" class="nav-link">Estimator</a></li>
-      <li><a href="#portfolio" class="nav-link">Showcase</a></li>
-      <li><a href="#process" class="nav-link">Process</a></li>
-      <li><a href="/enquiry" class="nav-link">Enquiry</a></li>
-      <li><a href="/track" class="nav-link">My Orders</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button type="button" class="btn-glow" onclick="location.href='/admin/login'">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        Admin
-      </button>
-      <a href="/order" class="btn-nav-cta">Place Order</a>
-      <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
+{% include 'partials/_navbar.html' %}
 
+<main id="main-content">
 <!-- ═══════════════ HERO (REFERENCE HORIZON DESIGN) ═══════════════ -->
 <section id="home" class="hero">
   <div class="hero-center-stack" data-aos="fade-up">
@@ -195,7 +154,10 @@
           <li>Coaching &amp; Institute Portals</li>
         </ul>
         <div class="service-price">Starting from <strong>₹7,999</strong></div>
-        <a href="/enquiry?service=Web+Development" class="service-cta">Enquire Now →</a>
+        <div class="service-card-actions">
+          <a href="/services/web-development" class="service-learn-link">Learn more →</a>
+          <a href="/enquiry?service=Web+Development" class="service-cta">Enquire Now →</a>
+        </div>
       </div>
 
       <div class="service-card spotlight-card coming-soon" data-aos="fade-up" data-aos-delay="80" data-tilt>
@@ -212,7 +174,10 @@
           <li>Custom Python Automations</li>
         </ul>
         <div class="service-price">Est. from <strong>₹7,999</strong> <span class="coming-tag">Coming Soon</span></div>
-        <a href="/enquiry?service=AI+%26+Automation" class="service-cta service-cta-muted">Coming Soon • Join Waitlist →</a>
+        <div class="service-card-actions">
+          <a href="/services/ai-automation" class="service-learn-link">Learn more →</a>
+          <a href="/enquiry?service=AI+%26+Automation" class="service-cta service-cta-muted">Enquire Now →</a>
+        </div>
       </div>
 
       <div class="service-card spotlight-card" data-aos="fade-up" data-aos-delay="160" data-tilt>
@@ -228,7 +193,10 @@
           <li>Mobile App Interface UX</li>
         </ul>
         <div class="service-price">Starting from <strong>₹5,999</strong></div>
-        <a href="/enquiry?service=UI%2FUX+Design" class="service-cta">Enquire Now →</a>
+        <div class="service-card-actions">
+          <a href="/services/ui-ux-design" class="service-learn-link">Learn more →</a>
+          <a href="/enquiry?service=UI%2FUX+Design" class="service-cta">Enquire Now →</a>
+        </div>
       </div>
 
       <div class="service-card spotlight-card" data-aos="fade-up" data-aos-delay="240" data-tilt>
@@ -244,7 +212,10 @@
           <li>Print &amp; Stationery Assets</li>
         </ul>
         <div class="service-price">Starting from <strong>₹4,999</strong></div>
-        <a href="/enquiry?service=Graphic+Design" class="service-cta">Enquire Now →</a>
+        <div class="service-card-actions">
+          <a href="/services/graphic-design" class="service-learn-link">Learn more →</a>
+          <a href="/enquiry?service=Graphic+Design" class="service-cta">Enquire Now →</a>
+        </div>
       </div>
     </div>
 
@@ -379,8 +350,8 @@
       <div class="pricing-contacts">
         <a href="tel:+917017096272">📞 7017096272</a>
         <a href="tel:+917015993958">📞 7015993958</a>
-        <a href="mailto:nexorainnovationslab@gmail.com">✉ nexorainnovationslab@gmail.com</a>
-        <a href="https://nexorainnovationslab.shop" target="_blank" rel="noopener">🌐 nexorainnovationslab.shop</a>
+        <a href="mailto:nexorainnovationshub@gmail.com">✉ nexorainnovationshub@gmail.com</a>
+        <a href="https://nexorainnovationslab.shop" target="_blank" rel="noopener noreferrer">🌐 nexorainnovationslab.shop</a>
       </div>
     </div>
 
@@ -842,67 +813,8 @@
   </div>
 </section>
 
-<!-- ═══════════════ FOOTER ═══════════════ -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="logo" style="margin-bottom:0.9rem;">
-          <div class="logo-mark-svg" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-              <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
-              <path d="M16 4.5C18.5 11.2 20.8 13.5 27.5 16C20.8 18.5 18.5 20.8 16 27.5C13.5 20.8 11.2 18.5 4.5 16C11.2 13.5 13.5 11.2 16 4.5Z" fill="currentColor"/>
-              <circle cx="16" cy="16" r="3" fill="#050507"/>
-            </svg>
-          </div>
-          <span class="logo-text">Nexora<span class="accent">Labs</span></span>
-        </div>
-        <p>Building Digital Futures. Modern Web Engineering, AI Automation, UI/UX Architecture, and Brand Design studio in India.</p>
-        <div class="footer-socials">
-          <a href="mailto:nexorainnovationshub@gmail.com" class="social-link" title="Email">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          </a>
-          <a href="tel:+917017096272" class="social-link" title="Phone">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.44 2 2 0 0 1 3.59 2.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l.9-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17.5z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h4>Services</h4>
-        <ul>
-          <li><a href="/enquiry?service=Web+Development">Web Development</a></li>
-          <li><a href="/enquiry?service=UI%2FUX+Design">UI/UX Design</a></li>
-          <li><a href="/enquiry?service=Graphic+Design">Graphic Design</a></li>
-          <li><a href="/enquiry?service=AI+%26+Automation">AI &amp; Automation (Soon)</a></li>
-          <li><a href="/order?service=Custom+Solution">Custom Solution</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Portals</h4>
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/enquiry">Enquiry Form</a></li>
-          <li><a href="/order">Place Order</a></li>
-          <li><a href="/track">My Orders / Track</a></li>
-          <li><a href="#share-review" onclick="event.preventDefault();openReviewModal();">Share a Review</a></li>
-          <li><a href="/admin/login">Admin Console</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Contact</h4>
-        <ul>
-          <li><a href="mailto:nexorainnovationshub@gmail.com">nexorainnovationshub@gmail.com</a></li>
-          <li><a href="tel:+917017096272">+91 7017096272</a></li>
-          <li><a href="tel:+917015993958">+91 7015993958</a></li>
-          <li>India • Online 24/7</li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures. All rights reserved.</p>
-    </div>
-  </div>
-</footer>
+</main>
+{% include 'partials/_footer.html' %}
 
 <!-- Demo Specs Modal -->
 <div class="demo-modal-overlay" id="demoModalOverlay">

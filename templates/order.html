@@ -1,48 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Place Order – Nexora Labs</title>
-<link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
-<link rel="stylesheet" href="/static/css/style.css"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
-</head>
-<body>
-
-<div id="scroll-progress"></div>
-<div class="cursor-spotlight" id="cursorSpotlight"></div>
-<canvas id="bg-canvas"></canvas>
-
-<nav class="navbar scrolled" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="logo">
-      <div class="logo-mark-svg" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-          <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.35"/>
-          <path d="M16 4.5C18.5 11.2 20.8 13.5 27.5 16C20.8 18.5 18.5 20.8 16 27.5C13.5 20.8 11.2 18.5 4.5 16C11.2 13.5 13.5 11.2 16 4.5Z" fill="currentColor"/>
-          <circle cx="16" cy="16" r="3" fill="#050507"/>
-        </svg>
-      </div>
-      <span class="logo-text">Nexora<span class="accent">Labs</span></span>
-    </a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="/" class="nav-link">Home</a></li>
-      <li><a href="/enquiry" class="nav-link">Enquiry</a></li>
-      <li><a href="/order" class="nav-link active">Place Order</a></li>
-      <li><a href="/track" class="nav-link">My Orders</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button type="button" class="btn-glow" onclick="location.href='/admin/login'">Admin</button>
-      <a href="/track" class="btn-nav-cta">Track Order</a>
-      <button type="button" class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</nav>
-
+{% extends '_base.html' %}
+{% block content %}
 <div class="page-hero" data-aos="fade-up">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Place Order</span>
+  </nav>
   <span class="section-tag">Project Order Portal</span>
   <h1>Launch Your <span class="gradient-text">Project Order</span></h1>
   <p>Submit your project order below. When approved by Nexora Labs, it moves straight to our Work List with an Expected Completion Date.</p>
@@ -164,14 +126,4 @@
   </div>
 </section>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026 Nexora Labs • Building Digital Futures | <a href="/" style="color:#ffffff;text-decoration:none;font-weight:600;">← Back to Home</a></p>
-    </div>
-  </div>
-</footer>
-
-<script src="/static/js/main.js"></script>
-</body>
-</html>
+{% endblock %}
