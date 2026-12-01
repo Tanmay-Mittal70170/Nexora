@@ -72,6 +72,7 @@ class MonitoringManager:
         self._lock = threading.Lock()
 
         self.request_count = 0
+        self.pageview_count = 0
         self.error_4xx_count = 0
         self.error_5xx_count = 0
         self.cors_blocked_count = 0
@@ -96,7 +97,7 @@ class MonitoringManager:
             val = (os.environ.get(key) or "").strip()
             if val:
                 return val[:12] if len(val) > 12 else val
-        return "v5.1-hardened"
+        return "v6.0-production"
 
     def _configure_logging(self):
         if self.logger.handlers:
@@ -145,9 +146,11 @@ class MonitoringManager:
         if admin_email:
             self._admin_email = admin_email
 
-    def record_request(self, status_code: int):
+    def record_request(self, status_code: int, is_pageview: bool = False):
         with self._lock:
             self.request_count += 1
+            if is_pageview and status_code < 400:
+                self.pageview_count += 1
             if 400 <= status_code < 500:
                 self.error_4xx_count += 1
             elif status_code >= 500:
@@ -268,6 +271,7 @@ class MonitoringManager:
             metrics = {
                 "uptime_seconds": int(time.time() - START_TIME),
                 "request_count": self.request_count,
+                "pageview_count": self.pageview_count,
                 "error_4xx_count": self.error_4xx_count,
                 "error_5xx_count": self.error_5xx_count,
                 "cors_blocked_count": self.cors_blocked_count,
@@ -287,8 +291,9 @@ class MonitoringManager:
                 ) or []
                 for r in rows:
                     item = dict(r)
-                    if item.get("created_at"):
-                        item["created_at"] = item["created_at"].strftime("%Y-%m-%d %H:%M:%S")
+                    ca = item.get("created_at")
+                    if ca is not None:
+                        item["created_at"] = ca.strftime("%Y-%m-%d %H:%M:%S") if hasattr(ca, "strftime") else str(ca)
                     db_alerts.append(item)
             except Exception:
                 db_alerts = []

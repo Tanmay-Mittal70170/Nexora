@@ -699,6 +699,10 @@ tr:hover td { background: rgba(255, 255, 255, 0.035); }
       </div>
 
       <div class="nav-label">System</div>
+      <div class="nav-item" data-section="monitoring" onclick="navTo(this,'monitoring')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+        Monitoring <span class="nav-badge orange" id="alerts-badge"></span>
+      </div>
       <div class="nav-item" data-section="settings" onclick="navTo(this,'settings')">
         <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
         Settings
@@ -1343,6 +1347,85 @@ tr:hover td { background: rgba(255, 255, 255, 0.035); }
       </div>
 
       <!-- ===================================================
+           MONITORING & BLUE-GREEN ROLLBACK
+           =================================================== -->
+      <div class="section" id="section-monitoring">
+        <div class="section-header">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            System Monitoring &amp; Rollback Readiness
+          </h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="badge badge-accepted" id="mon-slot-pill">SLOT: BLUE</span>
+            <button class="btn btn-ghost" onclick="triggerTestAlert()">Trigger Test Alert</button>
+            <button class="btn btn-ghost" id="mon-drain-btn" onclick="toggleDrainState()">Enable Drain Mode</button>
+            <button class="btn btn-primary" onclick="loadMonitoring()">Refresh Telemetry</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card" style="--accent:#34d399;">
+            <div class="kpi-value" id="mon-uptime">0s</div>
+            <div class="kpi-label">Process Uptime</div>
+            <div class="kpi-status" id="mon-db-status">DB status pending</div>
+          </div>
+          <div class="card kpi-card" style="--accent:#ffffff;">
+            <div class="kpi-value" id="mon-requests">0</div>
+            <div class="kpi-label">HTTP Requests</div>
+            <div class="kpi-status" id="mon-errors-sub">0 4xx • 0 5xx</div>
+          </div>
+          <div class="card kpi-card" style="--accent:#fbbf24;">
+            <div class="kpi-value" id="mon-rl-blocked">0</div>
+            <div class="kpi-label">Rate-Limit Blocked</div>
+            <div class="kpi-status" id="mon-cors-sub">0 CORS blocked • 0 buckets</div>
+          </div>
+          <div class="card kpi-card" style="--accent:#e4e4e7;">
+            <div class="kpi-value" id="mon-deploy-slot">BLUE</div>
+            <div class="kpi-label">Active Deployment Slot</div>
+            <div class="kpi-status" id="mon-drain-sub">Ready for traffic</div>
+          </div>
+        </div>
+
+        <div class="dash-row">
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="font-size:15.5px;font-weight:700;">9-Point Production Hardening Checklist</h3>
+              <span class="badge badge-completed" id="mon-checklist-score">0 / 9 ACTIVE</span>
+            </div>
+            <div id="mon-checklist-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;"></div>
+          </div>
+
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="font-size:15.5px;font-weight:700;">System Critical Alerts</h3>
+              <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="mon-alerts-count">0 alert(s)</span>
+            </div>
+            <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Type</th><th>Summary</th><th>Time</th><th>Action</th></tr></thead>
+                <tbody id="mon-alerts-tbody">
+                  <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:22px;">Loading alerts...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="font-size:15.5px;font-weight:700;">Live Structured Application Logs</h3>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">In-memory ring buffer synced with rotating file logs</p>
+            </div>
+            <span class="mono" style="font-size:11.5px;color:var(--silver);" id="mon-logs-count">0 entries</span>
+          </div>
+          <div id="mon-logs-list" class="mono" style="background:#050507;border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:12px 14px;max-height:320px;overflow-y:auto;font-size:12px;line-height:1.65;">
+            Loading structured logs...
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================
            SETTINGS
            =================================================== -->
       <div class="section" id="section-settings">
@@ -1758,6 +1841,7 @@ const CMD_ACTIONS = [
   { label: 'Go to Projects Kanban', tag: 'NAV', fn: () => navToById('projects') },
   { label: 'Go to Payments & Invoices', tag: 'NAV', fn: () => navToById('payments') },
   { label: 'Go to Analytics & Charts', tag: 'NAV', fn: () => navToById('analytics') },
+  { label: 'Go to System Monitoring & Logs', tag: 'NAV', fn: () => navToById('monitoring') },
   { label: 'Go to System Settings', tag: 'NAV', fn: () => navToById('settings') },
   { label: 'Action: Add Client Review', tag: 'MODAL', fn: () => openModal('reviewModal') },
   { label: 'Action: Add New Client', tag: 'MODAL', fn: () => openModal('clientModal') },
@@ -1868,9 +1952,10 @@ const pageTitles = {
   clients:   ['Clients',   'All Clients'],
   leads:     ['Leads',     'Pipeline'],
   projects:  ['Projects',  'Kanban Board'],
-  payments:  ['Payments',  'Invoices & Revenue'],
-  analytics: ['Analytics', 'Insights'],
-  settings:  ['Settings',  'Configuration'],
+  payments:   ['Payments',   'Invoices & Revenue'],
+  analytics:  ['Analytics',  'Insights'],
+  monitoring: ['Monitoring', 'Telemetry & Rollback'],
+  settings:   ['Settings',   'Configuration'],
 };
 
 function navTo(el, section) {
@@ -1882,6 +1967,7 @@ function navTo(el, section) {
   document.getElementById('page-title').innerHTML = `${title} <span>${sub}</span>`;
   closeSidebar();
   if (section === 'analytics') setTimeout(renderAnalyticsSection, 80);
+  if (section === 'monitoring') loadMonitoring();
 }
 
 function navToById(section) {
@@ -2001,6 +2087,9 @@ async function loadAll() {
   renderAdmins();
   updateDashboard();
   renderAnalyticsSection();
+  if (document.getElementById('section-monitoring')?.classList.contains('active')) {
+    loadMonitoring();
+  }
 }
 
 /* ======================================================
@@ -3012,6 +3101,147 @@ function exportSummaryCSV() {
   a.download = 'nexora-admin-report.csv';
   a.click();
   showToast('Report exported!');
+}
+
+/* ======================================================
+   MONITORING, STRUCTURED LOGS & BLUE-GREEN CONTROL
+   ====================================================== */
+let lastMonDraining = false;
+
+function formatUptime(sec) {
+  const s = Number(sec || 0);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s`;
+  const h = Math.floor(m / 60);
+  return `${h}h ${m % 60}m`;
+}
+
+async function loadMonitoring() {
+  const data = await fetchJson('/api/admin/monitoring');
+  if (!data) return;
+  renderMonitoring(data);
+}
+
+function renderMonitoring(data) {
+  const m = data.metrics || {};
+  const rl = m.rate_limiter || {};
+  lastMonDraining = Boolean(m.draining);
+
+  const slot = String(m.deploy_color || 'blue').toUpperCase();
+  const ver = m.app_version || 'v6.0';
+  const dbHealthy = Boolean(data.db_healthy);
+
+  document.getElementById('mon-uptime').textContent = formatUptime(m.uptime_seconds);
+  document.getElementById('mon-db-status').textContent = dbHealthy ? `DB connected • ${ver}` : 'DB unreachable';
+  document.getElementById('mon-requests').textContent = Number(m.request_count || 0).toLocaleString('en-IN');
+  document.getElementById('mon-errors-sub').textContent = `${m.error_4xx_count || 0} 4xx • ${m.error_5xx_count || 0} 5xx`;
+  document.getElementById('mon-rl-blocked').textContent = Number(rl.total_blocked || 0).toLocaleString('en-IN');
+  document.getElementById('mon-cors-sub').textContent = `${m.cors_blocked_count || 0} CORS blocked • ${rl.active_buckets || 0} buckets`;
+  document.getElementById('mon-deploy-slot').textContent = slot;
+  document.getElementById('mon-drain-sub').textContent = lastMonDraining ? 'Draining (503 readiness)' : `Ready • ${ver}`;
+
+  const slotPill = document.getElementById('mon-slot-pill');
+  if (slotPill) {
+    slotPill.textContent = `SLOT: ${slot} • ${lastMonDraining ? 'DRAINING' : 'HEALTHY'}`;
+    slotPill.className = 'badge ' + (lastMonDraining ? 'badge-pending' : 'badge-completed');
+  }
+  const drainBtn = document.getElementById('mon-drain-btn');
+  if (drainBtn) {
+    drainBtn.textContent = lastMonDraining ? 'Disable Drain Mode' : 'Enable Drain Mode';
+  }
+
+  const checklist = data.checklist || {};
+  const labels = {
+    access_control_uuid: 'UUID v4 Access Control',
+    reset_links_30m: '30-Min Reset & Access Links',
+    input_sanitizing: 'Input Sanitizing & Bounds',
+    cors_restricted: 'Strict Same-Domain CORS',
+    rate_limits_active: 'Sliding-Window Rate Limit',
+    custom_error_screens: 'Custom Error Screens',
+    hot_query_indexes: 'Selective Hot-Query Indexes',
+    monitoring_logs_alerts: 'Logs, Metrics & Critical Alerts',
+    blue_green_rollback: 'Blue-Green Drain & Rollback',
+  };
+  const keys = Object.keys(labels);
+  const activeCnt = keys.filter(k => Boolean(checklist[k])).length;
+  document.getElementById('mon-checklist-score').textContent = `${activeCnt} / ${keys.length} ACTIVE`;
+  document.getElementById('mon-checklist-grid').innerHTML = keys.map(k => {
+    const ok = Boolean(checklist[k]);
+    return `
+      <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid ${ok ? 'rgba(52,211,153,0.28)' : 'rgba(248,113,113,0.28)'};display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;">
+        <span>${esc(labels[k])}</span>
+        <span class="mono" style="color:${ok ? 'var(--green)' : 'var(--red)'};font-weight:700;">${ok ? '✓' : '✕'}</span>
+      </div>`;
+  }).join('');
+
+  const alerts = data.alerts || [];
+  const unacked = alerts.filter(a => !Number(a.acknowledged)).length;
+  const ab = document.getElementById('alerts-badge');
+  if (ab) { ab.textContent = unacked; ab.style.display = unacked ? 'inline-block' : 'none'; }
+  document.getElementById('mon-alerts-count').textContent = `${alerts.length} alert(s) • ${unacked} open`;
+  const alertsBody = document.getElementById('mon-alerts-tbody');
+  if (!alerts.length) {
+    alertsBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:22px;">No critical alerts recorded.</td></tr>';
+  } else {
+    alertsBody.innerHTML = alerts.map(a => `
+      <tr>
+        <td><span class="badge ${Number(a.acknowledged) ? 'badge-read' : 'badge-rejected'}">${esc(a.alert_type)}</span></td>
+        <td style="font-size:12.5px;">${esc(a.summary)}</td>
+        <td class="nowrap mono" style="font-size:11px;color:var(--text-muted);">${esc(a.created_at || '')}</td>
+        <td class="nowrap">${a.id && !Number(a.acknowledged)
+          ? `<button class="btn-sm btn-accept" onclick="ackMonitoringAlert(${a.id})">Acknowledge</button>`
+          : '<span class="mono" style="font-size:11px;color:var(--green);">Ack</span>'}</td>
+      </tr>
+    `).join('');
+  }
+
+  const logs = data.logs || [];
+  document.getElementById('mon-logs-count').textContent = `${logs.length} recent entries`;
+  const logsEl = document.getElementById('mon-logs-list');
+  if (!logs.length) {
+    logsEl.innerHTML = '<div style="color:var(--text-muted);">No log entries buffered yet.</div>';
+  } else {
+    logsEl.innerHTML = logs.map(l => {
+      const lvlColor = l.level === 'ERROR' || l.level === 'CRITICAL' ? 'var(--red)' : (l.level === 'WARNING' ? 'var(--amber)' : 'var(--green)');
+      return `<div style="border-bottom:1px solid rgba(255,255,255,0.04);padding:4px 0;"><span style="color:var(--text-muted);">[${esc(l.ts)}]</span> <span style="color:${lvlColor};font-weight:700;">${esc(l.level)}</span> <span style="color:var(--silver-dim);">[${esc(l.request_id || 'sys')}]</span> ${esc(l.message)}</div>`;
+    }).join('');
+  }
+}
+
+async function triggerTestAlert() {
+  const res = await fetch('/api/admin/monitoring/test-alert', { method: 'POST' });
+  if (res.status === 401) { location.href = '/admin/login'; return; }
+  const json = await res.json();
+  if (res.ok && json.success) {
+    showToast('Test alert recorded & dispatched!');
+    await loadMonitoring();
+  } else {
+    showToast(json.message || 'Failed to trigger test alert', 'error');
+  }
+}
+
+async function ackMonitoringAlert(id) {
+  const res = await fetch(`/api/admin/monitoring/alert/${id}/ack`, { method: 'POST' });
+  if (res.ok) {
+    showToast('Alert acknowledged');
+    await loadMonitoring();
+  }
+}
+
+async function toggleDrainState() {
+  const next = !lastMonDraining;
+  if (next && !confirm('Enable Blue-Green drain mode? /health will return 503 so load balancers shift traffic cleanly.')) return;
+  const res = await fetch('/api/admin/monitoring/drain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draining: next })
+  });
+  const json = await res.json();
+  if (res.ok && json.success) {
+    showToast(json.draining ? 'Drain mode enabled (503 readiness)' : 'Drain mode disabled (200 healthy)');
+    await loadMonitoring();
+  }
 }
 </script>
 </body>

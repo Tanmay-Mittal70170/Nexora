@@ -87,6 +87,23 @@ def constant_time_equal(a: str | None, b: str | None) -> bool:
     return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))
 
 
+def get_csrf_token(sess) -> str:
+    """Return or mint a per-session cryptographic CSRF token."""
+    tok = sess.get("_csrf_token")
+    if not tok or not isinstance(tok, str) or len(tok) < 32:
+        tok = secrets.token_urlsafe(32)
+        sess["_csrf_token"] = tok
+    return tok
+
+
+def verify_csrf_token(sess, provided_token: str | None) -> bool:
+    """Verify provided CSRF token against session token in constant time."""
+    expected = sess.get("_csrf_token")
+    if not expected or not provided_token:
+        return False
+    return constant_time_equal(expected, str(provided_token).strip())
+
+
 # ─────────────────────────────────────────────
 #  3. INPUT SANITIZING (XSS + SQL SAFETY)
 # ─────────────────────────────────────────────
@@ -228,6 +245,52 @@ def validate_password_bounds(password: str, min_len: int = 6, max_len: int = 128
 def escape_html(value) -> str:
     """HTML-escape text safely before embedding in email HTML."""
     return html.escape(str(value or ""), quote=True)
+
+
+def validate_payload_dict(raw_data, required_fields: tuple[str, ...] = (), field_types: dict[str, type | tuple[type, ...]] | None = None) -> tuple[dict, bool, str]:
+    """Validate that incoming request payload is a dict with expected field types."""
+    if raw_data is None:
+        return {}, True, ""
+    if not isinstance(raw_data, dict):
+        return {}, False, "Invalid request payload format."
+    for key in required_fields:
+        val = raw_data.get(key)
+        if val is None or (isinstance(val, str) and not val.strip()):
+            return raw_data, False, f"Missing required field: {key}."
+    if field_types:
+        for key, expected in field_types.items():
+            if key in raw_data and raw_data[key] is not None and not isinstance(raw_data[key], expected):
+                return raw_data, False, f"Invalid type for field: {key}."
+    return raw_data, True, ""
+
+
+def sanitize_utm(data: dict) -> dict[str, str]:
+    """Extract and sanitize UTM campaign parameters and referrer safely."""
+    utm_keys = ("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")
+    out = {}
+    for k in utm_keys:
+        out[k] = sanitize_text(data.get(k), max_length=120, multiline=False)
+    return out
+
+
+def check_spam_signals(data: dict, min_seconds: float = 1.2) -> tuple[bool, str]:
+    """Check honeypot field and optional client form timestamp for automated bot spam."""
+    honeypot = (data.get("website_url") or data.get("company_website") or "").strip()
+    if honeypot:
+        return False, "Spam check triggered."
+    raw_ts = data.get("_form_ts")
+    if raw_ts is not None and str(raw_ts).strip():
+        try:
+            ts_val = float(raw_ts)
+            # Accept either ms or seconds epoch
+            if ts_val > 1e12:
+                ts_val /= 1000.0
+            elapsed = time.time() - ts_val
+            if 0 <= elapsed < min_seconds:
+                return False, "Form submitted too quickly. Please review and try again."
+        except (TypeError, ValueError):
+            pass
+    return True, ""
 
 
 # ─────────────────────────────────────────────
@@ -426,11 +489,14 @@ class FailedAuthTracker:
 # ─────────────────────────────────────────────
 CSP_POLICY = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "
-    "img-src 'self' data: blob:; "
-    "connect-src 'self'; "
+    "img-src 'self' data: blob: https://i.ytimg.com https://www.google-analytics.com; "
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; "
+    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.ingest.sentry.io; "
+    "manifest-src 'self'; "
+    "worker-src 'self'; "
     "object-src 'none'; "
     "base-uri 'self'; "
     "form-action 'self'; "
@@ -438,8 +504,8 @@ CSP_POLICY = (
 )
 
 
-def apply_security_headers(response, is_sensitive_path: bool = False):
-    """Attach standard security headers (XSS, clickjacking, MIME sniffing, framing)."""
+def apply_security_headers(response, is_sensitive_path: bool = False, is_https: bool = False):
+    """Attach standard security headers (XSS, clickjacking, MIME sniffing, framing, HSTS)."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -447,6 +513,8 @@ def apply_security_headers(response, is_sensitive_path: bool = False):
     response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
     response.headers.setdefault("Content-Security-Policy", CSP_POLICY)
+    if is_https:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
     if is_sensitive_path:
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"

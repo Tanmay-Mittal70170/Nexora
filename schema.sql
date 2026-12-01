@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS admin (
     full_name VARCHAR(150) DEFAULT '',
     email VARCHAR(200) DEFAULT '',
     phone VARCHAR(30) DEFAULT '',
+    role VARCHAR(30) DEFAULT 'super_admin' CHECK (role IN ('super_admin','staff','viewer')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -24,6 +25,11 @@ CREATE TABLE IF NOT EXISTS enquiries (
     subject VARCHAR(255) DEFAULT '',
     message TEXT NOT NULL,
     status VARCHAR(10) DEFAULT 'new' CHECK (status IN ('new','read','replied')),
+    utm_source VARCHAR(120) DEFAULT '',
+    utm_medium VARCHAR(120) DEFAULT '',
+    utm_campaign VARCHAR(120) DEFAULT '',
+    utm_term VARCHAR(120) DEFAULT '',
+    utm_content VARCHAR(120) DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -43,6 +49,11 @@ CREATE TABLE IF NOT EXISTS orders (
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','accepted','inprogress','completed','rejected')),
     expected_completion_date DATE DEFAULT NULL,
     admin_notes TEXT,
+    utm_source VARCHAR(120) DEFAULT '',
+    utm_medium VARCHAR(120) DEFAULT '',
+    utm_campaign VARCHAR(120) DEFAULT '',
+    utm_term VARCHAR(120) DEFAULT '',
+    utm_content VARCHAR(120) DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -156,6 +167,51 @@ CREATE TABLE IF NOT EXISTS system_alerts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Order Status & Milestone History
+CREATE TABLE IF NOT EXISTS order_history (
+    id SERIAL PRIMARY KEY,
+    order_id VARCHAR(20) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    note TEXT DEFAULT '',
+    changed_by VARCHAR(100) DEFAULT 'System',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Admin Activity Audit Log
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id SERIAL PRIMARY KEY,
+    actor VARCHAR(100) NOT NULL,
+    actor_role VARCHAR(30) DEFAULT 'super_admin',
+    action VARCHAR(80) NOT NULL,
+    target_type VARCHAR(40) DEFAULT '',
+    target_id VARCHAR(80) DEFAULT '',
+    details TEXT DEFAULT '',
+    ip_address VARCHAR(64) DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- GDPR / Privacy Data Export & Deletion Requests
+CREATE TABLE IF NOT EXISTS privacy_requests (
+    id SERIAL PRIMARY KEY,
+    request_uuid VARCHAR(36) NOT NULL UNIQUE,
+    email VARCHAR(200) NOT NULL,
+    request_type VARCHAR(20) NOT NULL CHECK (request_type IN ('export','delete')),
+    reason TEXT DEFAULT '',
+    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','completed','rejected')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Yearly & Recurring Maintenance Reminders (SSL, Domain, Dependencies, Backups)
+CREATE TABLE IF NOT EXISTS maintenance_reminders (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    category VARCHAR(40) DEFAULT 'domain' CHECK (category IN ('ssl','domain','dependency','backup','general')),
+    due_date DATE DEFAULT NULL,
+    notes TEXT DEFAULT '',
+    status VARCHAR(20) DEFAULT 'upcoming' CHECK (status IN ('upcoming','completed','overdue')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Selective Hot-Query Indexes ONLY (keeps write overhead low)
 CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_user_uuid ON admin (user_uuid);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_access_uuid ON orders (access_uuid);
@@ -167,3 +223,5 @@ CREATE INDEX IF NOT EXISTS idx_reviews_visible_created ON reviews (is_visible, c
 CREATE INDEX IF NOT EXISTS idx_password_resets_admin_exp ON password_resets (admin_id, expires_at DESC);
 CREATE INDEX IF NOT EXISTS idx_customer_tokens_exp ON customer_access_tokens (expires_at);
 CREATE INDEX IF NOT EXISTS idx_system_alerts_created ON system_alerts (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_order_history_oid ON order_history (order_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs (created_at DESC);

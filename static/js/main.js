@@ -1163,6 +1163,7 @@ initAjaxForm('order-form', '/api/order', (json, payload) => {
   const q = new URLSearchParams({
     type: 'order',
     id: json.orderId || '',
+    key: json.accessUuid || '',
     name: json.name || payload.name || '',
     service: json.service || payload.service || '',
   });
@@ -1196,11 +1197,13 @@ window.copyText = function (text, btnEl) {
 
 // ── Order Tracker ──────────────────────────────────────
 const trackForm = document.getElementById('track-form');
-async function fetchOrderById(orderId) {
+async function fetchOrderById(orderId, accessKey = '') {
   const resultEl = document.getElementById('track-result');
   if (!resultEl || !orderId) return;
   try {
-    const res = await fetch(`/api/order/track/${encodeURIComponent(orderId)}`);
+    const keyVal = (accessKey || document.getElementById('track-key')?.value || urlParams.get('key') || '').trim();
+    const qs = keyVal ? `?key=${encodeURIComponent(keyVal)}` : '';
+    const res = await fetch(`/api/order/track/${encodeURIComponent(orderId)}${qs}`);
     const json = await res.json();
     renderSingleOrder(json, resultEl);
   } catch {
@@ -1212,19 +1215,23 @@ if (trackForm) {
   trackForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const orderId = document.getElementById('track-id').value.trim().toUpperCase();
+    const accessKey = (document.getElementById('track-key')?.value || '').trim();
     if (!orderId) return;
     const btn = trackForm.querySelector('button');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>';
-    await fetchOrderById(orderId);
+    await fetchOrderById(orderId, accessKey);
     btn.disabled = false;
     btn.textContent = 'Track Order';
   });
 
   const idParam = urlParams.get('id');
+  const keyParam = urlParams.get('key') || '';
+  const keyInput = document.getElementById('track-key');
+  if (keyParam && keyInput) keyInput.value = keyParam;
   if (idParam) {
     document.getElementById('track-id').value = idParam.toUpperCase();
-    fetchOrderById(idParam.toUpperCase());
+    fetchOrderById(idParam.toUpperCase(), keyParam);
   }
 }
 
@@ -1310,13 +1317,47 @@ function buildOrderCardHTML(o) {
 function renderSingleOrder(json, resultEl) {
   resultEl.classList.add('show');
   if (!json.success) {
-    resultEl.innerHTML = `<p style="color:var(--red);">${json.message}</p>`;
+    resultEl.innerHTML = `<p style="color:var(--red);">${escHtml(json.message || 'Unable to load order.')}</p>`;
     return;
   }
   resultEl.innerHTML = buildOrderCardHTML(json.data);
 }
 
-// ── Customer Order List Lookup by Email ────────────────
+// ── Customer Order List (Session UUID + 30-Min Access Link) ──
+async function loadSessionCustomerOrders(accessKey = '') {
+  const listEl = document.getElementById('customer-orders-list');
+  if (!listEl) return;
+  listEl.style.display = 'block';
+  listEl.innerHTML = '<p style="color:var(--text-secondary);">Loading your unlocked orders...</p>';
+  try {
+    const qs = accessKey ? `?key=${encodeURIComponent(accessKey)}` : '';
+    const res = await fetch(`/api/orders/customer${qs}`);
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      listEl.innerHTML = `<p style="color:var(--text-secondary);">${escHtml(json.message || 'Verify with your private access link to view orders.')}</p>`;
+      return;
+    }
+    if (!json.orders || !json.orders.length) {
+      listEl.innerHTML = '<p style="color:var(--text-secondary);">No orders found for this verified customer UUID.</p>';
+      return;
+    }
+    listEl.innerHTML = json.orders.map((o) => `
+      <div style="margin-top:1.2rem;padding:1.5rem;background:rgba(12,12,15,0.88);border:1px solid var(--glass-border);border-radius:12px;">
+        ${buildOrderCardHTML(o)}
+      </div>
+    `).join('');
+  } catch {
+    listEl.innerHTML = '<p style="color:var(--red);">Network error loading orders.</p>';
+  }
+}
+
+const custSection = document.getElementById('customer-orders-section');
+if (custSection && custSection.dataset.sessionUnlocked === '1') {
+  loadSessionCustomerOrders();
+} else if (urlParams.get('key') && document.getElementById('customer-orders-list')) {
+  loadSessionCustomerOrders(urlParams.get('key'));
+}
+
 const emailTrackForm = document.getElementById('email-track-form');
 if (emailTrackForm) {
   emailTrackForm.addEventListener('submit', async (e) => {
@@ -1327,28 +1368,28 @@ if (emailTrackForm) {
 
     const btn = emailTrackForm.querySelector('button');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>';
+    btn.innerHTML = '<span class="spinner"></span> Sending...';
 
     listEl.style.display = 'block';
-    listEl.innerHTML = '<p style="color:var(--text-secondary);">Loading your orders...</p>';
+    listEl.innerHTML = '<p style="color:var(--text-secondary);">Generating a 30-minute private access link...</p>';
 
     try {
-      const res = await fetch(`/api/orders/customer?email=${encodeURIComponent(email)}`);
+      const res = await fetch('/api/orders/access-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
       const json = await res.json();
-      if (!json.success || !json.orders.length) {
-        listEl.innerHTML = `<p style="color:var(--text-secondary);">No orders found for <strong style="color:#ffffff;">${email}</strong>.</p>`;
+      if (res.ok && json.success) {
+        listEl.innerHTML = `<div style="padding:1rem 1.2rem;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);border-radius:10px;color:#6ee7b7;font-size:0.9rem;">${escHtml(json.message)}</div>`;
       } else {
-        listEl.innerHTML = json.orders.map((o) => `
-          <div style="margin-top:1.2rem;padding:1.5rem;background:rgba(12,12,15,0.88);border:1px solid var(--glass-border);border-radius:12px;">
-            ${buildOrderCardHTML(o)}
-          </div>
-        `).join('');
+        listEl.innerHTML = `<p style="color:var(--red);">${escHtml(json.message || 'Could not send access link.')}</p>`;
       }
     } catch {
-      listEl.innerHTML = '<p style="color:var(--red);">Network error loading orders.</p>';
+      listEl.innerHTML = '<p style="color:var(--red);">Network error requesting access link.</p>';
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Load My Orders';
+      btn.textContent = 'Send 30-Min Access Link';
     }
   });
 }

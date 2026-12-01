@@ -59,9 +59,17 @@
         </p>
 
         {% if order_id %}
-        <div class="order-id-pill" style="margin-bottom:1.25rem;">
+        <div class="order-id-pill" style="margin-bottom:0.85rem;">
           <span id="thankyou-order-id">{{ order_id }}</span>
           <button type="button" class="btn-preview-mini" onclick="copyText(document.getElementById('thankyou-order-id').textContent, this)">Copy ID</button>
+        </div>
+        {% endif %}
+
+        {% if access_key %}
+        <div class="order-id-pill" style="margin-bottom:1.25rem;font-size:0.78rem;">
+          <span class="mono" style="color:var(--text-muted);margin-right:0.35rem;">KEY:</span>
+          <span id="thankyou-access-key">{{ access_key }}</span>
+          <button type="button" class="btn-preview-mini" onclick="copyText(document.getElementById('thankyou-access-key').textContent, this)">Copy UUID</button>
         </div>
         {% endif %}
 
@@ -91,7 +99,7 @@
 
         <div class="cta-buttons" style="margin-top:1.75rem;margin-bottom:0;">
           {% if order_id %}
-          <a href="/track?id={{ order_id }}" class="btn-primary btn-shine">Track My Order →</a>
+          <a href="/track?id={{ order_id }}{% if access_key %}&amp;key={{ access_key }}{% endif %}" class="btn-primary btn-shine">Track My Order →</a>
           {% else %}
           <a href="/track" class="btn-primary btn-shine">Track My Order →</a>
           {% endif %}

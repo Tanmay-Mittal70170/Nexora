@@ -8,27 +8,41 @@
 ╚══════════════════════════════════════════════════════════════╝
 """
 
+import gzip
 import os
 import random
+import re
+import secrets
 import signal
 import smtplib
+import sqlite3
 import string
 import threading
 import time
 import traceback
-from datetime import timedelta
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from functools import wraps
 
-import psycopg2
-import psycopg2.extras
-import psycopg2.pool
+try:
+    import psycopg2
+    import psycopg2.extras
+    import psycopg2.pool
+    from psycopg2 import Error as PgError
+    _HAS_PSYCOPG2 = True
+except ImportError:
+    psycopg2 = None
+    _HAS_PSYCOPG2 = False
+    class PgError(Exception):
+        pass
+
 from flask import (
-    Flask, g, jsonify, make_response, redirect,
+    Flask, Response, g, jsonify, make_response, redirect,
     render_template, request, session, url_for
 )
-from psycopg2 import Error
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -36,6 +50,20 @@ from werkzeug.security import check_password_hash, generate_password_hash
 try:
     from dotenv import load_dotenv
     load_dotenv()
+except ImportError:
+    pass
+
+try:
+    import sentry_sdk
+    from sentry_sdk.integrations.flask import FlaskIntegration
+    _SENTRY_DSN = (os.environ.get("SENTRY_DSN") or "").strip()
+    if _SENTRY_DSN:
+        sentry_sdk.init(
+            dsn=_SENTRY_DSN,
+            integrations=[FlaskIntegration()],
+            traces_sample_rate=float(os.environ.get("SENTRY_TRACES_RATE", "0.1")),
+            environment=os.environ.get("APP_ENV", "production"),
+        )
 except ImportError:
     pass
 
@@ -47,9 +75,11 @@ from security import (
     RESET_LINK_TTL_MINUTES,
     apply_security_headers,
     check_request_origin,
+    check_spam_signals,
     constant_time_equal,
     escape_html,
     generate_secure_token,
+    get_csrf_token,
     hash_token,
     new_uuid,
     sanitize_amount_text,
@@ -61,10 +91,13 @@ from security import (
     sanitize_phone,
     sanitize_text,
     sanitize_username,
+    sanitize_utm,
     sanitize_uuid,
     utc_now_naive,
     validate_enum,
     validate_password_bounds,
+    validate_payload_dict,
+    verify_csrf_token,
 )
 
 
@@ -73,11 +106,22 @@ from security import (
 # ─────────────────────────────────────────────
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
-app.secret_key = os.environ.get("SECRET_KEY", "nexora-labs-secret-key-2026-change-in-prod")
+APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+_raw_secret = os.environ.get("SECRET_KEY", "").strip()
+if not _raw_secret:
+    _raw_secret = "nexora-dev-ephemeral-" + secrets.token_hex(16)
+app.secret_key = _raw_secret
+
+APP_URL = (os.environ.get("APP_URL") or "https://nexorainnovationslab.shop").strip().rstrip("/")
+GA_MEASUREMENT_ID = (os.environ.get("GA_MEASUREMENT_ID") or "").strip()
+WHATSAPP_NUMBER = re.sub(r"\D", "", os.environ.get("WHATSAPP_NUMBER", "917017096272")) or "917017096272"
+WHATSAPP_WEBHOOK_URL = (os.environ.get("WHATSAPP_WEBHOOK_URL") or "").strip()
+FORCE_HTTPS = os.environ.get("FORCE_HTTPS", "0") == "1"
+ASSET_VERSION = os.environ.get("ASSET_VERSION", "6.0.0")
 
 _is_https = (
     os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
-    or os.environ.get("APP_URL", "").strip().startswith("https://")
+    or APP_URL.startswith("https://") and APP_ENV == "production"
     or os.environ.get("RENDER_EXTERNAL_URL", "").strip().startswith("https://")
 )
 app.config.update(
@@ -91,13 +135,14 @@ app.config.update(
 )
 
 # ─────────────────────────────────────────────
-#  PostgreSQL Configuration (Supabase / .env override)
+#  Database Configuration (PostgreSQL or SQLite local/test)
 # ─────────────────────────────────────────────
 DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_PORT = int(os.environ.get("DB_PORT", 5432))
 DB_USER = os.environ.get("DB_USER", "postgres")
 DB_PASS = os.environ.get("DB_PASS", "")
 DB_NAME = os.environ.get("DB_NAME", "postgres")
+SQLITE_PATH = os.environ.get("SQLITE_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexora_local.db"))
 
 # ─────────────────────────────────────────────
 #  Email Configuration
@@ -106,8 +151,16 @@ EMAIL_ADDRESS = os.environ.get("EMAIL_ADDRESS", "nexorainnovationshub@gmail.com"
 EMAIL_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "nexorainnovationshub@gmail.com")
 
-DEFAULT_ADMIN_USER = "Tanmay Mittal"
-DEFAULT_ADMIN_PASS = "Tanmay@123"
+DEFAULT_ADMIN_USER = os.environ.get("DEFAULT_ADMIN_USER", "Tanmay Mittal")
+DEFAULT_ADMIN_PASS = os.environ.get("DEFAULT_ADMIN_PASS", "")
+if not DEFAULT_ADMIN_PASS and APP_ENV != "production":
+    # Non-production bootstrap fallback read from env or generated per-process
+    DEFAULT_ADMIN_PASS = os.environ.get("DEV_BOOTSTRAP_PASS", "")
+
+ALLOWED_ADMIN_ROLES = ("super_admin", "staff", "viewer")
+ALLOWED_MAINTENANCE_CATEGORIES = ("ssl", "domain", "dependency", "backup", "general")
+ALLOWED_MAINTENANCE_STATUSES = ("upcoming", "completed", "overdue")
+ALLOWED_PRIVACY_TYPES = ("export", "delete")
 
 # Allowed whitelists for strict input validation
 ALLOWED_SERVICES = (
@@ -150,16 +203,68 @@ logger = monitoring.logger
 
 
 # ═════════════════════════════════════════════
-#  DATABASE HELPERS (psycopg2 connection pool)
+#  DATABASE HELPERS (PostgreSQL Pool + SQLite Local/Test Mode)
 # ═════════════════════════════════════════════
 LAST_DB_ERROR = ""
 _db_pool = None
 _pool_lock = threading.Lock()
 
 
+def _use_sqlite() -> bool:
+    """Use SQLite when explicitly configured or during local/test runs without PostgreSQL."""
+    db_engine = os.environ.get("DB_ENGINE", "").strip().lower()
+    db_url = os.environ.get("DATABASE_URL", "").strip().lower()
+    if db_engine == "sqlite" or db_url.startswith("sqlite:") or os.environ.get("TESTING") == "1":
+        return True
+    if not _HAS_PSYCOPG2 and APP_ENV != "production":
+        return True
+    return False
+
+
+def _sqlite_db_path() -> str:
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    if db_url.lower().startswith("sqlite:///"):
+        return db_url[10:]
+    return os.environ.get("SQLITE_PATH", SQLITE_PATH)
+
+
+def _fmt_dt(val, fmt: str = "%Y-%m-%d %H:%M") -> str | None:
+    """Format a datetime/date object or ISO timestamp string uniformly across PostgreSQL & SQLite."""
+    if val is None or val == "":
+        return None
+    if isinstance(val, (datetime, date)):
+        return val.strftime(fmt)
+    s = str(val).strip()
+    for pat in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s, pat).strftime(fmt)
+        except ValueError:
+            continue
+    return s
+
+
+def _parse_dt(val) -> datetime | None:
+    """Parse a datetime or ISO timestamp string into a naive UTC datetime."""
+    if val is None or val == "":
+        return None
+    if isinstance(val, datetime):
+        return val.replace(tzinfo=None)
+    if isinstance(val, date):
+        return datetime(val.year, val.month, val.day)
+    s = str(val).strip()
+    for pat in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s, pat)
+        except ValueError:
+            continue
+    return None
+
+
 def _build_pool():
     """Create a ThreadedConnectionPool (min=1, max=5) using DATABASE_URL or individual params."""
     global LAST_DB_ERROR
+    if _use_sqlite() or not _HAS_PSYCOPG2:
+        return None
     try:
         db_url = os.environ.get("DATABASE_URL", "").strip()
         if db_url and DB_HOST == "localhost":
@@ -186,8 +291,18 @@ def _build_pool():
 
 
 def get_db():
-    """Borrow a connection from the pool (creates pool on first call)."""
+    """Borrow a PostgreSQL connection from pool, or open a SQLite connection in local/test mode."""
     global _db_pool, LAST_DB_ERROR
+    if _use_sqlite():
+        try:
+            conn = sqlite3.connect(_sqlite_db_path(), timeout=10, check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON")
+            return conn
+        except Exception as exc:
+            LAST_DB_ERROR = str(exc)
+            return None
+
     with _pool_lock:
         if _db_pool is None:
             _db_pool = _build_pool()
@@ -216,9 +331,17 @@ def get_db():
 
 
 def release_db(conn):
-    """Return a connection back to the pool."""
+    """Return a connection back to the pool (or close SQLite connection)."""
     global _db_pool
-    if conn and _db_pool:
+    if not conn:
+        return
+    if _use_sqlite():
+        try:
+            conn.close()
+        except Exception:
+            pass
+        return
+    if _db_pool:
         try:
             _db_pool.putconn(conn)
         except Exception:
@@ -226,6 +349,13 @@ def release_db(conn):
                 conn.close()
             except Exception:
                 pass
+
+
+def _adapt_sql_for_sqlite(sql: str) -> str:
+    """Translate PostgreSQL %s placeholders and RETURNING id for SQLite."""
+    out = sql.replace("%s", "?")
+    out = re.sub(r"\s+RETURNING\s+id\b", "", out, flags=re.IGNORECASE)
+    return out
 
 
 def db_ping() -> bool:
@@ -246,12 +376,27 @@ def db_ping() -> bool:
 
 
 def query_db(sql, args=(), one=False, commit=False):
-    """Execute a parameterized query and return results (uses pool)."""
+    """Execute a parameterized query and return results (PostgreSQL pool or SQLite)."""
     conn = get_db()
     if not conn:
         logger.error(f"DB connection unavailable for query: {sql[:60]}")
         return None
+    is_sqlite = _use_sqlite()
     try:
+        if is_sqlite:
+            cur = conn.cursor()
+            exec_sql = _adapt_sql_for_sqlite(sql)
+            cur.execute(exec_sql, args)
+            if commit:
+                conn.commit()
+                if exec_sql.lstrip().upper().startswith("INSERT") and cur.lastrowid:
+                    return cur.lastrowid
+                return cur.rowcount or True
+            rows = cur.fetchone() if one else cur.fetchall()
+            if one:
+                return dict(rows) if rows is not None else None
+            return [dict(r) for r in rows]
+
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(sql, args)
         if commit:
@@ -265,7 +410,7 @@ def query_db(sql, args=(), one=False, commit=False):
                 return row_dict.get("id") or cur.rowcount or True
             return cur.rowcount or True
         return cur.fetchone() if one else cur.fetchall()
-    except Error as exc:
+    except (PgError, sqlite3.Error) as exc:
         logger.error(f"Database query error: {exc}")
         try:
             conn.rollback()
@@ -283,50 +428,76 @@ def query_db(sql, args=(), one=False, commit=False):
         release_db(conn)
 
 
+def _exec_ddl(cur, pg_sql: str, sqlite_sql: str | None = None):
+    """Execute DDL statement compatible with active database engine."""
+    if _use_sqlite():
+        stmt = sqlite_sql or pg_sql
+        stmt = stmt.replace("SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY AUTOINCREMENT")
+        cur.execute(stmt)
+    else:
+        cur.execute(pg_sql)
+
+
+def _add_col_if_missing(cur, table: str, column: str, col_def: str):
+    """Idempotently add a column on both PostgreSQL and SQLite."""
+    if _use_sqlite():
+        cur.execute(f"PRAGMA table_info({table})")
+        existing = {row[1] for row in cur.fetchall()}
+        if column not in existing:
+            cur.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+    else:
+        cur.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {col_def}")
+
+
 def _backfill_uuids(cur):
     """Ensure all existing admin, order, enquiry, and review rows have valid UUIDs."""
+    ph = "?" if _use_sqlite() else "%s"
     cur.execute("SELECT id FROM admin WHERE user_uuid IS NULL OR user_uuid = ''")
-    for (aid,) in cur.fetchall():
-        cur.execute("UPDATE admin SET user_uuid = %s WHERE id = %s", (new_uuid(), aid))
+    for row in cur.fetchall():
+        aid = row[0]
+        cur.execute(f"UPDATE admin SET user_uuid = {ph} WHERE id = {ph}", (new_uuid(), aid))
 
     email_to_cust_uuid = {}
     cur.execute("SELECT LOWER(email), customer_uuid FROM orders WHERE customer_uuid IS NOT NULL")
-    for em, cuuid in cur.fetchall():
+    for row in cur.fetchall():
+        em, cuuid = row[0], row[1]
         if em and cuuid:
             email_to_cust_uuid[em] = cuuid
 
     cur.execute("SELECT id, LOWER(email), access_uuid, customer_uuid FROM orders WHERE access_uuid IS NULL OR customer_uuid IS NULL")
-    for oid, em, auuid, cuuid in cur.fetchall():
+    for row in cur.fetchall():
+        oid, em, auuid, cuuid = row[0], row[1], row[2], row[3]
         resolved_auuid = auuid or new_uuid()
         resolved_cuuid = cuuid or email_to_cust_uuid.get(em) or new_uuid()
         if em:
             email_to_cust_uuid.setdefault(em, resolved_cuuid)
         cur.execute(
-            "UPDATE orders SET access_uuid = %s, customer_uuid = %s WHERE id = %s",
+            f"UPDATE orders SET access_uuid = {ph}, customer_uuid = {ph} WHERE id = {ph}",
             (resolved_auuid, resolved_cuuid, oid),
         )
 
     cur.execute("SELECT id FROM enquiries WHERE access_uuid IS NULL OR access_uuid = ''")
-    for (eid,) in cur.fetchall():
-        cur.execute("UPDATE enquiries SET access_uuid = %s WHERE id = %s", (new_uuid(), eid))
+    for row in cur.fetchall():
+        cur.execute(f"UPDATE enquiries SET access_uuid = {ph} WHERE id = {ph}", (new_uuid(), row[0]))
 
     cur.execute("SELECT id FROM reviews WHERE review_uuid IS NULL OR review_uuid = ''")
-    for (rid,) in cur.fetchall():
-        cur.execute("UPDATE reviews SET review_uuid = %s WHERE id = %s", (new_uuid(), rid))
+    for row in cur.fetchall():
+        cur.execute(f"UPDATE reviews SET review_uuid = {ph} WHERE id = {ph}", (new_uuid(), row[0]))
 
 
 # ═════════════════════════════════════════════
 #  INIT DATABASE ON STARTUP (Zero-Downtime Safe)
 # ═════════════════════════════════════════════
 def init_db():
-    """Auto-create tables, UUID columns, hot-query indexes, and default admin safely."""
+    """Auto-create tables, UUID columns, roles, audit logs, hot-query indexes, and bootstrap admin safely."""
     conn = get_db()
     if not conn:
-        logger.warning("Cannot connect to PostgreSQL during init_db; check DB configuration.")
+        logger.warning("Cannot connect to database during init_db; check DB configuration.")
         return
+    ph = "?" if _use_sqlite() else "%s"
     try:
         cur = conn.cursor()
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS admin (
                 id SERIAL PRIMARY KEY,
                 user_uuid VARCHAR(36) UNIQUE,
@@ -335,15 +506,17 @@ def init_db():
                 full_name VARCHAR(150) DEFAULT '',
                 email VARCHAR(200) DEFAULT '',
                 phone VARCHAR(30) DEFAULT '',
+                role VARCHAR(30) DEFAULT 'super_admin' CHECK (role IN ('super_admin','staff','viewer')),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS user_uuid VARCHAR(36)")
-        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS full_name VARCHAR(150) DEFAULT ''")
-        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS email VARCHAR(200) DEFAULT ''")
-        cur.execute("ALTER TABLE admin ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''")
+        _add_col_if_missing(cur, "admin", "user_uuid", "VARCHAR(36)")
+        _add_col_if_missing(cur, "admin", "full_name", "VARCHAR(150) DEFAULT ''")
+        _add_col_if_missing(cur, "admin", "email", "VARCHAR(200) DEFAULT ''")
+        _add_col_if_missing(cur, "admin", "phone", "VARCHAR(30) DEFAULT ''")
+        _add_col_if_missing(cur, "admin", "role", "VARCHAR(30) DEFAULT 'super_admin'")
 
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS enquiries (
                 id SERIAL PRIMARY KEY,
                 access_uuid VARCHAR(36) UNIQUE,
@@ -354,12 +527,19 @@ def init_db():
                 subject VARCHAR(255) DEFAULT '',
                 message TEXT NOT NULL,
                 status VARCHAR(10) DEFAULT 'new' CHECK (status IN ('new','read','replied')),
+                utm_source VARCHAR(120) DEFAULT '',
+                utm_medium VARCHAR(120) DEFAULT '',
+                utm_campaign VARCHAR(120) DEFAULT '',
+                utm_term VARCHAR(120) DEFAULT '',
+                utm_content VARCHAR(120) DEFAULT '',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS access_uuid VARCHAR(36)")
+        _add_col_if_missing(cur, "enquiries", "access_uuid", "VARCHAR(36)")
+        for _ucol in ("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"):
+            _add_col_if_missing(cur, "enquiries", _ucol, "VARCHAR(120) DEFAULT ''")
 
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS orders (
                 id SERIAL PRIMARY KEY,
                 order_id VARCHAR(20) NOT NULL UNIQUE,
@@ -376,15 +556,22 @@ def init_db():
                 status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','accepted','inprogress','completed','rejected')),
                 expected_completion_date DATE DEFAULT NULL,
                 admin_notes TEXT,
+                utm_source VARCHAR(120) DEFAULT '',
+                utm_medium VARCHAR(120) DEFAULT '',
+                utm_campaign VARCHAR(120) DEFAULT '',
+                utm_term VARCHAR(120) DEFAULT '',
+                utm_content VARCHAR(120) DEFAULT '',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS final_amount VARCHAR(100) DEFAULT ''")
-        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_uuid VARCHAR(36)")
-        cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_uuid VARCHAR(36)")
+        _add_col_if_missing(cur, "orders", "final_amount", "VARCHAR(100) DEFAULT ''")
+        _add_col_if_missing(cur, "orders", "access_uuid", "VARCHAR(36)")
+        _add_col_if_missing(cur, "orders", "customer_uuid", "VARCHAR(36)")
+        for _ucol in ("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"):
+            _add_col_if_missing(cur, "orders", _ucol, "VARCHAR(120) DEFAULT ''")
 
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS clients (
                 id SERIAL PRIMARY KEY,
                 institute_name VARCHAR(200) NOT NULL,
@@ -398,7 +585,7 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS leads (
                 id SERIAL PRIMARY KEY,
                 institute_name VARCHAR(200) NOT NULL,
@@ -411,7 +598,7 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS projects (
                 id SERIAL PRIMARY KEY,
                 title VARCHAR(200) NOT NULL,
@@ -423,7 +610,7 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS payments (
                 id SERIAL PRIMARY KEY,
                 invoice_no VARCHAR(40) NOT NULL UNIQUE,
@@ -436,7 +623,7 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS reviews (
                 id SERIAL PRIMARY KEY,
                 review_uuid VARCHAR(36) UNIQUE,
@@ -450,9 +637,9 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS review_uuid VARCHAR(36)")
+        _add_col_if_missing(cur, "reviews", "review_uuid", "VARCHAR(36)")
 
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS admin_settings (
                 id INT PRIMARY KEY,
                 full_name VARCHAR(150) DEFAULT 'Nexora Admin',
@@ -465,14 +652,18 @@ def init_db():
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        cur.execute("""
-            INSERT INTO admin_settings (id, full_name, email, phone)
-            VALUES (1, 'Nexora Admin', 'nexorainnovationshub@gmail.com', '+91 7017096272')
-            ON CONFLICT (id) DO NOTHING
-        """)
+        if _use_sqlite():
+            cur.execute(
+                "INSERT OR IGNORE INTO admin_settings (id, full_name, email, phone) VALUES (1, 'Nexora Admin', 'nexorainnovationshub@gmail.com', '+91 7017096272')"
+            )
+        else:
+            cur.execute("""
+                INSERT INTO admin_settings (id, full_name, email, phone)
+                VALUES (1, 'Nexora Admin', 'nexorainnovationshub@gmail.com', '+91 7017096272')
+                ON CONFLICT (id) DO NOTHING
+            """)
 
-        # 30-Minute Expiring Password Reset Links Table
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS password_resets (
                 id SERIAL PRIMARY KEY,
                 reset_uuid VARCHAR(36) NOT NULL UNIQUE,
@@ -485,8 +676,7 @@ def init_db():
             )
         """)
 
-        # 30-Minute Expiring Customer Order Access Links Table
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS customer_access_tokens (
                 id SERIAL PRIMARY KEY,
                 token_uuid VARCHAR(36) NOT NULL UNIQUE,
@@ -499,8 +689,7 @@ def init_db():
             )
         """)
 
-        # Critical Monitoring Alerts Table
-        cur.execute("""
+        _exec_ddl(cur, """
             CREATE TABLE IF NOT EXISTS system_alerts (
                 id SERIAL PRIMARY KEY,
                 alert_uuid VARCHAR(36) NOT NULL UNIQUE,
@@ -513,10 +702,75 @@ def init_db():
             )
         """)
 
+        _exec_ddl(cur, """
+            CREATE TABLE IF NOT EXISTS order_history (
+                id SERIAL PRIMARY KEY,
+                order_id VARCHAR(20) NOT NULL,
+                status VARCHAR(20) NOT NULL,
+                note TEXT DEFAULT '',
+                changed_by VARCHAR(100) DEFAULT 'System',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        _exec_ddl(cur, """
+            CREATE TABLE IF NOT EXISTS activity_logs (
+                id SERIAL PRIMARY KEY,
+                actor VARCHAR(100) NOT NULL,
+                actor_role VARCHAR(30) DEFAULT 'super_admin',
+                action VARCHAR(80) NOT NULL,
+                target_type VARCHAR(40) DEFAULT '',
+                target_id VARCHAR(80) DEFAULT '',
+                details TEXT DEFAULT '',
+                ip_address VARCHAR(64) DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        _exec_ddl(cur, """
+            CREATE TABLE IF NOT EXISTS privacy_requests (
+                id SERIAL PRIMARY KEY,
+                request_uuid VARCHAR(36) NOT NULL UNIQUE,
+                email VARCHAR(200) NOT NULL,
+                request_type VARCHAR(20) NOT NULL CHECK (request_type IN ('export','delete')),
+                reason TEXT DEFAULT '',
+                status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','completed','rejected')),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        _exec_ddl(cur, """
+            CREATE TABLE IF NOT EXISTS maintenance_reminders (
+                id SERIAL PRIMARY KEY,
+                title VARCHAR(200) NOT NULL,
+                category VARCHAR(40) DEFAULT 'domain' CHECK (category IN ('ssl','domain','dependency','backup','general')),
+                due_date DATE DEFAULT NULL,
+                notes TEXT DEFAULT '',
+                status VARCHAR(20) DEFAULT 'upcoming' CHECK (status IN ('upcoming','completed','overdue')),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Seed initial maintenance reminders if empty
+        cur.execute("SELECT COUNT(*) FROM maintenance_reminders")
+        rem_count = cur.fetchone()[0]
+        if rem_count == 0:
+            seeds = [
+                ("Domain Renewal: nexorainnovationslab.shop", "domain", "2027-06-01", "Verify registrar auto-renew and WHOIS contact."),
+                ("TLS / SSL Certificate Check", "ssl", "2027-03-01", "Verify HTTPS certificate chain, HSTS, and CAA records."),
+                ("Python Dependency & Security Audit", "dependency", "2027-01-15", "Run pip-audit / security_audit.py and review CVEs."),
+                ("PostgreSQL Backup & Restore Drill", "backup", "2027-01-01", "Run backup_db.py and verify restore_db.py in staging."),
+            ]
+            for title, cat, due, notes in seeds:
+                cur.execute(
+                    f"INSERT INTO maintenance_reminders (title, category, due_date, notes, status) VALUES ({ph},{ph},{ph},{ph},'upcoming')",
+                    (title, cat, due, notes),
+                )
+
         # Backfill UUIDs for legacy rows
         _backfill_uuids(cur)
 
-        # Selective Indexes ONLY on Hot / High-Traffic Query Paths (keeps write overhead low)
+        # Selective Indexes ONLY on Hot / High-Traffic Query Paths
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_user_uuid ON admin (user_uuid)")
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_access_uuid ON orders (access_uuid)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_orders_customer_uuid ON orders (customer_uuid)")
@@ -527,36 +781,43 @@ def init_db():
         cur.execute("CREATE INDEX IF NOT EXISTS idx_password_resets_admin_exp ON password_resets (admin_id, expires_at DESC)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_customer_tokens_exp ON customer_access_tokens (expires_at)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_system_alerts_created ON system_alerts (created_at DESC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_order_history_oid ON order_history (order_id, created_at ASC)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs (created_at DESC)")
 
         conn.commit()
 
-        cur.execute("DELETE FROM admin WHERE username = %s", ("NexoraWebDev",))
+        cur.execute(f"DELETE FROM admin WHERE username = {ph}", ("NexoraWebDev",))
         conn.commit()
 
-        cur.execute("SELECT id, password, full_name, user_uuid, email FROM admin WHERE username = %s", (DEFAULT_ADMIN_USER,))
-        row = cur.fetchone()
-        if not row:
+        cur.execute("SELECT COUNT(*) FROM admin")
+        admin_total = cur.fetchone()[0]
+        if admin_total == 0 and DEFAULT_ADMIN_PASS:
             hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
             cur.execute(
-                "INSERT INTO admin (user_uuid, username, password, full_name, email, phone) VALUES (%s, %s, %s, %s, %s, %s)",
+                f"INSERT INTO admin (user_uuid, username, password, full_name, email, phone, role) VALUES ({ph},{ph},{ph},{ph},{ph},{ph},'super_admin')",
                 (new_uuid(), DEFAULT_ADMIN_USER, hashed, DEFAULT_ADMIN_USER, EMAIL_ADDRESS, "+91 7017096272"),
             )
             conn.commit()
-            logger.info(f"Default admin initialized: {DEFAULT_ADMIN_USER}")
+            logger.info(f"Bootstrap super_admin initialized from env: {DEFAULT_ADMIN_USER}")
         else:
-            if not row[1].startswith(("scrypt:", "pbkdf2:")) or row[1].endswith("$placeholder"):
-                hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
-                cur.execute("UPDATE admin SET password = %s WHERE id = %s", (hashed, row[0]))
-            if not (row[2] or "").strip():
-                cur.execute("UPDATE admin SET full_name = %s WHERE id = %s", (DEFAULT_ADMIN_USER, row[0]))
-            if not (row[3] or "").strip():
-                cur.execute("UPDATE admin SET user_uuid = %s WHERE id = %s", (new_uuid(), row[0]))
-            if not (row[4] or "").strip():
-                cur.execute("UPDATE admin SET email = %s WHERE id = %s", (EMAIL_ADDRESS, row[0]))
-            conn.commit()
+            cur.execute(f"SELECT id, password, full_name, user_uuid, email, role FROM admin WHERE username = {ph}", (DEFAULT_ADMIN_USER,))
+            row = cur.fetchone()
+            if row:
+                if (not row[1].startswith(("scrypt:", "pbkdf2:")) or row[1].endswith("$placeholder")) and DEFAULT_ADMIN_PASS:
+                    hashed = generate_password_hash(DEFAULT_ADMIN_PASS, method="pbkdf2:sha256")
+                    cur.execute(f"UPDATE admin SET password = {ph} WHERE id = {ph}", (hashed, row[0]))
+                if not (row[2] or "").strip():
+                    cur.execute(f"UPDATE admin SET full_name = {ph} WHERE id = {ph}", (DEFAULT_ADMIN_USER, row[0]))
+                if not (row[3] or "").strip():
+                    cur.execute(f"UPDATE admin SET user_uuid = {ph} WHERE id = {ph}", (new_uuid(), row[0]))
+                if not (row[4] or "").strip():
+                    cur.execute(f"UPDATE admin SET email = {ph} WHERE id = {ph}", (EMAIL_ADDRESS, row[0]))
+                if not (row[5] or "").strip():
+                    cur.execute(f"UPDATE admin SET role = 'super_admin' WHERE id = {ph}", (row[0],))
+                conn.commit()
 
-        logger.info("PostgreSQL database, UUID constraints, and hot-query indexes ready")
-    except Error as exc:
+        logger.info("Database schema, UUID constraints, roles, and hot-query indexes ready")
+    except (PgError, sqlite3.Error) as exc:
         logger.error(f"DB init error: {exc}")
         try:
             conn.rollback()
@@ -573,6 +834,102 @@ def generate_order_id() -> str:
     """Generate unique order ID like NL-XXXXXX."""
     suffix = "".join(random.choices(string.digits, k=6))
     return f"NL-{suffix}"
+
+
+def _build_whatsapp_link(phone: str, text: str) -> str:
+    digits = re.sub(r"\D", "", str(phone or ""))
+    if len(digits) == 10:
+        digits = "91" + digits
+    if not digits:
+        digits = WHATSAPP_NUMBER
+    return f"https://wa.me/{digits}?text={urllib.parse.quote(text)}"
+
+
+def _notify_whatsapp_hook(event_type: str, summary: str, payload: dict | None = None):
+    """Fire optional WhatsApp webhook notification if enabled in admin_settings."""
+    if not WHATSAPP_WEBHOOK_URL:
+        return
+    try:
+        settings = query_db("SELECT whatsapp_alerts FROM admin_settings WHERE id=1", one=True) or {}
+        if not settings.get("whatsapp_alerts"):
+            return
+    except Exception:
+        return
+
+    def _send():
+        try:
+            body = json.dumps({
+                "event": event_type,
+                "summary": summary,
+                "payload": payload or {},
+                "timestamp": utc_now_naive().isoformat() + "Z",
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                WHATSAPP_WEBHOOK_URL,
+                data=body,
+                headers={"Content-Type": "application/json", "User-Agent": "NexoraWhatsAppHook/1.0"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=5):
+                pass
+        except Exception as exc:
+            logger.warning(f"WhatsApp webhook failed: {exc}")
+
+    threading.Thread(target=_send, daemon=True).start()
+
+
+def log_activity(action: str, target_type: str = "", target_id: str = "", details: str = "", actor: str | None = None, actor_role: str | None = None):
+    """Persist an auditable admin/system activity entry."""
+    try:
+        cur_admin = getattr(g, "current_admin", None) or {}
+        who = actor or cur_admin.get("username") or session.get("admin_user") or "System"
+        role = actor_role or cur_admin.get("role") or session.get("admin_role") or "system"
+        ip = (request.remote_addr if request else "") or ""
+        query_db(
+            """INSERT INTO activity_logs (actor, actor_role, action, target_type, target_id, details, ip_address)
+               VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (
+                sanitize_text(who, 100),
+                sanitize_text(role, 30),
+                sanitize_text(action, 80),
+                sanitize_text(target_type, 40),
+                sanitize_text(target_id, 80),
+                sanitize_text(details, 500),
+                sanitize_text(ip, 64),
+            ),
+            commit=True,
+        )
+    except Exception as exc:
+        logger.warning(f"Activity log write failed: {exc}")
+
+
+def add_order_history(order_id: str, status: str, note: str = "", changed_by: str = "System"):
+    """Append an entry to the order milestone/status history timeline."""
+    try:
+        query_db(
+            "INSERT INTO order_history (order_id, status, note, changed_by) VALUES (%s,%s,%s,%s) RETURNING id",
+            (order_id, status, sanitize_text(note, 500), sanitize_text(changed_by, 100)),
+            commit=True,
+        )
+    except Exception as exc:
+        logger.warning(f"Order history write failed: {exc}")
+
+
+def _get_public_review_stats() -> dict:
+    """Return approved review count and average rating for JSON-LD schema."""
+    try:
+        row = query_db(
+            "SELECT COUNT(*) AS cnt, AVG(rating) AS avg_rating FROM reviews WHERE is_visible = 1",
+            one=True,
+        )
+        if row and (row.get("cnt") or 0) > 0:
+            return {
+                "count": int(row["cnt"]),
+                "avg": round(float(row["avg_rating"] or 5.0), 1),
+            }
+    except Exception:
+        pass
+    return {"count": 0, "avg": 5.0}
 
 
 def send_email(to_email, subject, body_html):
@@ -606,6 +963,29 @@ def send_email(to_email, subject, body_html):
 
 
 monitoring.attach_callbacks(query_db, send_email, ADMIN_EMAIL)
+
+
+@app.context_processor
+def inject_template_globals():
+    """Provide CSRF token, SEO canonical URL, asset flags, and studio metadata to all templates."""
+    static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+    has_min = (
+        os.path.exists(os.path.join(static_dir, "css", "style.min.css"))
+        and os.path.exists(os.path.join(static_dir, "js", "main.min.js"))
+    )
+    req_path = request.path if request else "/"
+    return {
+        "csrf_token": get_csrf_token(session),
+        "ga_measurement_id": GA_MEASUREMENT_ID,
+        "whatsapp_number": WHATSAPP_NUMBER,
+        "app_env": APP_ENV,
+        "app_version": monitoring.app_version,
+        "asset_version": ASSET_VERSION,
+        "use_minified": has_min and os.environ.get("USE_MINIFIED_ASSETS", "1") == "1",
+        "app_url": APP_URL,
+        "canonical_url": f"{APP_URL}{req_path}",
+        "review_stats": _get_public_review_stats(),
+    }
 
 
 def _wants_json_response() -> bool:
@@ -951,7 +1331,8 @@ def track():
             one=True,
         )
         now = utc_now_naive()
-        if not tok_row or tok_row.get("used_at") is not None or tok_row["expires_at"] <= now:
+        exp_dt = _parse_dt(tok_row.get("expires_at")) if tok_row else None
+        if not tok_row or tok_row.get("used_at") is not None or not exp_dt or exp_dt <= now:
             access_error = "This private access link is invalid, already used, or expired (links expire after 30 minutes)."
         else:
             query_db(
@@ -1179,9 +1560,9 @@ def _format_customer_order(row: dict) -> dict:
         "budget": row.get("budget"),
         "final_amount": row.get("final_amount"),
         "status": row["status"],
-        "expected_completion_date": ecd.strftime("%Y-%m-%d") if ecd else None,
+        "expected_completion_date": _fmt_dt(ecd, "%Y-%m-%d") if ecd else None,
         "admin_notes": row.get("admin_notes"),
-        "created_at": row["created_at"].strftime("%Y-%m-%d %H:%M:%S") if row.get("created_at") else None,
+        "created_at": _fmt_dt(row.get("created_at"), "%Y-%m-%d %H:%M:%S"),
     }
 
 
@@ -1468,7 +1849,8 @@ def admin_reset_password_page():
             reason="This password reset link has already been used.",
             token="",
         ), 410
-    if row["expires_at"] <= now:
+    exp_dt = _parse_dt(row.get("expires_at"))
+    if not exp_dt or exp_dt <= now:
         return render_template(
             "reset_password.html",
             valid=False,
@@ -1508,7 +1890,8 @@ def confirm_admin_password_reset():
         one=True,
     )
     now = utc_now_naive()
-    if not row or row.get("used_at") is not None or row["expires_at"] <= now:
+    exp_dt = _parse_dt(row.get("expires_at")) if row else None
+    if not row or row.get("used_at") is not None or not exp_dt or exp_dt <= now:
         return jsonify({
             "success": False,
             "message": f"Reset link is invalid, already used, or expired (links expire after {RESET_LINK_TTL_MINUTES} minutes).",
@@ -1555,7 +1938,7 @@ def admin_stats():
 def get_enquiries():
     rows = query_db("SELECT * FROM enquiries ORDER BY created_at DESC") or []
     for r in rows:
-        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+        r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
     return jsonify(rows)
 
 
@@ -1578,10 +1961,10 @@ def manage_enquiry(eid):
 def get_orders():
     rows = query_db("SELECT * FROM orders ORDER BY created_at DESC") or []
     for r in rows:
-        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
-        r["updated_at"] = r["updated_at"].strftime("%Y-%m-%d %H:%M")
+        r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
+        r["updated_at"] = _fmt_dt(r.get("updated_at"), "%Y-%m-%d %H:%M")
         ecd = r.get("expected_completion_date")
-        r["expected_completion_date"] = ecd.strftime("%Y-%m-%d") if ecd else None
+        r["expected_completion_date"] = _fmt_dt(ecd, "%Y-%m-%d") if ecd else None
     return jsonify(rows)
 
 
@@ -1648,7 +2031,7 @@ def public_reviews():
         if rows is None:
             return jsonify([])
         for r in rows:
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or request.form or {}
@@ -1682,7 +2065,7 @@ def admin_reviews():
     if request.method == "GET":
         rows = query_db("SELECT * FROM reviews ORDER BY created_at DESC") or []
         for r in rows:
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
@@ -1728,8 +2111,8 @@ def admin_clients():
         rows = query_db("SELECT * FROM clients ORDER BY created_at DESC") or []
         for r in rows:
             jd = r.get("joined_date")
-            r["joined_date"] = jd.strftime("%Y-%m-%d") if jd else r["created_at"].strftime("%Y-%m-%d")
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["joined_date"] = _fmt_dt(jd, "%Y-%m-%d") if jd else _fmt_dt(r.get("created_at"), "%Y-%m-%d")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
@@ -1796,7 +2179,7 @@ def admin_leads():
     if request.method == "GET":
         rows = query_db("SELECT * FROM leads ORDER BY created_at DESC") or []
         for r in rows:
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
@@ -1847,8 +2230,8 @@ def admin_projects():
         rows = query_db("SELECT * FROM projects ORDER BY created_at DESC") or []
         for r in rows:
             dd = r.get("due_date")
-            r["due_date"] = dd.strftime("%Y-%m-%d") if dd else None
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["due_date"] = _fmt_dt(dd, "%Y-%m-%d") if dd else None
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
@@ -1899,8 +2282,8 @@ def admin_payments():
         for r in rows:
             r["amount"] = float(r.get("amount") or 0)
             pd = r.get("payment_date")
-            r["payment_date"] = pd.strftime("%Y-%m-%d") if pd else r["created_at"].strftime("%Y-%m-%d")
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["payment_date"] = _fmt_dt(pd, "%Y-%m-%d") if pd else _fmt_dt(r.get("created_at"), "%Y-%m-%d")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
         return jsonify(rows)
 
     data = request.get_json(silent=True) or {}
@@ -2082,7 +2465,7 @@ def admin_manage_list():
         return jsonify({"success": False, "message": "Invalid authorizing admin username or password."}), 401
     rows = query_db("SELECT id, user_uuid, username, full_name, created_at FROM admin ORDER BY id ASC") or []
     for r in rows:
-        r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+        r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
     return jsonify({"success": True, "admins": rows})
 
 
@@ -2164,7 +2547,7 @@ def admin_accounts_api():
     if request.method == "GET":
         rows = query_db("SELECT id, user_uuid, username, email, created_at FROM admin ORDER BY id ASC") or []
         for r in rows:
-            r["created_at"] = r["created_at"].strftime("%Y-%m-%d %H:%M")
+            r["created_at"] = _fmt_dt(r.get("created_at"), "%Y-%m-%d %H:%M")
             r["is_current"] = r["username"] == session.get("admin_user")
         return jsonify(rows)
 

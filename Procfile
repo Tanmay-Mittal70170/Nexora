@@ -1,1 +1,1 @@
-web: gunicorn --timeout 60 app:app
+web: gunicorn -c gunicorn.conf.py app:app
