@@ -278,12 +278,33 @@ h1, h2, h3, h4 {
   font-size: 0.83rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: var(--transition);
   box-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
 }
 .btn-nav-cta:hover {
   background: #ececf0;
   box-shadow: 0 0 30px rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.btn-nav-admin {
+  display: inline-flex; align-items: center; gap: 0.38rem;
+  padding: 0.52rem 1.05rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--silver);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+.btn-nav-admin:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -342,7 +363,7 @@ h1, h2, h3, h4 {
 .nav-link.active { font-weight: 600; }
 .nav-link:hover::after, .nav-link.active::after { width: 100%; }
 
-.nav-actions { display: flex; align-items: center; gap: 0.65rem; }
+.nav-actions { display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
 .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
 .hamburger span { width: 22px; height: 1.5px; background: var(--text-primary); border-radius: 2px; transition: var(--transition); display: block; }
 .hamburger.active span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
@@ -1532,7 +1553,7 @@ textarea { resize: vertical; min-height: 115px; }
   }
   .nav-links.open { display: flex; }
   .hamburger { display: flex; }
-  .btn-nav-cta { display: none; }
+  .btn-nav-cta, .btn-nav-admin { display: none; }
   .form-row { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
   .glass-form { padding: 1.5rem 1.25rem; }
@@ -1914,7 +1935,7 @@ textarea:focus-visible {
   }
   .nav-links.open { display: flex; }
   .hamburger { display: flex; }
-  .btn-nav-cta { display: none; }
+  .btn-nav-cta, .btn-nav-admin { display: none; }
   .nav-dropdown-menu {
     position: static;
     box-shadow: none;
