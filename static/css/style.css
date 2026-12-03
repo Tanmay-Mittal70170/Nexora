@@ -891,6 +891,14 @@ h1, h2, h3, h4 {
   padding: 1.35rem; overflow: hidden; position: relative;
   border-bottom: 1px solid var(--glass-border);
 }
+.portfolio-visual.portfolio-visual-thumb {
+  height: auto; aspect-ratio: 16 / 9; padding: 0;
+}
+.demo-thumb-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.35s ease;
+}
+.portfolio-card:hover .demo-thumb-img { transform: scale(1.035); }
 .portfolio-web,
 .portfolio-hospitality,
 .portfolio-salon,
@@ -905,14 +913,17 @@ h1, h2, h3, h4 {
   width: 100%; height: 100%; text-decoration: none; position: relative;
 }
 .mock-launch-pill {
-  position: absolute; bottom: 0.45rem; right: 0.45rem;
+  position: absolute; bottom: 0.6rem; right: 0.6rem;
   font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
-  padding: 0.24rem 0.62rem; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92); color: #050507;
-  opacity: 0.92; transition: var(--transition);
+  padding: 0.26rem 0.68rem; border-radius: 999px;
+  background: rgba(9, 9, 13, 0.88); color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  transition: var(--transition);
 }
 .portfolio-card:hover .mock-launch-pill {
-  background: #ffffff; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  background: #ffffff; color: #050507; border-color: #ffffff; transform: translateY(-2px);
 }
 
 /* Mock Browser */
