@@ -1,0 +1,214 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #f5f5f4; color: #18181b; font-family: 'Inter', system-ui, sans-serif; }
+  .re-wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+  .re-nav { background: #ffffff; border-bottom: 1px solid #e7e5e4; padding: 0.95rem 0; }
+  .re-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .re-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.22rem; color: #064e3b; }
+  .re-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 1.2rem; border-radius: 10px; background: #065f46; color: #ffffff; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; text-decoration: none; }
+  .re-btn:hover { background: #064e3b; }
+  .re-hero { background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%); color: #ffffff; padding: 3rem 0; }
+  .re-filter-bar { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 1.2rem; margin: -1.75rem auto 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; align-items: end; box-shadow: 0 14px 32px rgba(0,0,0,0.08); }
+  .re-input { width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid #d6d3d1; font-size: 0.85rem; font-family: inherit; background: #ffffff; }
+  .re-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2.75rem; }
+  .re-card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .re-art { height: 150px; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; color: #ffffff; }
+  .re-body { padding: 1.15rem; display: grid; gap: 0.5rem; flex: 1; }
+  .re-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+  .re-box { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 1.5rem; }
+  @media (max-width: 820px) { .re-two { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<nav class="re-nav">
+  <div class="re-wrap re-nav-in">
+    <div class="re-brand">Skyline Crest <span style="color:#b45309;">Realty</span></div>
+    <div style="display:flex;gap:1rem;align-items:center;font-size:0.86rem;">
+      <a href="#re-listings" style="color:#44403c;text-decoration:none;font-weight:600;">Properties</a>
+      <a href="#re-emi" style="color:#44403c;text-decoration:none;font-weight:600;">EMI Calculator</a>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;padding:0.35rem 0.75rem;border-radius:999px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;">Shortlisted (<span id="re-saved">0</span>)</span>
+    </div>
+  </div>
+</nav>
+
+<section class="re-hero">
+  <div class="re-wrap">
+    <span style="display:inline-block;padding:0.25rem 0.75rem;border-radius:999px;background:rgba(255,255,255,0.12);font-family:'JetBrains Mono',monospace;font-size:0.72rem;margin-bottom:0.85rem;">RERA-VERIFIED LISTINGS • NCR &amp; GREATER NOIDA</span>
+    <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.95rem,4vw,2.9rem);line-height:1.15;margin-bottom:0.75rem;">Discover Verified Homes &amp; Investment Spaces</h1>
+    <p style="color:#d1fae5;max-width:650px;line-height:1.6;">Interactive property portal demo: filter residences by category, configuration, and budget, save favorites, calculate home-loan EMI, and schedule site visits.</p>
+  </div>
+</section>
+
+<div class="re-wrap">
+  <div class="re-filter-bar">
+    <div>
+      <label for="re-type" style="display:block;font-size:0.75rem;color:#57534e;font-weight:600;margin-bottom:0.25rem;">Property Type</label>
+      <select id="re-type" class="re-input">
+        <option value="all">All Types</option>
+        <option value="Apartment">Apartments</option>
+        <option value="Villa">Villas</option>
+        <option value="Commercial">Commercial / Retail</option>
+      </select>
+    </div>
+    <div>
+      <label for="re-bhk" style="display:block;font-size:0.75rem;color:#57534e;font-weight:600;margin-bottom:0.25rem;">Configuration</label>
+      <select id="re-bhk" class="re-input">
+        <option value="all">Any Config</option>
+        <option value="2 BHK">2 BHK</option>
+        <option value="3 BHK">3 BHK</option>
+        <option value="4 BHK">4 BHK</option>
+        <option value="Studio / Shop">Studio / Shop</option>
+      </select>
+    </div>
+    <div>
+      <label for="re-budget" style="display:block;font-size:0.75rem;color:#57534e;font-weight:600;margin-bottom:0.25rem;">Max Budget: <strong id="re-budget-lbl" style="color:#065f46;">₹2.50 Cr</strong></label>
+      <input type="range" id="re-budget" min="50" max="250" step="10" value="250" style="width:100%;"/>
+    </div>
+    <button type="button" id="re-reset" class="re-btn" style="background:#18181b;">Reset Filters</button>
+  </div>
+
+  <div id="re-listings" class="re-grid"></div>
+
+  <div id="re-emi" class="re-two">
+    <div class="re-box">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#065f46;font-weight:700;">HOME LOAN PLANNER</span>
+      <h2 style="font-size:1.35rem;margin:0.25rem 0 1rem;">Interactive EMI Calculator</h2>
+      <div style="display:grid;gap:0.85rem;">
+        <div>
+          <label for="re-loan" style="font-size:0.8rem;color:#44403c;">Loan Amount: <strong id="re-loan-lbl">₹75 Lakhs</strong></label>
+          <input type="range" id="re-loan" min="20" max="200" step="5" value="75" style="width:100%;"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+          <div>
+            <label for="re-rate" style="display:block;font-size:0.78rem;color:#44403c;margin-bottom:0.25rem;">Interest (% p.a.)</label>
+            <input type="number" id="re-rate" class="re-input" value="8.6" step="0.1" min="6" max="15"/>
+          </div>
+          <div>
+            <label for="re-tenure" style="display:block;font-size:0.78rem;color:#44403c;margin-bottom:0.25rem;">Tenure (Years)</label>
+            <input type="number" id="re-tenure" class="re-input" value="20" min="5" max="30"/>
+          </div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:1rem;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:0.75rem;color:#065f46;">Estimated Monthly EMI</div>
+            <strong id="re-emi-val" style="font-size:1.5rem;color:#064e3b;">₹65,562 / mo</strong>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#065f46;">INSTANT ESTIMATE</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="re-visit" class="re-box">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#b45309;font-weight:700;">BOOK TOUR</span>
+      <h2 style="font-size:1.35rem;margin:0.25rem 0 1rem;">Schedule a Site Visit</h2>
+      <form id="re-form" style="display:grid;gap:0.75rem;">
+        <input type="text" id="re-vname" class="re-input" placeholder="Your Full Name" required/>
+        <input type="text" id="re-vprop" class="re-input" value="Emerald Heights Residences (3 BHK)" required/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+          <input type="date" id="re-vdate" class="re-input" required/>
+          <select id="re-vmode" class="re-input"><option>In-Person Site Tour</option><option>Live Video Walkthrough</option></select>
+        </div>
+        <button type="submit" class="re-btn">Request Site Visit →</button>
+        <div id="re-vok" style="display:none;padding:0.8rem;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:0.82rem;"></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var props = [
+    { id: 1, title: 'Emerald Heights Residences', type: 'Apartment', bhk: '3 BHK', loc: 'Sector 150, Noida', area: '1,780 sq.ft', lakhs: 135, rera: 'UPRERAPRJ-4102', grad: 'linear-gradient(135deg,#065f46,#10b981)' },
+    { id: 2, title: 'Crestwood Garden Villas', type: 'Villa', bhk: '4 BHK', loc: 'Greater Noida West', area: '2,850 sq.ft', lakhs: 215, rera: 'UPRERAPRJ-8821', grad: 'linear-gradient(135deg,#78350f,#d97706)' },
+    { id: 3, title: 'Horizon Park 2BHK Suites', type: 'Apartment', bhk: '2 BHK', loc: 'Techzone IV, Greater Noida', area: '1,180 sq.ft', lakhs: 72, rera: 'UPRERAPRJ-2910', grad: 'linear-gradient(135deg,#1e3a8a,#3b82f6)' },
+    { id: 4, title: 'Axis Plaza High-Street Retail', type: 'Commercial', bhk: 'Studio / Shop', loc: 'Alpha Commercial Belt', area: '640 sq.ft', lakhs: 58, rera: 'UPRERAPRJ-6514', grad: 'linear-gradient(135deg,#3f3f46,#71717a)' }
+  ];
+  var saved = new Set();
+  var vd = document.getElementById('re-vdate');
+  if (vd) vd.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  function fmtLakhs(l) {
+    return l >= 100 ? ('₹' + (l / 100).toFixed(2) + ' Cr') : ('₹' + l + ' Lakhs');
+  }
+
+  function renderProps() {
+    var t = document.getElementById('re-type').value;
+    var b = document.getElementById('re-bhk').value;
+    var maxL = Number(document.getElementById('re-budget').value);
+    document.getElementById('re-budget-lbl').textContent = fmtLakhs(maxL);
+
+    var list = props.filter(function (p) {
+      return (t === 'all' || p.type === t) && (b === 'all' || p.bhk === b) && p.lakhs <= maxL;
+    });
+    var box = document.getElementById('re-listings');
+    box.innerHTML = list.length ? list.map(function (p) {
+      var isFav = saved.has(p.id);
+      return '<div class="re-card">' +
+        '<div class="re-art" style="background:' + p.grad + ';">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:0.68rem;font-family:\'JetBrains Mono\',monospace;background:rgba(0,0,0,0.35);padding:0.22rem 0.55rem;border-radius:999px;">' + p.rera + '</span>' +
+            '<button type="button" data-fav="' + p.id + '" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:0.25rem 0.6rem;border-radius:999px;cursor:pointer;font-size:0.75rem;">' + (isFav ? '♥ Saved' : '♡ Save') + '</button>' +
+          '</div>' +
+          '<strong style="font-size:1.35rem;">' + fmtLakhs(p.lakhs) + '</strong>' +
+        '</div>' +
+        '<div class="re-body">' +
+          '<div style="font-size:0.74rem;color:#065f46;font-weight:700;">' + p.type + ' • ' + p.bhk + ' • ' + p.area + '</div>' +
+          '<h3 style="font-size:1.05rem;">' + p.title + '</h3>' +
+          '<div style="font-size:0.82rem;color:#57534e;">📍 ' + p.loc + '</div>' +
+          '<button type="button" class="re-btn" style="margin-top:0.35rem;" data-tour="' + p.title + ' (' + p.bhk + ')">Schedule Site Visit →</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="re-box">No properties match that filter — adjust your budget slider or reset filters.</div>';
+
+    box.querySelectorAll('[data-fav]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = Number(btn.getAttribute('data-fav'));
+        if (saved.has(id)) saved.delete(id); else saved.add(id);
+        document.getElementById('re-saved').textContent = saved.size;
+        renderProps();
+      });
+    });
+    box.querySelectorAll('[data-tour]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('re-vprop').value = btn.getAttribute('data-tour');
+        document.getElementById('re-visit').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  function calcEmi() {
+    var P = Number(document.getElementById('re-loan').value) * 100000;
+    document.getElementById('re-loan-lbl').textContent = '₹' + document.getElementById('re-loan').value + ' Lakhs';
+    var r = (Number(document.getElementById('re-rate').value) || 8.6) / 12 / 100;
+    var n = (Number(document.getElementById('re-tenure').value) || 20) * 12;
+    var emi = Math.round(P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1));
+    document.getElementById('re-emi-val').textContent = '₹' + emi.toLocaleString('en-IN') + ' / mo';
+  }
+
+  ['re-type', 're-bhk', 're-budget'].forEach(function (id) { document.getElementById(id).addEventListener('input', renderProps); });
+  document.getElementById('re-reset').addEventListener('click', function () {
+    document.getElementById('re-type').value = 'all';
+    document.getElementById('re-bhk').value = 'all';
+    document.getElementById('re-budget').value = 250;
+    renderProps();
+  });
+  ['re-loan', 're-rate', 're-tenure'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcEmi); });
+  document.getElementById('re-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var vname = (document.getElementById('re-vname').value || 'Visitor').trim();
+    var prop = document.getElementById('re-vprop').value;
+    var dt = document.getElementById('re-vdate').value;
+    var ok = document.getElementById('re-vok');
+    ok.style.display = 'block';
+    ok.textContent = 'Demo Tour #SC-' + Math.floor(100 + Math.random() * 899) + ' scheduled for ' + vname + ' (' + prop + ') on ' + dt + '.';
+  });
+
+  renderProps();
+  calcEmi();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+<div class="portfolio-filters" data-aos="fade-up">
+  <button type="button" class="filter-tab active" data-filter="all">All Showcase ({{ demo_catalog | length }})</button>
+  <button type="button" class="filter-tab" data-filter="hospitality">Restaurants &amp; Retail</button>
+  <button type="button" class="filter-tab" data-filter="web">Business &amp; Portals</button>
+  <button type="button" class="filter-tab" data-filter="dashboard">Dashboards</button>
+  <button type="button" class="filter-tab" data-filter="ai">AI Preview</button>
+</div>
+
+<div class="portfolio-grid">
+  {% for d in demo_catalog %}
+  <div class="portfolio-card spotlight-card" data-category="{{ d.category }}" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 60 }}">
+    <div class="portfolio-visual portfolio-{{ d.visual_type }}">
+      {% if d.visual_type == 'ai' %}
+      <div class="mock-chat">
+        <div class="chat-bubble bot" id="demo-bot-reply">Ask me anything! Click a quick prompt below:</div>
+        <div class="chat-bubble user" id="demo-user-msg">What will AI &amp; Automation cover?</div>
+        <div class="chat-quick-prompts">
+          <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('leads')">Lead Capture</button>
+          <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('whatsapp')">WhatsApp Bot</button>
+          <button type="button" class="chat-prompt-btn" onclick="triggerDemoBot('pricing')">Launch Status</button>
+        </div>
+      </div>
+      {% elif d.visual_type == 'dash' %}
+      <a href="/demo/{{ d.slug }}" class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
+        <div class="mock-dashboard">
+          <div class="dash-sidebar"><div></div><div></div><div></div><div></div></div>
+          <div class="dash-main">
+            <div class="dash-stats"><div></div><div></div><div></div></div>
+            <div class="dash-chart"></div>
+          </div>
+        </div>
+        <span class="mock-launch-pill">Open Interactive Demo ↗</span>
+      </a>
+      {% elif d.visual_type == 'ecom' %}
+      <a href="/demo/{{ d.slug }}" class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
+        <div class="mock-browser">
+          <div class="mock-bar"><span></span><span></span><span></span></div>
+          <div class="mock-screen ecom">
+            <div class="mock-grid"><div></div><div></div><div></div><div></div></div>
+          </div>
+        </div>
+        <span class="mock-launch-pill">Open Live Store Demo →</span>
+      </a>
+      {% elif d.visual_type == 'restaurant' %}
+      <a href="/demo/{{ d.slug }}" class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
+        <div class="mock-browser">
+          <div class="mock-bar"><span></span><span></span><span></span></div>
+          <div class="mock-screen">
+            <div class="mock-nav"></div>
+            <div class="mock-menu-grid">
+              <div class="mock-menu-col"><div></div><div></div><div></div><div></div></div>
+              <div class="mock-menu-card"></div>
+            </div>
+          </div>
+        </div>
+        <span class="mock-launch-pill">Open Restaurant Demo →</span>
+      </a>
+      {% else %}
+      <a href="/demo/{{ d.slug }}" class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
+        <div class="mock-browser">
+          <div class="mock-bar"><span></span><span></span><span></span></div>
+          <div class="mock-screen">
+            <div class="mock-nav"></div>
+            <div class="mock-hero"></div>
+            <div class="mock-cards"><div></div><div></div><div></div></div>
+          </div>
+        </div>
+        <span class="mock-launch-pill">Open Live Demo →</span>
+      </a>
+      {% endif %}
+    </div>
+    <div class="portfolio-info">
+      <span class="demo-badge"{% if d.coming_soon %} style="color:var(--amber);border-color:rgba(251,191,36,0.3);"{% endif %}>{{ d.badge }}</span>
+      <h3>{{ d.title }}</h3>
+      <p>{{ d.short_desc }}</p>
+      <div class="portfolio-tags">
+        {% for tag in d.tags %}
+        <span>{{ tag }}</span>
+        {% endfor %}
+      </div>
+      <div class="portfolio-actions">
+        <a href="/demo/{{ d.slug }}" class="btn-demo-live">Live Demo →</a>
+        <div class="portfolio-actions-right">
+          <button type="button" class="btn-preview-mini" onclick="openDemoModal('{{ d.spec_key }}')">Specs</button>
+          <a href="{{ d.order_href }}" class="service-cta{% if d.coming_soon %} service-cta-muted{% endif %}">{{ d.order_label }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>

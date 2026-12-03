@@ -728,79 +728,127 @@ const DEMO_SPECS = {
     title: 'Restaurant Ordering & Table Hub',
     desc: 'Designed for restaurants, cafes, and cloud kitchens to manage digital menus, QR table bookings, and direct customer orders.',
     features: [
-      'Mobile-First Digital Menu & Category Filters',
+      'Mobile-First Digital Menu & Veg / Course Filters',
       'Instant Table Reservation & Dining Slots',
-      'Direct Cart Checkout & Order Tracking (NL-ID)',
+      'Direct Cart Checkout, Promo Codes & Kitchen Token Tracker',
       'Admin Order Dashboard with Final ₹ & ETA Controls'
     ],
     eta: 'Typical Delivery: 7–14 Days',
     service: 'Web Development',
-  },
-  clinic: {
-    tag: 'LOCAL BUSINESS & SERVICE BLUEPRINT',
-    title: 'Clinic, Salon & Business Portal',
-    desc: 'Built for clinics, salons, agencies, and local businesses needing effortless booking, service menus, and client enquiries.',
-    features: [
-      'Service Catalog & Transparent Pricing Display',
-      'Online Appointment & Consultation Booking',
-      'Automated Email Confirmations & Follow-Ups',
-      'Mobile-Responsive UI & Google Search Ready'
-    ],
-    eta: 'Typical Delivery: 7–12 Days',
-    service: 'Web Development',
-  },
-  coaching: {
-    tag: 'EDUCATION & INSTITUTES BLUEPRINT',
-    title: 'Coaching Institute Portal',
-    desc: 'Built for coaching centers & academies looking to convert online traffic into batch admissions.',
-    features: [
-      'Dynamic Course & Batch Schedule Showcase',
-      'Instant Admission Enquiry & Callback Form',
-      'Mobile-First Student Portal & Notes Section',
-      'Admin Management Panel with Lead Alerts'
-    ],
-    eta: 'Typical Delivery: 7–12 Days',
-    service: 'Web Development',
+    demoUrl: '/demo/restaurant',
   },
   ecom: {
     tag: 'COMMERCE BLUEPRINT',
     title: 'Modern E-Commerce Store',
     desc: 'Fast, responsive storefront engineered for product discovery, smooth checkout, and customer order tracking.',
     features: [
-      'Category Filtering & Live Product Search',
-      'Persistent Cart & Streamlined Order Flow',
-      'Real-Time Order Tracking Portal (NL-ID)',
+      'Category Filtering, Live Search & Price Sorting',
+      'Variant Swatches, Slide-Over Bag & Coupon Checkout',
+      'Real-Time Order Shipment Tracker (ID Lookup)',
       'Inventory & Payment Status Admin Table'
     ],
     eta: 'Typical Delivery: 10–18 Days',
     service: 'Web Development',
+    demoUrl: '/demo/ecommerce',
+  },
+  clinic: {
+    tag: 'HEALTHCARE & CLINIC BLUEPRINT',
+    title: 'Clinic & Healthcare Portal',
+    desc: 'Built for clinics, dental practices, and diagnostic centers needing doctor directories, slot booking, and lab package cards.',
+    features: [
+      'Department Filtering & Specialist Directory',
+      'Live Date & Appointment Slot Selection',
+      'Preventive Health & Diagnostic Lab Packages',
+      'Instant Confirmation Slip & Email Notifications'
+    ],
+    eta: 'Typical Delivery: 7–12 Days',
+    service: 'Web Development',
+    demoUrl: '/demo/clinic',
+  },
+  salon: {
+    tag: 'SALON, SPA & LOCAL BUSINESS BLUEPRINT',
+    title: 'Salon, Spa & Local Business Site',
+    desc: 'Built for salons, grooming studios, spas, and local brands with transparent rate cards, combo builders, and stylist booking.',
+    features: [
+      'Categorized Service Menu & Duration Display',
+      'Interactive Multi-Service Combo Discount Builder',
+      'Stylist / Specialist Selection & Time Slots',
+      'Mobile-Responsive Booking Pass Flow'
+    ],
+    eta: 'Typical Delivery: 5–10 Days',
+    service: 'Web Development',
+    demoUrl: '/demo/salon',
+  },
+  coaching: {
+    tag: 'EDUCATION & INSTITUTES BLUEPRINT',
+    title: 'Coaching Institute Platform',
+    desc: 'Built for coaching centers & academies looking to convert online traffic into batch admissions.',
+    features: [
+      'Dynamic Course & Batch Schedule Showcase (Offline & Hybrid)',
+      'Interactive Scholarship & Fee Estimator',
+      'Instant Demo Class & Admission Registration Slip',
+      'Student Portal Preview for Mock Tests & Notes'
+    ],
+    eta: 'Typical Delivery: 7–12 Days',
+    service: 'Web Development',
+    demoUrl: '/demo/coaching',
+  },
+  startup: {
+    tag: 'STARTUPS & SAAS BLUEPRINT',
+    title: 'Startup & SaaS Launch Site',
+    desc: 'Conversion-focused product site for SaaS tools and startups featuring interactive tours, pricing toggles, and ROI calculators.',
+    features: [
+      'Interactive Multi-Tab Product Architecture Tour',
+      'Monthly / Annual Dynamic Pricing Toggle',
+      'Team Seats & Ops ROI Hours Calculator',
+      'Demo Request & Lead Capture Pipeline'
+    ],
+    eta: 'Typical Delivery: 7–14 Days',
+    service: 'Web Development',
+    demoUrl: '/demo/startup',
+  },
+  realestate: {
+    tag: 'REAL ESTATE & BUILDERS BLUEPRINT',
+    title: 'Real Estate & Property Portal',
+    desc: 'High-trust property showcase for developers and realtors with RERA listings, budget filters, EMI planner, and site visits.',
+    features: [
+      'Type, Configuration (BHK) & Budget Slider Filters',
+      'Shortlist / Saved Properties Counter',
+      'Interactive Home Loan EMI Calculator',
+      'In-Person or Video Site Visit Booking Form'
+    ],
+    eta: 'Typical Delivery: 10–16 Days',
+    service: 'Web Development',
+    demoUrl: '/demo/real-estate',
+  },
+  dash: {
+    tag: 'CONTROL CENTER BLUEPRINT',
+    title: 'Business Admin Dashboard',
+    desc: 'Private role-based SaaS control room for orders, projects, client records, final ₹ quotes, and monthly revenue.',
+    features: [
+      'Multi-Admin Authentication & Shared Data',
+      'Interactive Revenue Charts & Timeframe Toggles',
+      'Kanban Project Board & Stage Controls',
+      'Final Amount (₹) & Delivery ETA Assignment'
+    ],
+    eta: 'Typical Delivery: 12–21 Days',
+    service: 'Custom Solution',
+    demoUrl: '/demo/dashboard',
   },
   ai: {
     tag: 'COMING SOON • AI AUTOMATION',
     title: 'AI Chatbot & Lead Engine (Coming Soon)',
     desc: '24/7 conversational AI currently in release preparation—designed to qualify leads automatically for restaurants, stores, and service brands.',
     features: [
-      'Custom Branded Chat Widget for Any Website',
-      'Automated Lead Qualification & CRM Sync',
-      'Instant Email & WhatsApp Notifications',
-      'Analytics Dashboard for Query Insights'
+      'Multi-Industry Branded Chat Widget',
+      'Automated Lead Qualification & Intent Extraction',
+      'Live CRM & WhatsApp Webhook Payload Routing',
+      'Early-Access Beta Waitlist Open'
     ],
     eta: 'Status: Coming Soon (Est. from ₹7,999)',
     service: 'AI & Automation',
     isComingSoon: true,
-  },
-  dash: {
-    tag: 'CONTROL CENTER BLUEPRINT',
-    title: 'Executive Business Dashboard',
-    desc: 'Private role-based SaaS control room for orders, projects, client records, final ₹ quotes, and monthly revenue.',
-    features: [
-      'Multi-Admin Authentication & Shared Data',
-      'Interactive Revenue Charts & KPI Rings',
-      'Kanban Project Board & Work List Timers',
-      'One-Click CSV Export & Settings Console'
-    ],
-    eta: 'Typical Delivery: 12–21 Days',
-    service: 'Custom Solution',
+    demoUrl: '/demo/ai-automation',
   },
 };
 
@@ -812,16 +860,20 @@ window.openDemoModal = function (key) {
   document.getElementById('dm-title').textContent = d.title;
   document.getElementById('dm-desc').textContent = d.desc;
   document.getElementById('dm-eta').textContent = d.eta;
+  const liveLink = document.getElementById('dm-live');
+  if (liveLink && d.demoUrl) {
+    liveLink.href = d.demoUrl;
+  }
   const orderLink = document.getElementById('dm-order');
   if (d.isComingSoon) {
-    orderLink.href = `/enquiry?service=${encodeURIComponent(d.service)}`;
-    orderLink.textContent = 'Join Early Access →';
+    orderLink.href = `/services/ai-automation#waitlist`;
+    orderLink.textContent = 'Join Waitlist →';
   } else {
     orderLink.href = `/order?service=${encodeURIComponent(d.service)}`;
     orderLink.textContent = 'Order This Architecture →';
   }
   document.getElementById('dm-features').innerHTML = d.features
-    .map((f) => `<li style="display:flex;gap:0.5rem;align-items:center;"><span style="color:#ffffff;">✓</span><span>${f}</span></li>`)
+    .map((f) => `<li style="display:flex;gap:0.5rem;align-items:center;"><span style="color:#ffffff;">✓</span><span>${escHtml(f)}</span></li>`)
     .join('');
   overlay.classList.add('open');
 };

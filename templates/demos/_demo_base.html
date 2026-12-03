@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ meta_title | default(demo.demo_brand ~ ' — Live Demo | Nexora Labs') }}</title>
+  <meta name="description" content="{{ meta_description | default(demo.short_desc) }}"/>
+  <link rel="canonical" href="{{ canonical_url }}"/>
+  <link rel="icon" type="image/jpeg" href="/static/images/nexora-logo.jpg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .nx-demo-bar {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: rgba(8, 8, 12, 0.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding: 0.55rem 1rem;
+    }
+    .nx-demo-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .nx-demo-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .nx-demo-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .nx-demo-back:hover { background: rgba(255, 255, 255, 0.14); }
+    .nx-demo-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .nx-demo-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .nx-demo-select {
+      background: #14141b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 0.36rem 0.85rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .nx-demo-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #09090b;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .nx-demo-cta:hover { opacity: 0.9; }
+    .nx-demo-disclaimer {
+      background: #0b0b10;
+      color: #a1a1aa;
+      text-align: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.76rem;
+      padding: 0.85rem 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nx-demo-disclaimer a { color: #ffffff; text-decoration: underline; }
+    @media (max-width: 640px) {
+      .nx-demo-pill { display: none; }
+    }
+  </style>
+  {% block demo_head %}{% endblock %}
+</head>
+<body>
+  <header class="nx-demo-bar" aria-label="Nexora Labs Demo Switcher">
+    <div class="nx-demo-bar-inner">
+      <div class="nx-demo-bar-left">
+        <a href="/portfolio" class="nx-demo-back">← All Demos</a>
+        <span class="nx-demo-pill">Concept Demo • Sample Data</span>
+        <span style="font-size:0.82rem;color:#d4d4d8;font-weight:600;">{{ demo.title }}</span>
+      </div>
+      <div class="nx-demo-bar-right">
+        <label for="nx-demo-switcher" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Switch demo website</label>
+        <select id="nx-demo-switcher" class="nx-demo-select">
+          {% for item in demo_catalog %}
+          <option value="/demo/{{ item.slug }}" {% if item.slug == demo.slug %}selected{% endif %}>{{ item.badge }} — {{ item.demo_brand }}</option>
+          {% endfor %}
+        </select>
+        <a href="{{ demo.order_href }}" class="nx-demo-cta">{{ demo.order_label }}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="demo-main">
+    {% block demo_content %}{% endblock %}
+  </main>
+
+  <div class="nx-demo-disclaimer">
+    Interactive architectural concept demo built by <a href="/">Nexora Labs</a> (Greater Noida, India). Sample names, prices, and transactions are illustrative only — <a href="/order">request a custom build</a> or <a href="/disclaimer">read disclaimer</a>.
+  </div>
+
+  <script>
+    (function () {
+      var sw = document.getElementById('nx-demo-switcher');
+      if (sw) {
+        sw.addEventListener('change', function () {
+          if (sw.value) window.location.href = sw.value;
+        });
+      }
+    })();
+  </script>
+  {% block demo_scripts %}{% endblock %}
+</body>
+</html>

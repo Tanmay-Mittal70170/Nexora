@@ -1,0 +1,209 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #06070c; color: #f4f4f5; font-family: 'Inter', system-ui, sans-serif; }
+  .ai-wrap { max-width: 1180px; margin: 0 auto; padding: 2.25rem 1.25rem 3.5rem; }
+  .ai-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .ai-badge { display: inline-block; padding: 0.28rem 0.78rem; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); margin-bottom: 0.65rem; }
+  .ai-modes { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .ai-mode { padding: 0.5rem 1rem; border-radius: 999px; background: #11131d; border: 1px solid rgba(255,255,255,0.14); color: #a1a1aa; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .ai-mode.active { background: #fbbf24; color: #09090b; border-color: #fbbf24; }
+  .ai-grid { display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 1.5rem; align-items: start; }
+  .ai-chat-box { background: #0e1019; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; height: 500px; }
+  .ai-chat-top { padding: 0.95rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; }
+  .ai-msgs { flex: 1; padding: 1.15rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7rem; }
+  .ai-msg { max-width: 84%; padding: 0.68rem 0.95rem; border-radius: 14px; font-size: 0.86rem; line-height: 1.5; }
+  .ai-msg.bot { background: #181b28; border: 1px solid rgba(255,255,255,0.1); align-self: flex-start; }
+  .ai-msg.user { background: #ffffff; color: #09090b; font-weight: 600; align-self: flex-end; }
+  .ai-prompts { padding: 0.65rem 1.1rem; display: flex; gap: 0.45rem; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.07); }
+  .ai-chip { padding: 0.34rem 0.72rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #e4e4e7; font-size: 0.75rem; cursor: pointer; }
+  .ai-form { padding: 0.85rem 1.1rem; display: flex; gap: 0.5rem; border-top: 1px solid rgba(255,255,255,0.08); }
+  .ai-form input { flex: 1; padding: 0.6rem 0.85rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: #06070c; color: #ffffff; font-size: 0.86rem; }
+  .ai-btn { padding: 0.6rem 1.15rem; border-radius: 10px; border: none; background: #fbbf24; color: #09090b; font-weight: 700; cursor: pointer; }
+  .ai-panel { background: #0e1019; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 1.35rem; display: grid; gap: 1rem; }
+  .ai-json { background: #05060a; border: 1px solid rgba(52,211,153,0.28); border-radius: 12px; padding: 0.9rem; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #6ee7b7; white-space: pre-wrap; }
+  @media (max-width: 880px) { .ai-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<div class="ai-wrap">
+  <div class="ai-head">
+    <div>
+      <span class="ai-badge">COMING SOON PREVIEW • INTERACTIVE SIMULATOR</span>
+      <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.85rem,3.6vw,2.65rem);">AI Lead Assistant &amp; WhatsApp Router</h1>
+      <p style="color:#a1a1aa;max-width:650px;margin-top:0.4rem;">Test how Nexora's upcoming AI engine qualifies leads across industries and outputs structured CRM + WhatsApp alerts in real time.</p>
+    </div>
+    <a href="/services/ai-automation#waitlist" style="padding:0.7rem 1.3rem;border-radius:999px;background:#fbbf24;color:#09090b;font-weight:700;text-decoration:none;font-size:0.86rem;">Join Waitlist →</a>
+  </div>
+
+  <div class="ai-modes" id="ai-modes">
+    <button type="button" class="ai-mode active" data-mode="restaurant">🍽 Restaurant Bot</button>
+    <button type="button" class="ai-mode" data-mode="clinic">🩺 Clinic Booking Bot</button>
+    <button type="button" class="ai-mode" data-mode="ecom">🛍 E-Commerce Bot</button>
+    <button type="button" class="ai-mode" data-mode="coaching">🎓 Coaching Admission Bot</button>
+  </div>
+
+  <div class="ai-grid">
+    <div class="ai-chat-box">
+      <div class="ai-chat-top">
+        <div>
+          <strong id="ai-bot-name">Bistro Concierge AI</strong>
+          <div style="font-size:0.72rem;color:#34d399;font-family:'JetBrains Mono',monospace;">● Simulated Assistant Online</div>
+        </div>
+        <button type="button" id="ai-reset" style="background:none;border:1px solid rgba(255,255,255,0.2);color:#d4d4d8;padding:0.28rem 0.65rem;border-radius:999px;font-size:0.74rem;cursor:pointer;">Reset Chat</button>
+      </div>
+      <div class="ai-msgs" id="ai-msgs"></div>
+      <div class="ai-prompts" id="ai-prompts"></div>
+      <form class="ai-form" id="ai-form">
+        <input type="text" id="ai-inp" placeholder="Type a message (e.g. price, book slot, callback)..."/>
+        <button type="submit" class="ai-btn">Send</button>
+      </form>
+    </div>
+
+    <aside class="ai-panel">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fbbf24;">LIVE LEAD EXTRACTION</div>
+        <h2 style="font-size:1.15rem;margin-top:0.2rem;">CRM &amp; WhatsApp Sync Output</h2>
+      </div>
+      <div style="display:grid;gap:0.5rem;font-size:0.84rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;background:#141724;border-radius:8px;"><span style="color:#a1a1aa;">Channel</span><strong id="crm-ind">Restaurant</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;background:#141724;border-radius:8px;"><span style="color:#a1a1aa;">Detected Intent</span><strong id="crm-intent" style="color:#34d399;">Greeting</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;background:#141724;border-radius:8px;"><span style="color:#a1a1aa;">Next Action</span><strong id="crm-next">Qualifying</strong></div>
+      </div>
+      <div>
+        <div style="font-size:0.76rem;color:#a1a1aa;margin-bottom:0.4rem;">Simulated Webhook Payload</div>
+        <pre class="ai-json" id="ai-json"></pre>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var modes = {
+    restaurant: {
+      name: 'Bistro Concierge AI',
+      ind: 'Restaurant',
+      greet: 'Welcome to Saffron & Ember! Want to reserve a table tonight or check our veg/wood-fired menu?',
+      prompts: [
+        { label: 'Book table for 4 at 8 PM', intent: 'Table Reservation', next: 'Sync Table #04 + WhatsApp Confirm', reply: 'Got it! Reserved 4-seat Rooftop slot for 8:00 PM. Sending WhatsApp pass & QR menu link now.' },
+        { label: 'Share Jain / Veg menu', intent: 'Menu Discovery', next: 'Send PDF Menu Card', reply: 'We have 18 Pure Veg & 6 Jain-friendly dishes including Truffle Galouti and Burrata Napoletana.' },
+        { label: 'Bulk party catering quote', intent: 'High-Value Lead', next: 'Route to Manager', reply: 'Party orders for 20+ guests get custom packages! Logged your request for callback within 15 mins.' }
+      ]
+    },
+    clinic: {
+      name: 'ArogyaCare Triage Bot',
+      ind: 'Clinic & Healthcare',
+      greet: 'Hi! I can check today’s OPD slots, doctor fees, or book a home blood-sample collection.',
+      prompts: [
+        { label: 'Dentist slot today evening', intent: 'OPD Appointment', next: 'Hold 6:00 PM Slot (Dr. Rao)', reply: 'Dr. Siddharth Rao (Dental) has 6:00 PM & 7:15 PM available today (₹500 fee). Slot held!' },
+        { label: 'Full body checkup price', intent: 'Lab Package Enquiry', next: 'Send Brochure + Home Pickup', reply: 'Executive Full-Body Checkup (78 tests) is ₹1,899 with free morning home pickup.' },
+        { label: 'Clinic timings & location', intent: 'Support FAQ', next: 'Share Maps Pin', reply: 'We are open 8:00 AM – 8:30 PM daily with same-day digital PDF reports.' }
+      ]
+    },
+    ecom: {
+      name: 'Veloce Store Assistant',
+      ind: 'E-Commerce Retail',
+      greet: 'Hey there! Ask about product recommendations, promo codes, or live order tracking.',
+      prompts: [
+        { label: 'Track order #VG-90421', intent: 'Order Lookup', next: 'Return Live Courier Status', reply: 'Order #VG-90421 is Out for Delivery and expected before 6:30 PM today.' },
+        { label: 'Any active discount code?', intent: 'Conversion Boost', next: 'Issue Code WELCOME15', reply: 'Use WELCOME15 at checkout for 15% off plus free express shipping above ₹2,999!' },
+        { label: 'Warranty & returns policy', intent: 'Policy Support', next: 'Log Support Ticket', reply: 'All audio & workspace gear includes a 1-year replacement warranty and 7-day easy returns.' }
+      ]
+    },
+    coaching: {
+      name: 'Apex Admissions Advisor',
+      ind: 'Coaching Institute',
+      greet: 'Hello! Ask about JEE/NEET batches, scholarship waivers, or booking a free demo class.',
+      prompts: [
+        { label: 'JEE 2027 batch timings', intent: 'Batch Enquiry', next: 'Send Syllabus & Timetable', reply: 'Arjuna JEE Morning runs 8:00 AM – 12:30 PM (45 students max, weekly OMR/CBT tests).' },
+        { label: 'Check scholarship waiver', intent: 'Fee Qualifier', next: 'Open Scholarship Tier', reply: 'Students scoring 90%+ in boards/entrance receive a 30% tuition scholarship waiver.' },
+        { label: 'Book a free demo lecture', intent: 'Demo Registration', next: 'Alert Academic Counselor', reply: 'Demo lecture slot unlocked! Our academic counselor will share the classroom pass via WhatsApp.' }
+      ]
+    }
+  };
+
+  var cur = 'restaurant';
+
+  function addMsg(role, text) {
+    var box = document.getElementById('ai-msgs');
+    var d = document.createElement('div');
+    d.className = 'ai-msg ' + role;
+    d.textContent = text;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateCrm(intent, next, msg) {
+    var m = modes[cur];
+    document.getElementById('crm-ind').textContent = m.ind;
+    document.getElementById('crm-intent').textContent = intent;
+    document.getElementById('crm-next').textContent = next;
+    document.getElementById('ai-json').textContent = JSON.stringify({
+      event: 'ai.lead_qualified',
+      industry: m.ind,
+      intent: intent,
+      route_to: next,
+      whatsapp_alert: true,
+      sample_query: msg
+    }, null, 2);
+  }
+
+  function loadMode(key) {
+    cur = key;
+    var m = modes[cur];
+    document.getElementById('ai-bot-name').textContent = m.name;
+    document.getElementById('ai-msgs').innerHTML = '';
+    addMsg('bot', m.greet);
+    updateCrm('Session Ready', 'Awaiting visitor prompt', m.greet);
+    var pBox = document.getElementById('ai-prompts');
+    pBox.innerHTML = m.prompts.map(function (p, i) {
+      return '<button type="button" class="ai-chip" data-p="' + i + '">' + p.label + '</button>';
+    }).join('');
+    pBox.querySelectorAll('[data-p]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = m.prompts[Number(b.getAttribute('data-p'))];
+        addMsg('user', p.label);
+        setTimeout(function () {
+          addMsg('bot', p.reply);
+          updateCrm(p.intent, p.next, p.label);
+        }, 180);
+      });
+    });
+  }
+
+  document.querySelectorAll('#ai-modes .ai-mode').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#ai-modes .ai-mode').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      loadMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  document.getElementById('ai-reset').addEventListener('click', function () { loadMode(cur); });
+
+  document.getElementById('ai-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('ai-inp');
+    var txt = (inp.value || '').trim();
+    if (!txt) return;
+    inp.value = '';
+    addMsg('user', txt);
+    var low = txt.toLowerCase();
+    var m = modes[cur];
+    var match = m.prompts[0];
+    if (/(price|cost|fee|discount|offer)/.test(low)) match = m.prompts[1];
+    else if (/(call|support|policy|tim|loc)/.test(low)) match = m.prompts[2];
+    setTimeout(function () {
+      addMsg('bot', match.reply);
+      updateCrm('Custom Query (' + match.intent + ')', match.next, txt);
+    }, 180);
+  });
+
+  loadMode('restaurant');
+})();
+</script>
+{% endblock %}

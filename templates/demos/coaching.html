@@ -1,0 +1,206 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #0a101f; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
+  .ed-wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+  .ed-nav { background: rgba(10, 16, 31, 0.94); border-bottom: 1px solid rgba(59, 130, 246, 0.22); padding: 0.95rem 0; }
+  .ed-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .ed-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.22rem; color: #ffffff; }
+  .ed-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.62rem 1.25rem; border-radius: 10px; background: #2563eb; color: #ffffff; font-weight: 700; font-size: 0.85rem; border: none; cursor: pointer; text-decoration: none; }
+  .ed-btn:hover { background: #1d4ed8; }
+  .ed-hero { padding: 3.25rem 0 2.5rem; background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), transparent 55%); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .ed-hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 2rem; align-items: center; }
+  .ed-tag { display: inline-block; padding: 0.26rem 0.75rem; border-radius: 999px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.85rem; }
+  .ed-hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(2rem, 4vw, 2.95rem); line-height: 1.14; margin-bottom: 0.9rem; }
+  .ed-mode-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 2rem 0 1.25rem; }
+  .ed-pill { padding: 0.48rem 0.95rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: #111a30; color: #cbd5e1; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .ed-pill.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+  .ed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 1.15rem; margin-bottom: 2.75rem; }
+  .ed-card { background: #111a30; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.3rem; display: flex; flex-direction: column; gap: 0.65rem; }
+  .ed-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+  .ed-box { background: #111a30; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.5rem; }
+  .ed-input { width: 100%; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #0a101f; color: #ffffff; font-size: 0.86rem; font-family: inherit; }
+  @media (max-width: 880px) { .ed-hero-grid, .ed-two { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<nav class="ed-nav">
+  <div class="ed-wrap ed-nav-in">
+    <div class="ed-brand">Apex Rankers <span style="color:#60a5fa;">Academy</span></div>
+    <div style="display:flex;gap:1.15rem;align-items:center;font-size:0.86rem;">
+      <a href="#ed-courses" style="color:#cbd5e1;text-decoration:none;">Batches</a>
+      <a href="#ed-portal" style="color:#cbd5e1;text-decoration:none;">Student Portal</a>
+      <a href="#ed-admit" class="ed-btn">Apply for Demo Class</a>
+    </div>
+  </div>
+</nav>
+
+<section class="ed-hero">
+  <div class="ed-wrap ed-hero-grid">
+    <div>
+      <span class="ed-tag">OFFLINE + HYBRID LEARNING • ADMISSIONS 2026–27</span>
+      <h1>Structured JEE, NEET &amp; Foundation Batches Built for Results</h1>
+      <p style="color:#cbd5e1;line-height:1.65;margin-bottom:1.25rem;">Interactive institute platform demo: filter live batches by stream and mode, compute scholarship fee waivers, inspect the student test portal, and submit admission enquiries.</p>
+      <a href="#ed-courses" class="ed-btn">Explore Batches &amp; Fee Estimator →</a>
+    </div>
+    <div class="ed-box">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#60a5fa;margin-bottom:0.65rem;">CENTER HIGHLIGHTS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.84rem;">
+        <div><strong style="font-size:1.3rem;color:#ffffff;">45</strong><div style="color:#94a3b8;">Max Batch Size</div></div>
+        <div><strong style="font-size:1.3rem;color:#fcd34d;">Weekly</strong><div style="color:#94a3b8;">OMR + CBT Tests</div></div>
+        <div><strong style="font-size:1.3rem;color:#34d399;">1-on-1</strong><div style="color:#94a3b8;">Doubt Clinics</div></div>
+        <div><strong style="font-size:1.3rem;color:#60a5fa;">Live</strong><div style="color:#94a3b8;">Parent Attendance</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ed-courses" class="ed-wrap">
+  <div class="ed-mode-tabs">
+    <button type="button" class="ed-pill active" data-stream="all">All Programs</button>
+    <button type="button" class="ed-pill" data-stream="JEE">JEE (Engg.)</button>
+    <button type="button" class="ed-pill" data-stream="NEET">NEET (Medical)</button>
+    <button type="button" class="ed-pill" data-stream="Foundation">Foundation (9–10)</button>
+    <select id="ed-mode-filter" class="ed-input" style="width:auto;margin-left:auto;">
+      <option value="all">Mode: All (Offline &amp; Live)</option>
+      <option value="Offline">Offline Classroom</option>
+      <option value="Hybrid">Live Hybrid</option>
+    </select>
+  </div>
+
+  <div class="ed-grid" id="ed-batch-grid"></div>
+
+  <div id="ed-portal" class="ed-two">
+    <div class="ed-box">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#60a5fa;">STUDENT PORTAL &amp; FEE ESTIMATOR</span>
+      <h2 style="font-size:1.35rem;margin:0.3rem 0 0.85rem;">Scholarship &amp; Tuition Calculator</h2>
+      <div style="display:grid;gap:0.8rem;">
+        <div>
+          <label for="ed-prog-sel" style="display:block;font-size:0.78rem;color:#94a3b8;margin-bottom:0.3rem;">Target Program</label>
+          <select id="ed-prog-sel" class="ed-input">
+            <option value="68000">JEE / NEET 1-Year Target (₹68,000)</option>
+            <option value="118000">JEE / NEET 2-Year Integrated (₹1,18,000)</option>
+            <option value="36000">Foundation Class 9–10 (₹36,000)</option>
+          </select>
+        </div>
+        <div>
+          <label for="ed-score" style="display:block;font-size:0.78rem;color:#94a3b8;margin-bottom:0.3rem;">Last Board / Scholarship Score: <strong id="ed-score-lbl" style="color:#fcd34d;">85%</strong></label>
+          <input type="range" id="ed-score" min="60" max="98" value="85" style="width:100%;"/>
+        </div>
+        <div style="background:#0a101f;border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:1rem;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:0.75rem;color:#94a3b8;">Scholarship Waiver (<span id="ed-waiver-pct">20%</span>)</div>
+            <div style="font-size:1.35rem;font-weight:800;color:#34d399;" id="ed-net-fee">₹54,400 / yr</div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fcd34d;" id="ed-installment">~₹4,533/mo EMI</span>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem;margin:1.35rem 0 0.65rem;">Sample Student Module Preview</h3>
+      <div style="display:grid;gap:0.5rem;font-size:0.82rem;color:#cbd5e1;">
+        <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;background:#0a101f;border-radius:8px;"><span>Sunday Mock Test #14 (Electrostatics)</span><span style="color:#60a5fa;">10:00 AM</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;background:#0a101f;border-radius:8px;"><span>Organic Reaction Mechanisms PDF</span><span style="color:#34d399;">Ready</span></div>
+      </div>
+    </div>
+
+    <div id="ed-admit" class="ed-box">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fcd34d;">ADMISSION ENQUIRY</span>
+      <h2 style="font-size:1.35rem;margin:0.3rem 0 0.85rem;">Book Free Counseling &amp; Demo Class</h2>
+      <form id="ed-form" style="display:grid;gap:0.75rem;">
+        <input type="text" id="ed-sname" class="ed-input" placeholder="Student Full Name" required/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+          <input type="text" id="ed-class" class="ed-input" placeholder="Class (e.g. 11th / Dropper)" required/>
+          <input type="tel" id="ed-phone" class="ed-input" placeholder="Parent Phone" required/>
+        </div>
+        <select id="ed-batch-pick" class="ed-input">
+          <option>Arjuna JEE 2027 (Morning)</option>
+          <option>Medica NEET 2027 (Evening)</option>
+          <option>Olympiad Foundation 9–10</option>
+        </select>
+        <button type="submit" class="ed-btn">Generate Demo Admission Slip →</button>
+        <div id="ed-confirm" style="display:none;padding:0.85rem;border-radius:10px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;font-size:0.83rem;"></div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var batches = [
+    { name: 'Arjuna JEE Main + Adv', stream: 'JEE', mode: 'Offline', start: 'May 12', timing: '8:00 AM – 12:30 PM', seats: '11 Seats Left' },
+    { name: 'Sankalp JEE Live Hybrid', stream: 'JEE', mode: 'Hybrid', start: 'May 19', timing: '4:30 PM – 8:00 PM', seats: '18 Seats Left' },
+    { name: 'Medica NEET Target', stream: 'NEET', mode: 'Offline', start: 'May 15', timing: '9:00 AM – 1:30 PM', seats: '7 Seats Left' },
+    { name: 'Spark Foundation Class 9–10', stream: 'Foundation', mode: 'Offline', start: 'June 02', timing: '4:00 PM – 6:30 PM', seats: '15 Seats Left' }
+  ];
+  var stream = 'all';
+  var mode = 'all';
+
+  function renderBatches() {
+    var list = batches.filter(function (b) {
+      return (stream === 'all' || b.stream === stream) && (mode === 'all' || b.mode === mode);
+    });
+    var grid = document.getElementById('ed-batch-grid');
+    grid.innerHTML = list.map(function (b) {
+      return '<div class="ed-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:0.72rem;font-weight:700;color:#60a5fa;">' + b.stream + ' • ' + b.mode + '</span>' +
+          '<span style="font-size:0.7rem;color:#fcd34d;font-family:\'JetBrains Mono\',monospace;">' + b.seats + '</span>' +
+        '</div>' +
+        '<h3 style="font-size:1.08rem;">' + b.name + '</h3>' +
+        '<div style="font-size:0.82rem;color:#94a3b8;">Starts: <strong style="color:#fff;">' + b.start + '</strong><br/>Timing: ' + b.timing + '</div>' +
+        '<button type="button" class="ed-btn" style="margin-top:auto;" data-pick-batch="' + b.name + '">Enroll / Try Demo →</button>' +
+      '</div>';
+    }).join('');
+    grid.querySelectorAll('[data-pick-batch]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sel = document.getElementById('ed-batch-pick');
+        var opt = Array.from(sel.options).find(function (o) { return o.text === btn.getAttribute('data-pick-batch'); });
+        if (!opt) {
+          opt = new Option(btn.getAttribute('data-pick-batch'), btn.getAttribute('data-pick-batch'));
+          sel.add(opt);
+        }
+        sel.value = opt.value;
+        document.getElementById('ed-admit').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  function calcFee() {
+    var base = Number(document.getElementById('ed-prog-sel').value);
+    var score = Number(document.getElementById('ed-score').value);
+    document.getElementById('ed-score-lbl').textContent = score + '%';
+    var pct = score >= 95 ? 40 : score >= 90 ? 30 : score >= 80 ? 20 : score >= 70 ? 10 : 0;
+    var net = Math.round(base * (1 - pct / 100));
+    document.getElementById('ed-waiver-pct').textContent = pct + '%';
+    document.getElementById('ed-net-fee').textContent = '₹' + net.toLocaleString('en-IN') + ' / yr';
+    document.getElementById('ed-installment').textContent = '~₹' + Math.round(net / 12).toLocaleString('en-IN') + '/mo EMI';
+  }
+
+  document.querySelectorAll('.ed-mode-tabs .ed-pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.ed-mode-tabs .ed-pill').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      stream = btn.getAttribute('data-stream');
+      renderBatches();
+    });
+  });
+  document.getElementById('ed-mode-filter').addEventListener('change', function (e) { mode = e.target.value; renderBatches(); });
+  document.getElementById('ed-prog-sel').addEventListener('change', calcFee);
+  document.getElementById('ed-score').addEventListener('input', calcFee);
+  document.getElementById('ed-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nm = (document.getElementById('ed-sname').value || 'Student').trim();
+    var bt = document.getElementById('ed-batch-pick').value;
+    var box = document.getElementById('ed-confirm');
+    box.style.display = 'block';
+    box.textContent = 'Demo Pass #ARA-' + Math.floor(1000 + Math.random() * 8999) + ': ' + nm + ' registered for ' + bt + ' free trial class.';
+  });
+
+  renderBatches();
+  calcFee();
+})();
+</script>
+{% endblock %}

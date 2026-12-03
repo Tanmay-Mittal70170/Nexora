@@ -1,0 +1,190 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #fdf8f5; color: #1c1917; font-family: 'Inter', system-ui, sans-serif; }
+  .s-wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.25rem; }
+  .s-nav { background: #1c1917; color: #faf5f0; padding: 0.95rem 0; }
+  .s-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .s-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.2rem; color: #fde68a; letter-spacing: 0.01em; }
+  .s-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.62rem 1.25rem; border-radius: 999px; background: #9f1239; color: #ffffff; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; text-decoration: none; }
+  .s-btn:hover { background: #881337; }
+  .s-hero { background: linear-gradient(135deg, #292524 0%, #1c1917 100%); color: #faf5f0; padding: 3.25rem 0; }
+  .s-hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: center; }
+  .s-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(212,163,115,0.16); border: 1px solid rgba(212,163,115,0.4); color: #f5d0a9; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.85rem; }
+  .s-hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(2rem, 4vw, 2.95rem); line-height: 1.12; margin-bottom: 0.9rem; }
+  .s-main { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 1.75rem; padding: 2.75rem 0; align-items: start; }
+  .s-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
+  .s-tab { padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid #d6d3d1; background: #ffffff; color: #44403c; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .s-tab.active { background: #1c1917; color: #fde68a; border-color: #1c1917; }
+  .s-service { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 1.05rem 1.2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+  .s-service.picked { border-color: #9f1239; background: #fff1f2; }
+  .s-panel { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 1.45rem; position: sticky; top: 68px; }
+  .s-stylists { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.45rem 0 0.9rem; }
+  .s-sty { padding: 0.55rem; border-radius: 10px; border: 1px solid #d6d3d1; background: #fafaf9; font-size: 0.8rem; text-align: left; cursor: pointer; }
+  .s-sty.active { border-color: #9f1239; background: #fff1f2; font-weight: 700; }
+  .s-input { width: 100%; padding: 0.58rem 0.8rem; border-radius: 8px; border: 1px solid #d6d3d1; font-size: 0.85rem; font-family: inherit; }
+  @media (max-width: 880px) { .s-hero-grid, .s-main { grid-template-columns: 1fr; } .s-panel { position: static; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<nav class="s-nav">
+  <div class="s-wrap s-nav-in">
+    <div class="s-brand">Velvet &amp; Scissors Studio</div>
+    <div style="display:flex;gap:1.15rem;align-items:center;font-size:0.86rem;">
+      <a href="#s-services" style="color:#e7e5e4;text-decoration:none;">Rate Card</a>
+      <a href="#s-book" class="s-btn">Book Session (<span id="s-pick-count">1</span>)</a>
+    </div>
+  </div>
+</nav>
+
+<section class="s-hero">
+  <div class="s-wrap s-hero-grid">
+    <div>
+      <span class="s-tag">SALON, GROOMING &amp; WELLNESS STUDIO</span>
+      <h1>Bespoke Hair, Skin &amp; Spa Rituals Built Around Your Schedule</h1>
+      <p style="color:#d6d3d1;line-height:1.65;margin-bottom:1.25rem;">Interactive local studio portal: customers browse service rates, build custom grooming or bridal combos, pick their preferred stylist, and lock an exact time slot.</p>
+      <a href="#s-services" class="s-btn">Build Your Session →</a>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:1.4rem;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fde68a;margin-bottom:0.5rem;">COMBO PRIVILEGE</div>
+      <p style="font-size:0.9rem;color:#e7e5e4;line-height:1.6;">Select <strong>2 or more</strong> services below to automatically unlock a <strong>15% Studio Combo Discount</strong> in your live booking summary.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s-services" class="s-wrap s-main">
+  <div>
+    <h2 style="font-size:1.5rem;margin-bottom:0.85rem;">Service Menu &amp; Combo Builder</h2>
+    <div class="s-tabs" id="s-tabs">
+      <button type="button" class="s-tab active" data-cat="all">All Services</button>
+      <button type="button" class="s-tab" data-cat="Hair">Hair Studio</button>
+      <button type="button" class="s-tab" data-cat="Skin">Skin &amp; Facials</button>
+      <button type="button" class="s-tab" data-cat="Spa">Spa &amp; Nails</button>
+    </div>
+    <div id="s-list"></div>
+  </div>
+
+  <aside id="s-book" class="s-panel">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#9f1239;font-weight:700;">SESSION SUMMARY</span>
+    <h3 style="font-size:1.15rem;margin:0.25rem 0 0.75rem;">Reserve Your Appointment</h3>
+
+    <div id="s-summary-items" style="font-size:0.84rem;color:#57534e;margin-bottom:0.85rem;"></div>
+    <div style="background:#fafaf9;border:1px solid #e7e5e4;border-radius:10px;padding:0.75rem;margin-bottom:1rem;font-size:0.85rem;display:grid;gap:0.25rem;">
+      <div style="display:flex;justify-content:space-between;"><span>Total Duration</span><strong id="s-dur">45 mins</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Combo Savings</span><strong style="color:#059669;" id="s-save">₹0</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.98rem;"><span>Estimated Total</span><strong id="s-total">₹0</strong></div>
+    </div>
+
+    <form id="s-form" style="display:grid;gap:0.75rem;">
+      <div>
+        <span style="font-size:0.78rem;color:#57534e;font-weight:600;">Choose Stylist / Specialist</span>
+        <div class="s-stylists" id="s-stylists">
+          <button type="button" class="s-sty active" data-sty="Riya Kapoor (Creative Director)">Riya Kapoor<br/><span style="font-size:0.7rem;color:#78716c;">Creative Director</span></button>
+          <button type="button" class="s-sty" data-sty="Kabir Malhotra (Senior Stylist)">Kabir Malhotra<br/><span style="font-size:0.7rem;color:#78716c;">Senior Stylist</span></button>
+          <button type="button" class="s-sty" data-sty="Neha Verma (Skin Specialist)">Neha Verma<br/><span style="font-size:0.7rem;color:#78716c;">Skin Specialist</span></button>
+          <button type="button" class="s-sty" data-sty="Any Available Pro">Any Pro<br/><span style="font-size:0.7rem;color:#78716c;">Fastest Slot</span></button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <input type="text" id="s-name" class="s-input" placeholder="Your name" required/>
+        <select id="s-slot" class="s-input">
+          <option>11:00 AM</option><option>1:30 PM</option><option>4:00 PM</option><option>6:30 PM</option>
+        </select>
+      </div>
+      <button type="submit" class="s-btn" style="width:100%;">Confirm Salon Booking →</button>
+      <div id="s-confirm" style="display:none;padding:0.8rem;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:0.82rem;"></div>
+    </form>
+  </aside>
+</section>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var items = [
+    { id: 1, name: 'Signature Precision Cut & Blowdry', cat: 'Hair', mins: 45, price: 899, desc: 'Consultation, detox wash, precision styling & heat finish.' },
+    { id: 2, name: 'Keratin Smoothness Therapy', cat: 'Hair', mins: 90, price: 3499, desc: 'Formaldehyde-free frizz repair treatment with shine serum.' },
+    { id: 3, name: 'Hydra-Glow Oxygen Facial', cat: 'Skin', mins: 60, price: 1999, desc: 'Deep pore cleansing, lymphatic massage & hyaluronic mask.' },
+    { id: 4, name: 'Beard Sculpt & Charcoal Detox', cat: 'Skin', mins: 35, price: 699, desc: 'Hot towel ritual, razor line-up & cooling botanical balm.' },
+    { id: 5, name: 'Aromatherapy Deep Tissue (60m)', cat: 'Spa', mins: 60, price: 2199, desc: 'Warm lavender-eucalyptus oil massage for shoulder & back relief.' },
+    { id: 6, name: 'Gel Manicure & Cuticle Care', cat: 'Spa', mins: 45, price: 1199, desc: 'Exfoliation scrub, shaping, UV gel polish & hand hydration.' }
+  ];
+  var cat = 'all';
+  var picked = new Set([1]);
+  var stylist = 'Riya Kapoor (Creative Director)';
+
+  function renderServices() {
+    var list = items.filter(function (x) { return cat === 'all' || x.cat === cat; });
+    var box = document.getElementById('s-list');
+    box.innerHTML = list.map(function (s) {
+      var active = picked.has(s.id);
+      return '<div class="s-service ' + (active ? 'picked' : '') + '">' +
+        '<div>' +
+          '<div style="font-size:0.72rem;color:#9f1239;font-weight:700;text-transform:uppercase;">' + s.cat + ' • ' + s.mins + ' mins</div>' +
+          '<h3 style="font-size:1.02rem;margin:0.15rem 0;">' + s.name + '</h3>' +
+          '<p style="font-size:0.82rem;color:#57534e;">' + s.desc + '</p>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:0.75rem;">' +
+          '<strong>₹' + s.price.toLocaleString('en-IN') + '</strong>' +
+          '<button type="button" class="s-tab ' + (active ? 'active' : '') + '" data-toggle="' + s.id + '">' + (active ? '✓ Selected' : '+ Add') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    box.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = Number(b.getAttribute('data-toggle'));
+        if (picked.has(id)) picked.delete(id); else picked.add(id);
+        renderServices();
+        renderSummary();
+      });
+    });
+  }
+
+  function renderSummary() {
+    var sel = items.filter(function (x) { return picked.has(x.id); });
+    var sub = sel.reduce(function (a, b) { return a + b.price; }, 0);
+    var mins = sel.reduce(function (a, b) { return a + b.mins; }, 0);
+    var disc = sel.length >= 2 ? Math.round(sub * 0.15) : 0;
+    var total = sub - disc;
+
+    document.getElementById('s-pick-count').textContent = sel.length;
+    document.getElementById('s-summary-items').innerHTML = sel.length
+      ? sel.map(function (x) { return '<div style="display:flex;justify-content:space-between;padding:0.25rem 0;"><span>' + x.name + '</span><span>₹' + x.price + '</span></div>'; }).join('')
+      : 'Select at least one service from the menu.';
+    document.getElementById('s-dur').textContent = mins + ' mins';
+    document.getElementById('s-save').textContent = disc ? ('-₹' + disc + ' (15% Combo)') : '₹0 (Pick 2+ for 15% off)';
+    document.getElementById('s-total').textContent = '₹' + total.toLocaleString('en-IN');
+  }
+
+  document.querySelectorAll('#s-tabs .s-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#s-tabs .s-tab').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      cat = btn.getAttribute('data-cat');
+      renderServices();
+    });
+  });
+
+  document.querySelectorAll('#s-stylists .s-sty').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#s-stylists .s-sty').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      stylist = btn.getAttribute('data-sty');
+    });
+  });
+
+  document.getElementById('s-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var guest = (document.getElementById('s-name').value || 'Guest').trim();
+    var slot = document.getElementById('s-slot').value;
+    var c = document.getElementById('s-confirm');
+    c.style.display = 'block';
+    c.textContent = 'Demo Pass #VS-' + Math.floor(100 + Math.random() * 899) + ' booked for ' + guest + ' with ' + stylist + ' at ' + slot + '.';
+  });
+
+  renderServices();
+  renderSummary();
+})();
+</script>
+{% endblock %}

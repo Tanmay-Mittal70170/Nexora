@@ -1,0 +1,221 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #f8fafc; color: #0f172a; font-family: 'Inter', system-ui, sans-serif; }
+  .c-wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+  .c-nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0.95rem 0; }
+  .c-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .c-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.2rem; color: #0f766e; display: flex; align-items: center; gap: 0.5rem; }
+  .c-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.62rem 1.2rem; border-radius: 10px; background: #0d9488; color: #ffffff; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; text-decoration: none; }
+  .c-btn:hover { background: #0f766e; }
+  .c-hero { background: linear-gradient(135deg, #ecfeff 0%, #f0fdfa 55%, #ffffff 100%); padding: 3.2rem 0; border-bottom: 1px solid #ccfbf1; }
+  .c-hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: center; }
+  .c-tag { display: inline-block; padding: 0.28rem 0.75rem; border-radius: 999px; background: #ccfbf1; color: #115e59; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.85rem; }
+  .c-hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.95rem, 3.8vw, 2.85rem); line-height: 1.15; margin-bottom: 0.85rem; color: #0f172a; }
+  .c-main { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 1.75rem; padding: 2.75rem 0; align-items: start; }
+  .c-depts { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .c-pill { padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; font-size: 0.8rem; font-weight: 600; color: #334155; cursor: pointer; }
+  .c-pill.active { background: #0d9488; color: #ffffff; border-color: #0d9488; }
+  .c-doc-grid { display: grid; gap: 1rem; }
+  .c-doc { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.15rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .c-doc.selected { border-color: #0d9488; box-shadow: 0 0 0 2px rgba(13,148,136,0.18); }
+  .c-panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.45rem; position: sticky; top: 68px; }
+  .c-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin: 0.5rem 0 1rem; }
+  .c-slot { padding: 0.48rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .c-slot.active { background: #0d9488; color: #ffffff; border-color: #0d9488; }
+  .c-input { width: 100%; padding: 0.58rem 0.8rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-family: inherit; }
+  .c-pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; padding-bottom: 3rem; }
+  .c-pkg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.25rem; }
+  @media (max-width: 880px) { .c-hero-grid, .c-main { grid-template-columns: 1fr; } .c-panel { position: static; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<nav class="c-nav">
+  <div class="c-wrap c-nav-in">
+    <div class="c-brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      ArogyaCare PolyClinic
+    </div>
+    <div style="display:flex;gap:1.15rem;align-items:center;font-size:0.86rem;">
+      <a href="#c-doctors" style="color:#475569;text-decoration:none;font-weight:600;">Specialists</a>
+      <a href="#c-packages" style="color:#475569;text-decoration:none;font-weight:600;">Lab Packages</a>
+      <a href="#c-book-box" class="c-btn">Book Appointment</a>
+    </div>
+  </div>
+</nav>
+
+<section class="c-hero">
+  <div class="c-wrap c-hero-grid">
+    <div>
+      <span class="c-tag">ONLINE APPOINTMENT SLOTS • INSTANT EMAIL SLIP</span>
+      <h1>Trusted Multi-Specialty Care Without Waiting Rooms</h1>
+      <p style="color:#475569;line-height:1.65;margin-bottom:1.25rem;">Filter specialists by department, inspect live consultation fees and timing, reserve an exact morning or evening slot, or schedule preventive lab panels in 30 seconds.</p>
+      <a href="#c-doctors" class="c-btn">Choose Specialist &amp; Slot →</a>
+    </div>
+    <div style="background:#ffffff;border:1px solid #ccfbf1;border-radius:16px;padding:1.35rem;display:grid;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;"><span>OPD Hours</span><strong>8:00 AM – 8:30 PM</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;"><span>Tele-Consultations</span><strong style="color:#0d9488;">Available Today</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;"><span>Diagnostic Reports</span><strong>Same-Day WhatsApp / PDF</strong></div>
+    </div>
+  </div>
+</section>
+
+<section id="c-doctors" class="c-wrap c-main">
+  <div>
+    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;">Select Department &amp; Doctor</h2>
+    <div class="c-depts" id="c-depts">
+      <button type="button" class="c-pill active" data-dept="all">All Departments</button>
+      <button type="button" class="c-pill" data-dept="General Medicine">General Medicine</button>
+      <button type="button" class="c-pill" data-dept="Dental">Dental Care</button>
+      <button type="button" class="c-pill" data-dept="Dermatology">Dermatology</button>
+      <button type="button" class="c-pill" data-dept="Pediatrics">Pediatrics</button>
+    </div>
+    <div class="c-doc-grid" id="c-doc-list"></div>
+  </div>
+
+  <aside id="c-book-box" class="c-panel">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#0d9488;">LIVE SLOT BOOKING</span>
+    <h3 style="font-size:1.15rem;margin:0.25rem 0 0.75rem;" id="c-selected-doc">Dr. Meera Kulkarni</h3>
+    <form id="c-form" style="display:grid;gap:0.75rem;">
+      <div>
+        <label for="c-date" style="display:block;font-size:0.78rem;color:#475569;margin-bottom:0.25rem;">Visit Date</label>
+        <input type="date" id="c-date" class="c-input" required/>
+      </div>
+      <div>
+        <span style="display:block;font-size:0.78rem;color:#475569;">Available Slots</span>
+        <div class="c-slots" id="c-slots">
+          <button type="button" class="c-slot active">10:00 AM</button>
+          <button type="button" class="c-slot">11:30 AM</button>
+          <button type="button" class="c-slot">1:00 PM</button>
+          <button type="button" class="c-slot">4:30 PM</button>
+          <button type="button" class="c-slot">6:00 PM</button>
+          <button type="button" class="c-slot">7:15 PM</button>
+        </div>
+      </div>
+      <div>
+        <label for="c-patient" style="display:block;font-size:0.78rem;color:#475569;margin-bottom:0.25rem;">Patient Name</label>
+        <input type="text" id="c-patient" class="c-input" placeholder="Full name" required/>
+      </div>
+      <div>
+        <label for="c-phone" style="display:block;font-size:0.78rem;color:#475569;margin-bottom:0.25rem;">Phone / Email</label>
+        <input type="text" id="c-phone" class="c-input" placeholder="+91 98XXXXXX10" required/>
+      </div>
+      <button type="submit" class="c-btn" style="width:100%;">Confirm Appointment Slot →</button>
+      <div id="c-confirm" style="display:none;padding:0.8rem;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:0.82rem;"></div>
+    </form>
+  </aside>
+</section>
+
+<section id="c-packages" class="c-wrap">
+  <h2 style="font-size:1.45rem;margin-bottom:1rem;">Preventive Health &amp; Lab Packages</h2>
+  <div class="c-pkg-grid">
+    <div class="c-pkg">
+      <div style="font-size:0.74rem;color:#0d9488;font-weight:700;">BASIC SCREENING</div>
+      <h3 style="margin:0.25rem 0;">Essential Wellness (42 Tests)</h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:0.85rem;">CBC, Blood Sugar, Lipid Profile, Liver &amp; Kidney Function + Doctor review.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>₹999</strong>
+        <button type="button" class="c-pill" onclick="bookPkg('Essential Wellness Package')">Select Package</button>
+      </div>
+    </div>
+    <div class="c-pkg">
+      <div style="font-size:0.74rem;color:#0d9488;font-weight:700;">COMPREHENSIVE</div>
+      <h3 style="margin:0.25rem 0;">Executive Full-Body (78 Tests)</h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:0.85rem;">Includes Thyroid, Vitamin D/B12, HbA1c, Cardiac markers &amp; home sample pickup.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>₹1,899</strong>
+        <button type="button" class="c-pill" onclick="bookPkg('Executive Full-Body Checkup')">Select Package</button>
+      </div>
+    </div>
+    <div class="c-pkg">
+      <div style="font-size:0.74rem;color:#0d9488;font-weight:700;">DENTAL &amp; SMILE</div>
+      <h3 style="margin:0.25rem 0;">Digital X-Ray + Scaling Plan</h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:0.85rem;">Complete oral exam, ultrasonic cleaning, and orthodontist consultation.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>₹799</strong>
+        <button type="button" class="c-pill" onclick="bookPkg('Dental Scaling & Exam')">Select Package</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var doctors = [
+    { id: 1, name: 'Dr. Meera Kulkarni', dept: 'General Medicine', qual: 'MD Internal Medicine • 12 yrs exp', fee: 600 },
+    { id: 2, name: 'Dr. Siddharth Rao', dept: 'Dental', qual: 'MDS Endodontics & Implants • 9 yrs exp', fee: 500 },
+    { id: 3, name: 'Dr. Ananya Sen', dept: 'Dermatology', qual: 'MD Dermatology & Laser • 8 yrs exp', fee: 750 },
+    { id: 4, name: 'Dr. Vikram Joshi', dept: 'Pediatrics', qual: 'MD Child Health • 14 yrs exp', fee: 650 }
+  ];
+  var activeDept = 'all';
+  var selectedDoc = doctors[0].name;
+  var selectedSlot = '10:00 AM';
+
+  var dInput = document.getElementById('c-date');
+  if (dInput) dInput.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  function renderDocs() {
+    var list = doctors.filter(function (d) { return activeDept === 'all' || d.dept === activeDept; });
+    var wrap = document.getElementById('c-doc-list');
+    wrap.innerHTML = list.map(function (d) {
+      var isSel = d.name === selectedDoc;
+      return '<div class="c-doc ' + (isSel ? 'selected' : '') + '">' +
+        '<div>' +
+          '<div style="font-size:0.72rem;color:#0d9488;font-weight:700;text-transform:uppercase;">' + d.dept + '</div>' +
+          '<h3 style="font-size:1.05rem;margin:0.15rem 0;">' + d.name + '</h3>' +
+          '<div style="font-size:0.82rem;color:#475569;">' + d.qual + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:0.85rem;">' +
+          '<strong>₹' + d.fee + '</strong>' +
+          '<button type="button" class="c-btn" data-doc="' + d.name + '">Select Slot</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    wrap.querySelectorAll('[data-doc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        selectedDoc = b.getAttribute('data-doc');
+        document.getElementById('c-selected-doc').textContent = selectedDoc;
+        renderDocs();
+      });
+    });
+  }
+
+  document.querySelectorAll('#c-depts .c-pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#c-depts .c-pill').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      activeDept = btn.getAttribute('data-dept');
+      renderDocs();
+    });
+  });
+
+  document.querySelectorAll('#c-slots .c-slot').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#c-slots .c-slot').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      selectedSlot = btn.textContent;
+    });
+  });
+
+  document.getElementById('c-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = (document.getElementById('c-patient').value || 'Patient').trim();
+    var dt = document.getElementById('c-date').value;
+    var c = document.getElementById('c-confirm');
+    c.style.display = 'block';
+    c.textContent = 'Demo Token #OPD-' + Math.floor(100 + Math.random() * 899) + ': ' + p + ' booked with ' + selectedDoc + ' on ' + dt + ' at ' + selectedSlot + '.';
+  });
+
+  window.bookPkg = function (pkgName) {
+    selectedDoc = pkgName;
+    document.getElementById('c-selected-doc').textContent = pkgName;
+    document.getElementById('c-book-box').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  renderDocs();
+})();
+</script>
+{% endblock %}

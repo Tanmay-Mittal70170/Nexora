@@ -1,0 +1,195 @@
+{% extends 'demos/_demo_base.html' %}
+{% block demo_head %}
+<style>
+  body { background: #09090f; color: #f4f4f5; font-family: 'Inter', system-ui, sans-serif; }
+  .st-wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.25rem; }
+  .st-nav { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0.95rem 0; background: rgba(9,9,15,0.92); }
+  .st-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .st-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.22rem; display: flex; align-items: center; gap: 0.5rem; }
+  .st-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 1.3rem; border-radius: 999px; background: linear-gradient(135deg, #6366f1, #22d3ee); color: #050509; font-weight: 800; font-size: 0.86rem; border: none; cursor: pointer; text-decoration: none; }
+  .st-hero { text-align: center; padding: 4rem 0 3rem; background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.22), transparent 60%); }
+  .st-hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(2.1rem, 4.5vw, 3.4rem); line-height: 1.1; max-width: 780px; margin: 0.75rem auto 1rem; }
+  .st-tour { background: #11111b; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 1.5rem; margin: 0 auto 3.5rem; }
+  .st-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.25rem; }
+  .st-tab { padding: 0.48rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: #181826; color: #a1a1aa; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .st-tab.active { background: #ffffff; color: #09090f; border-color: #ffffff; }
+  .st-screen { background: #09090f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem; min-height: 190px; }
+  .st-pricing-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .st-toggle { display: inline-flex; background: #181826; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 0.25rem; }
+  .st-toggle button { padding: 0.42rem 0.95rem; border-radius: 999px; border: none; background: transparent; color: #a1a1aa; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .st-toggle button.active { background: #6366f1; color: #ffffff; }
+  .st-pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 3.5rem; }
+  .st-pcard { background: #11111b; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.85rem; }
+  .st-pcard.pro { border-color: #6366f1; box-shadow: 0 0 36px rgba(99,102,241,0.18); }
+  .st-roi { background: #11111b; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 1.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3.5rem; align-items: center; }
+  @media (max-width: 820px) { .st-roi { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block demo_content %}
+<nav class="st-nav">
+  <div class="st-wrap st-nav-in">
+    <div class="st-brand">
+      <span style="width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:inline-block;"></span>
+      PulseFlow Cloud
+    </div>
+    <div style="display:flex;gap:1.15rem;align-items:center;font-size:0.86rem;">
+      <a href="#st-tour" style="color:#a1a1aa;text-decoration:none;">Product Tour</a>
+      <a href="#st-pricing" style="color:#a1a1aa;text-decoration:none;">Pricing</a>
+      <a href="#st-demo" class="st-btn">Book Live Demo</a>
+    </div>
+  </div>
+</nav>
+
+<section class="st-hero">
+  <div class="st-wrap">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:0.28rem 0.8rem;border-radius:999px;background:rgba(99,102,241,0.16);border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;">SAAS LAUNCH TEMPLATE • CONVERSION ENGINE</span>
+    <h1>Ship Team Workflows Twice as Fast Without Spreadsheet Chaos</h1>
+    <p style="color:#a1a1aa;max-width:620px;margin:0 auto 1.5rem;line-height:1.65;">SaaS &amp; startup product site demo featuring an interactive feature tour, monthly/annual billing switch, ROI hours calculator, and instant demo scheduler.</p>
+    <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="#st-tour" class="st-btn">Explore Product Tour →</a>
+      <a href="#st-pricing" style="padding:0.65rem 1.3rem;border-radius:999px;border:1px solid rgba(255,255,255,0.2);color:#fff;text-decoration:none;font-size:0.86rem;font-weight:600;">Compare Plans</a>
+    </div>
+  </div>
+</section>
+
+<section id="st-tour" class="st-wrap">
+  <div class="st-tour">
+    <div class="st-tabs" id="st-tour-tabs">
+      <button type="button" class="st-tab active" data-tab="workflows">01. Visual Automation</button>
+      <button type="button" class="st-tab" data-tab="telemetry">02. Live SLA Telemetry</button>
+      <button type="button" class="st-tab" data-tab="rbac">03. Role Permissions</button>
+    </div>
+    <div class="st-screen" id="st-tour-screen"></div>
+  </div>
+</section>
+
+<section id="st-pricing" class="st-wrap">
+  <div class="st-pricing-head">
+    <div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.75rem;">Simple Transparent SaaS Pricing</h2>
+      <p style="color:#a1a1aa;font-size:0.9rem;">Switch billing cadence to see annual 20% discount calculate live.</p>
+    </div>
+    <div class="st-toggle">
+      <button type="button" class="active" data-bill="monthly">Monthly</button>
+      <button type="button" data-bill="annual">Annual (Save 20%)</button>
+    </div>
+  </div>
+
+  <div class="st-pgrid">
+    <div class="st-pcard">
+      <div style="font-size:0.76rem;color:#a1a1aa;font-weight:700;">STARTER</div>
+      <div style="font-size:2rem;font-weight:800;"><span data-price="1499">₹1,499</span><span style="font-size:0.85rem;color:#a1a1aa;font-weight:500;">/mo</span></div>
+      <ul style="list-style:none;display:grid;gap:0.45rem;font-size:0.85rem;color:#d4d4d8;">
+        <li>✓ Up to 5 team members</li><li>✓ 2,500 automated runs/mo</li><li>✓ Email &amp; webhook alerts</li>
+      </ul>
+      <button type="button" class="st-tab" style="margin-top:auto;" onclick="pickPlan('Starter')">Start Free Trial</button>
+    </div>
+    <div class="st-pcard pro">
+      <div style="font-size:0.76rem;color:#22d3ee;font-weight:700;">GROWTH • POPULAR</div>
+      <div style="font-size:2rem;font-weight:800;"><span data-price="3999">₹3,999</span><span style="font-size:0.85rem;color:#a1a1aa;font-weight:500;">/mo</span></div>
+      <ul style="list-style:none;display:grid;gap:0.45rem;font-size:0.85rem;color:#d4d4d8;">
+        <li>✓ Up to 25 team members</li><li>✓ 25,000 automated runs/mo</li><li>✓ Custom API &amp; SLA alerts</li>
+      </ul>
+      <button type="button" class="st-btn" style="margin-top:auto;" onclick="pickPlan('Growth')">Start Free Trial →</button>
+    </div>
+    <div class="st-pcard">
+      <div style="font-size:0.76rem;color:#a1a1aa;font-weight:700;">ENTERPRISE</div>
+      <div style="font-size:2rem;font-weight:800;"><span data-price="9999">₹9,999</span><span style="font-size:0.85rem;color:#a1a1aa;font-weight:500;">/mo</span></div>
+      <ul style="list-style:none;display:grid;gap:0.45rem;font-size:0.85rem;color:#d4d4d8;">
+        <li>✓ Unlimited workspaces</li><li>✓ SSO / SAML &amp; audit logs</li><li>✓ Dedicated solution engineer</li>
+      </ul>
+      <button type="button" class="st-tab" style="margin-top:auto;" onclick="pickPlan('Enterprise')">Contact Sales</button>
+    </div>
+  </div>
+
+  <div id="st-demo" class="st-roi">
+    <div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#22d3ee;">INTERACTIVE ROI CALCULATOR</span>
+      <h3 style="font-size:1.4rem;margin:0.3rem 0 0.75rem;">Estimate Monthly Hours Saved</h3>
+      <label for="st-seats" style="display:block;font-size:0.84rem;color:#d4d4d8;margin-bottom:0.4rem;">Team Size: <strong id="st-seats-val">12</strong> operators</label>
+      <input type="range" id="st-seats" min="3" max="60" value="12" style="width:100%;margin-bottom:0.9rem;"/>
+      <div style="display:flex;gap:1.5rem;font-size:0.9rem;">
+        <div><div style="color:#a1a1aa;font-size:0.75rem;">Hours Saved / Month</div><strong id="st-hrs" style="font-size:1.35rem;color:#22d3ee;">144 hrs</strong></div>
+        <div><div style="color:#a1a1aa;font-size:0.75rem;">Est. Ops Savings</div><strong id="st-sav" style="font-size:1.35rem;color:#34d399;">₹57,600/mo</strong></div>
+      </div>
+    </div>
+    <form id="st-demo-form" style="display:grid;gap:0.65rem;">
+      <h3 style="font-size:1.1rem;" id="st-form-title">Schedule Live Walkthrough</h3>
+      <input type="email" id="st-work-email" placeholder="Work email (e.g. founder@company.com)" required style="padding:0.62rem 0.85rem;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#09090f;color:#fff;"/>
+      <button type="submit" class="st-btn">Request 15-Min Product Demo →</button>
+      <div id="st-demo-ok" style="display:none;font-size:0.82rem;color:#34d399;"></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block demo_scripts %}
+<script>
+(function () {
+  var views = {
+    workflows: '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.85rem;">' +
+      '<div style="background:#181826;padding:1rem;border-radius:12px;border:1px solid rgba(99,102,241,0.4);"><strong>1. Trigger</strong><p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.35rem;">Webhook receives new customer signup event.</p></div>' +
+      '<div style="background:#181826;padding:1rem;border-radius:12px;border:1px solid rgba(34,211,238,0.4);"><strong>2. Enrich &amp; Score</strong><p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.35rem;">Rules classify priority tier in under 45ms.</p></div>' +
+      '<div style="background:#181826;padding:1rem;border-radius:12px;border:1px solid rgba(52,211,153,0.4);"><strong>3. Dispatch</strong><p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.35rem;">Auto-creates CRM deal &amp; notifies owner.</p></div>' +
+    '</div>',
+    telemetry: '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;">' +
+      '<div><div style="font-size:0.75rem;color:#a1a1aa;">P95 API Latency</div><strong style="font-size:1.6rem;color:#22d3ee;">38 ms</strong></div>' +
+      '<div><div style="font-size:0.75rem;color:#a1a1aa;">30-Day Uptime</div><strong style="font-size:1.6rem;color:#34d399;">99.98%</strong></div>' +
+      '<div><div style="font-size:0.75rem;color:#a1a1aa;">Queue Depth</div><strong style="font-size:1.6rem;color:#fff;">0 pending</strong></div>' +
+    '</div>',
+    rbac: '<div style="display:grid;gap:0.55rem;font-size:0.85rem;">' +
+      '<div style="display:flex;justify-content:space-between;padding:0.65rem;background:#181826;border-radius:8px;"><span>Super Admin</span><span style="color:#34d399;">Full Billing, Keys &amp; Audit Export</span></div>' +
+      '<div style="display:flex;justify-content:space-between;padding:0.65rem;background:#181826;border-radius:8px;"><span>Operations Staff</span><span style="color:#a5b4fc;">Run Workflows &amp; Approve Tasks</span></div>' +
+      '<div style="display:flex;justify-content:space-between;padding:0.65rem;background:#181826;border-radius:8px;"><span>Read-Only Viewer</span><span style="color:#a1a1aa;">Analytics Inspection Only</span></div>' +
+    '</div>'
+  };
+
+  function setTour(key) {
+    document.getElementById('st-tour-screen').innerHTML = views[key];
+  }
+  document.querySelectorAll('#st-tour-tabs .st-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#st-tour-tabs .st-tab').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      setTour(btn.getAttribute('data-tab'));
+    });
+  });
+
+  document.querySelectorAll('.st-toggle button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.st-toggle button').forEach(function (x) { x.classList.remove('active'); });
+      btn.classList.add('active');
+      var mult = btn.getAttribute('data-bill') === 'annual' ? 0.8 : 1;
+      document.querySelectorAll('[data-price]').forEach(function (el) {
+        var base = Number(el.getAttribute('data-price'));
+        el.textContent = '₹' + Math.round(base * mult).toLocaleString('en-IN');
+      });
+    });
+  });
+
+  document.getElementById('st-seats').addEventListener('input', function (e) {
+    var n = Number(e.target.value);
+    var hrs = n * 12;
+    document.getElementById('st-seats-val').textContent = n;
+    document.getElementById('st-hrs').textContent = hrs + ' hrs';
+    document.getElementById('st-sav').textContent = '₹' + (hrs * 400).toLocaleString('en-IN') + '/mo';
+  });
+
+  window.pickPlan = function (plan) {
+    document.getElementById('st-form-title').textContent = 'Start ' + plan + ' Demo';
+    document.getElementById('st-demo').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  document.getElementById('st-demo-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var em = (document.getElementById('st-work-email').value || '').trim();
+    var ok = document.getElementById('st-demo-ok');
+    ok.style.display = 'block';
+    ok.textContent = 'Demo calendar invite prepared for ' + em + ' (interactive preview only).';
+  });
+
+  setTour('workflows');
+})();
+</script>
+{% endblock %}

@@ -986,6 +986,7 @@ def inject_template_globals():
         "app_url": APP_URL,
         "canonical_url": f"{APP_URL}{req_path}",
         "review_stats": _get_public_review_stats(),
+        "demo_catalog": DEMO_CATALOG,
     }
 
 
@@ -1461,6 +1462,168 @@ SERVICE_CATALOG = [
 
 _SERVICES_BY_SLUG = {s["slug"]: s for s in SERVICE_CATALOG}
 
+DEMO_CATALOG = [
+    {
+        "slug": "restaurant",
+        "spec_key": "restaurant",
+        "aliases": [],
+        "badge": "Restaurants & Cafes",
+        "category": "hospitality",
+        "title": "Restaurant Ordering & Table Hub",
+        "demo_brand": "Saffron & Ember Bistro",
+        "short_desc": "Interactive QR digital menu, instant table reservations, online food ordering, and kitchen order tracking.",
+        "tags": ["Digital Menu", "Table Booking", "Live Orders"],
+        "visual_type": "restaurant",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Restaurant+Ordering+%26+Table+Hub+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/restaurant.html",
+        "meta_description": "Live interactive Restaurant Ordering & Table Booking demo built by Nexora Labs — QR digital menu, cart checkout, kitchen tracker, and reservations.",
+    },
+    {
+        "slug": "ecommerce",
+        "spec_key": "ecom",
+        "aliases": ["ecom"],
+        "badge": "Retail & D2C",
+        "category": "hospitality",
+        "title": "Modern E-Commerce Store",
+        "demo_brand": "Veloce Studio Goods",
+        "short_desc": "Category filtering, smooth cart experience, checkout workflow, and order status tracking for growing stores.",
+        "tags": ["JS ES6", "Cart & Checkout", "Order Tracker"],
+        "visual_type": "ecom",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Modern+E-Commerce+Store+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/ecommerce.html",
+        "meta_description": "Live interactive Modern E-Commerce Store demo built by Nexora Labs — product search, category filters, shopping bag drawer, and order tracker.",
+    },
+    {
+        "slug": "clinic",
+        "spec_key": "clinic",
+        "aliases": [],
+        "badge": "Healthcare & Clinics",
+        "category": "web",
+        "title": "Clinic & Healthcare Portal",
+        "demo_brand": "ArogyaCare PolyClinic",
+        "short_desc": "Doctor schedules, instant appointment slot booking, health checkup packages, and automated confirmation slips.",
+        "tags": ["Slot Booking", "Doctor Directory", "Lab Packages"],
+        "visual_type": "web",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Clinic+%26+Healthcare+Portal+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/clinic.html",
+        "meta_description": "Live interactive Clinic & Healthcare Appointment Portal demo built by Nexora Labs — department filters, doctor slot booking, and lab packages.",
+    },
+    {
+        "slug": "salon",
+        "spec_key": "salon",
+        "aliases": [],
+        "badge": "Salons & Local Studios",
+        "category": "web",
+        "title": "Salon, Spa & Local Business Site",
+        "demo_brand": "Velvet & Scissors Studio",
+        "short_desc": "Service rate cards, stylist selection, real-time appointment slots, and custom grooming/bridal combo builder.",
+        "tags": ["Service Menu", "Stylist Booking", "Combo Builder"],
+        "visual_type": "salon",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Salon+%26+Local+Business+Portal+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/salon.html",
+        "meta_description": "Live interactive Salon & Spa Booking Studio demo built by Nexora Labs — service rate cards, stylist selection, and slot scheduling.",
+    },
+    {
+        "slug": "coaching",
+        "spec_key": "coaching",
+        "aliases": [],
+        "badge": "Education & Institutes",
+        "category": "web",
+        "title": "Coaching Institute Platform",
+        "demo_brand": "Apex Rankers Academy",
+        "short_desc": "Course catalog, batch schedules, fee & scholarship estimator, admission capture, and student portal preview.",
+        "tags": ["Batch Schedules", "Admissions", "Student Portal"],
+        "visual_type": "coaching",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Coaching+Institute+Platform+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/coaching.html",
+        "meta_description": "Live interactive Coaching Institute Platform demo built by Nexora Labs — course batches, scholarship calculator, admission registration, and student portal.",
+    },
+    {
+        "slug": "startup",
+        "spec_key": "startup",
+        "aliases": [],
+        "badge": "Startups & SaaS",
+        "category": "web",
+        "title": "Startup & SaaS Launch Site",
+        "demo_brand": "PulseFlow Cloud",
+        "short_desc": "High-converting product showcase, interactive workflow tour, monthly/annual pricing toggle, and demo scheduling.",
+        "tags": ["SaaS Pricing", "Product Tour", "Lead Capture"],
+        "visual_type": "startup",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Startup+%26+SaaS+Launch+Site+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/startup.html",
+        "meta_description": "Live interactive Startup & SaaS Product Site demo built by Nexora Labs — interactive product tour, billing toggle, and ROI calculator.",
+    },
+    {
+        "slug": "real-estate",
+        "spec_key": "realestate",
+        "aliases": ["realestate"],
+        "badge": "Real Estate & Builders",
+        "category": "web",
+        "title": "Real Estate & Property Portal",
+        "demo_brand": "Skyline Crest Realty",
+        "short_desc": "BHK & budget property filters, RERA-verified listings, interactive EMI calculator, and site-visit scheduling.",
+        "tags": ["Property Search", "EMI Calculator", "Site Visits"],
+        "visual_type": "realestate",
+        "order_href": "/order?service=Web+Development&details=Interested+in+Real+Estate+%26+Property+Portal+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/real_estate.html",
+        "meta_description": "Live interactive Real Estate & Property Portal demo built by Nexora Labs — property search, EMI calculator, shortlist, and site-visit booking.",
+    },
+    {
+        "slug": "dashboard",
+        "spec_key": "dash",
+        "aliases": ["dash"],
+        "badge": "Control Center",
+        "category": "dashboard",
+        "title": "Business Admin Dashboard",
+        "demo_brand": "Nexora Ops Control",
+        "short_desc": "Role-separated private control center with analytics charts, work list kanban, final amount billing, and ETA controls.",
+        "tags": ["Live Charts", "Kanban Board", "ETA & Billing"],
+        "visual_type": "dash",
+        "order_href": "/order?service=Custom+Solution&details=Interested+in+Business+Admin+Dashboard+architecture",
+        "order_label": "Order Similar →",
+        "coming_soon": False,
+        "template": "demos/dashboard.html",
+        "meta_description": "Live interactive Business Admin Dashboard demo built by Nexora Labs — analytics chart, kanban board, and order ETA/billing console.",
+    },
+    {
+        "slug": "ai-automation",
+        "spec_key": "ai",
+        "aliases": ["ai"],
+        "badge": "Coming Soon Preview",
+        "category": "ai",
+        "title": "AI Chatbot & Automation",
+        "demo_brand": "Nexora AI Lead Engine",
+        "short_desc": "Upcoming 24/7 assistant for restaurants, stores, and service brands to qualify leads and sync CRM alerts.",
+        "tags": ["Python", "LLM Flow", "Coming Soon"],
+        "visual_type": "ai",
+        "order_href": "/services/ai-automation#waitlist",
+        "order_label": "Join Waitlist →",
+        "coming_soon": True,
+        "template": "demos/ai_automation.html",
+        "meta_description": "Interactive Coming Soon preview of Nexora Labs AI Chatbot & Automation — multi-industry lead qualification and CRM routing simulator.",
+    },
+]
+
+_DEMOS_BY_SLUG = {}
+for _d in DEMO_CATALOG:
+    _DEMOS_BY_SLUG[_d["slug"]] = _d
+    for _alias in _d["aliases"]:
+        _DEMOS_BY_SLUG[_alias] = _d
+
 
 @app.route("/")
 def home():
@@ -1569,12 +1732,33 @@ def contact_page():
 
 
 @app.route("/portfolio")
+@app.route("/demos")
 def portfolio_page():
     return render_template(
         "portfolio.html",
         active_page="portfolio",
-        meta_title="Showcase & Portfolio Blueprints – Nexora Labs",
-        meta_description="Inspect Nexora Labs demo architectures across restaurants, retail e-commerce, clinics, coaching portals, dashboards, and AI chatbots.",
+        meta_title="Showcase & Live Demo Websites – Nexora Labs",
+        meta_description="Explore interactive live demo websites built by Nexora Labs across restaurants, e-commerce, clinics, salons, coaching portals, startups, real estate, dashboards, and AI.",
+    )
+
+
+@app.route("/demo/<slug>")
+def demo_site(slug):
+    clean_slug = sanitize_text(slug, max_length=64).lower()
+    demo = _DEMOS_BY_SLUG.get(clean_slug)
+    if not demo:
+        return render_error_response(
+            404,
+            "Demo Not Found",
+            "The requested live demo website could not be found.",
+            "Browse all available interactive demos on our Showcase page.",
+        )
+    return render_template(
+        demo["template"],
+        demo=demo,
+        active_page="portfolio",
+        meta_title=f"{demo['demo_brand']} — {demo['title']} Live Demo | Nexora Labs",
+        meta_description=demo["meta_description"],
     )
 
 
@@ -1681,6 +1865,7 @@ def sitemap_xml():
         ("/services/ai-automation", "0.7", "weekly"),
         ("/pricing", "0.9", "weekly"),
         ("/portfolio", "0.8", "weekly"),
+        *[(f"/demo/{d['slug']}", "0.7", "monthly") for d in DEMO_CATALOG],
         ("/about", "0.8", "monthly"),
         ("/contact", "0.9", "monthly"),
         ("/enquiry", "0.9", "monthly"),
