@@ -14,22 +14,22 @@
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
   camera.position.z = 30;
 
-  // Wireframe Icosahedron (Electric Blue)
+  // Wireframe Icosahedron (Acid Sky Cyan)
   const geo1 = new THREE.IcosahedronGeometry(10, 1);
-  const mat1 = new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.09 });
+  const mat1 = new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.1 });
   const mesh1 = new THREE.Mesh(geo1, mat1);
   scene.add(mesh1);
 
-  // Wireframe TorusKnot (Violet)
+  // Wireframe TorusKnot (Bio Lime)
   const geo2 = new THREE.TorusKnotGeometry(5, 1.4, 64, 8);
-  const mat2 = new THREE.MeshBasicMaterial({ color: 0x7b2fff, wireframe: true, transparent: true, opacity: 0.08 });
+  const mat2 = new THREE.MeshBasicMaterial({ color: 0xa3e635, wireframe: true, transparent: true, opacity: 0.08 });
   const mesh2 = new THREE.Mesh(geo2, mat2);
   mesh2.position.set(-16, -4, -12);
   scene.add(mesh2);
 
-  // Octahedron (Magenta Accent)
+  // Octahedron (Ice Cyan Accent)
   const geo3 = new THREE.OctahedronGeometry(4, 0);
-  const mat3 = new THREE.MeshBasicMaterial({ color: 0xff2d9b, wireframe: true, transparent: true, opacity: 0.1 });
+  const mat3 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, wireframe: true, transparent: true, opacity: 0.1 });
   const mesh3 = new THREE.Mesh(geo3, mat3);
   mesh3.position.set(17, 7, -14);
   scene.add(mesh3);
@@ -42,12 +42,12 @@
   }
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pMat = new THREE.PointsMaterial({ color: 0x00d4ff, size: 0.16, transparent: true, opacity: 0.55 });
+  const pMat = new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.16, transparent: true, opacity: 0.55 });
   const points = new THREE.Points(pGeo, pMat);
   scene.add(points);
 
   // Subtle Cyber Grid Floor
-  const gridHelper = new THREE.GridHelper(90, 24, 0x00d4ff, 0x7b2fff);
+  const gridHelper = new THREE.GridHelper(90, 24, 0x06b6d4, 0xa3e635);
   gridHelper.position.y = -20;
   gridHelper.material.transparent = true;
   gridHelper.material.opacity = 0.05;
@@ -98,7 +98,7 @@
         height: ${Math.random() * 3 + 1}px;
         animation-duration: ${Math.random() * 10 + 8}s;
         animation-delay: ${Math.random() * 10}s;
-        background: ${Math.random() > 0.5 ? '#00d4ff' : '#7b2fff'};
+        background: ${Math.random() > 0.5 ? '#06b6d4' : '#a3e635'};
       `;
       pContainer.appendChild(p);
     }

@@ -118,7 +118,7 @@ GA_MEASUREMENT_ID = (os.environ.get("GA_MEASUREMENT_ID") or "").strip()
 WHATSAPP_NUMBER = re.sub(r"\D", "", os.environ.get("WHATSAPP_NUMBER", "917017096272")) or "917017096272"
 WHATSAPP_WEBHOOK_URL = (os.environ.get("WHATSAPP_WEBHOOK_URL") or "").strip()
 FORCE_HTTPS = os.environ.get("FORCE_HTTPS", "0") == "1"
-ASSET_VERSION = os.environ.get("ASSET_VERSION", "6.0.0")
+ASSET_VERSION = os.environ.get("ASSET_VERSION", "6.1.0")
 
 _is_https = (
     os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
