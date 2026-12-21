@@ -1465,6 +1465,7 @@ _SERVICES_BY_SLUG = {s["slug"]: s for s in SERVICE_CATALOG}
 DEMO_CATALOG = [
     {
         "slug": "restaurant",
+        "live_url": "https://restaurantbynexora.ai.studio/",
         "spec_key": "restaurant",
         "aliases": [],
         "badge": "Restaurants & Cafes",
@@ -1482,6 +1483,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "ecommerce",
+        "live_url": "https://ecombynexo.ai.studio/",
         "spec_key": "ecom",
         "aliases": ["ecom"],
         "badge": "Retail & D2C",
@@ -1499,6 +1501,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "clinic",
+        "live_url": "https://healthbynexora.ai.studio/",
         "spec_key": "clinic",
         "aliases": [],
         "badge": "Healthcare & Clinics",
@@ -1516,6 +1519,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "salon",
+        "live_url": "https://salonbynexora.ai.studio/",
         "spec_key": "salon",
         "aliases": [],
         "badge": "Salons & Local Studios",
@@ -1533,6 +1537,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "coaching",
+        "live_url": "https://coachingbynexora.ai.studio/",
         "spec_key": "coaching",
         "aliases": [],
         "badge": "Education & Institutes",
@@ -1550,6 +1555,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "startup",
+        "live_url": "https://saasbynexora.ai.studio/",
         "spec_key": "startup",
         "aliases": [],
         "badge": "Startups & SaaS",
@@ -1567,6 +1573,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "real-estate",
+        "live_url": "https://estatebynexora.ai.studio/",
         "spec_key": "realestate",
         "aliases": ["realestate"],
         "badge": "Real Estate & Builders",
@@ -1584,6 +1591,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "dashboard",
+        "live_url": "/demo/dashboard",
         "spec_key": "dash",
         "aliases": ["dash"],
         "badge": "Control Center",
@@ -1601,6 +1609,7 @@ DEMO_CATALOG = [
     },
     {
         "slug": "ai-automation",
+        "live_url": "/demo/ai-automation",
         "spec_key": "ai",
         "aliases": ["ai"],
         "badge": "Coming Soon Preview",

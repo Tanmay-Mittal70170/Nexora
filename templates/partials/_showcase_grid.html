@@ -10,7 +10,7 @@
   {% for d in demo_catalog %}
   <div class="portfolio-card spotlight-card" data-category="{{ d.category }}" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 60 }}">
     <div class="portfolio-visual portfolio-visual-thumb portfolio-{{ d.visual_type }}">
-      <a href="/demo/{{ d.slug }}" class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
+      <a href="{{ d.live_url or ('/demo/' ~ d.slug) }}"{% if (d.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
         <img
           src="/static/images/demos/{{ d.slug }}.jpg?v={{ asset_version }}"
           alt="{{ d.title }} website preview — {{ d.demo_brand }}"
@@ -32,7 +32,7 @@
         {% endfor %}
       </div>
       <div class="portfolio-actions">
-        <a href="/demo/{{ d.slug }}" class="btn-demo-live">Live Demo →</a>
+        <a href="{{ d.live_url or ('/demo/' ~ d.slug) }}"{% if (d.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="btn-demo-live">Live Demo →</a>
         <div class="portfolio-actions-right">
           <button type="button" class="btn-preview-mini" onclick="openDemoModal('{{ d.spec_key }}')">Specs</button>
           <a href="{{ d.order_href }}" class="service-cta{% if d.coming_soon %} service-cta-muted{% endif %}">{{ d.order_label }}</a>

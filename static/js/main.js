@@ -751,7 +751,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 7–14 Days',
     service: 'Web Development',
-    demoUrl: '/demo/restaurant',
+    demoUrl: 'https://restaurantbynexora.ai.studio/',
   },
   ecom: {
     tag: 'COMMERCE BLUEPRINT',
@@ -765,7 +765,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 10–18 Days',
     service: 'Web Development',
-    demoUrl: '/demo/ecommerce',
+    demoUrl: 'https://ecombynexo.ai.studio/',
   },
   clinic: {
     tag: 'HEALTHCARE & CLINIC BLUEPRINT',
@@ -779,7 +779,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 7–12 Days',
     service: 'Web Development',
-    demoUrl: '/demo/clinic',
+    demoUrl: 'https://healthbynexora.ai.studio/',
   },
   salon: {
     tag: 'SALON, SPA & LOCAL BUSINESS BLUEPRINT',
@@ -793,7 +793,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 5–10 Days',
     service: 'Web Development',
-    demoUrl: '/demo/salon',
+    demoUrl: 'https://salonbynexora.ai.studio/',
   },
   coaching: {
     tag: 'EDUCATION & INSTITUTES BLUEPRINT',
@@ -807,7 +807,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 7–12 Days',
     service: 'Web Development',
-    demoUrl: '/demo/coaching',
+    demoUrl: 'https://coachingbynexora.ai.studio/',
   },
   startup: {
     tag: 'STARTUPS & SAAS BLUEPRINT',
@@ -821,7 +821,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 7–14 Days',
     service: 'Web Development',
-    demoUrl: '/demo/startup',
+    demoUrl: 'https://saasbynexora.ai.studio/',
   },
   realestate: {
     tag: 'REAL ESTATE & BUILDERS BLUEPRINT',
@@ -835,7 +835,7 @@ const DEMO_SPECS = {
     ],
     eta: 'Typical Delivery: 10–16 Days',
     service: 'Web Development',
-    demoUrl: '/demo/real-estate',
+    demoUrl: 'https://estatebynexora.ai.studio/',
   },
   dash: {
     tag: 'CONTROL CENTER BLUEPRINT',
@@ -879,6 +879,13 @@ window.openDemoModal = function (key) {
   const liveLink = document.getElementById('dm-live');
   if (liveLink && d.demoUrl) {
     liveLink.href = d.demoUrl;
+    if (/^https?:\/\//i.test(d.demoUrl)) {
+      liveLink.target = '_blank';
+      liveLink.rel = 'noopener noreferrer';
+    } else {
+      liveLink.removeAttribute('target');
+      liveLink.removeAttribute('rel');
+    }
   }
   const orderLink = document.getElementById('dm-order');
   if (d.isComingSoon) {

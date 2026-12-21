@@ -121,7 +121,7 @@
         <label for="nx-demo-switcher" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Switch demo website</label>
         <select id="nx-demo-switcher" class="nx-demo-select">
           {% for item in demo_catalog %}
-          <option value="/demo/{{ item.slug }}" {% if item.slug == demo.slug %}selected{% endif %}>{{ item.badge }} — {{ item.demo_brand }}</option>
+          <option value="{{ item.live_url or ('/demo/' ~ item.slug) }}" {% if item.slug == demo.slug %}selected{% endif %}>{{ item.badge }} — {{ item.demo_brand }}</option>
           {% endfor %}
         </select>
         <a href="{{ demo.order_href }}" class="nx-demo-cta">{{ demo.order_label }}</a>
