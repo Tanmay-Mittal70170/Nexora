@@ -1,14 +1,30 @@
-<div class="portfolio-filters" data-aos="fade-up">
-  <button type="button" class="filter-tab active" data-filter="all">All Showcase ({{ demo_catalog | length }})</button>
-  <button type="button" class="filter-tab" data-filter="hospitality">Restaurants &amp; Retail</button>
-  <button type="button" class="filter-tab" data-filter="web">Business &amp; Portals</button>
-  <button type="button" class="filter-tab" data-filter="dashboard">Dashboards</button>
-  <button type="button" class="filter-tab" data-filter="ai">AI Preview</button>
+<div class="portfolio-toolbar" data-aos="fade-up">
+  <div class="portfolio-filters" role="tablist" aria-label="Filter showcase by category">
+    <button type="button" class="filter-tab active" data-filter="all">All Showcase ({{ demo_catalog | length }})</button>
+    <button type="button" class="filter-tab" data-filter="hospitality">Restaurants &amp; Retail</button>
+    <button type="button" class="filter-tab" data-filter="web">Business &amp; Portals</button>
+    <button type="button" class="filter-tab" data-filter="dashboard">Dashboards</button>
+    <button type="button" class="filter-tab" data-filter="ai">AI Preview</button>
+  </div>
+  {% if show_portfolio_search %}
+  <div class="portfolio-search-wrap">
+    <label for="portfolioSearch" class="sr-only">Search showcase demos</label>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" id="portfolioSearch" class="portfolio-search-input" placeholder="Search by industry, e.g. QR menu, EMI, SaaS, clinic..." autocomplete="off"/>
+    <span class="portfolio-count-pill mono" id="portfolioCountPill">{{ demo_catalog | length }} shown</span>
+  </div>
+  {% endif %}
 </div>
 
-<div class="portfolio-grid">
+<div class="portfolio-grid" id="portfolioGrid">
   {% for d in demo_catalog %}
-  <div class="portfolio-card spotlight-card" data-category="{{ d.category }}" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 60 }}">
+  <article
+    class="portfolio-card spotlight-card"
+    data-category="{{ d.category }}"
+    data-search="{{ (d.title ~ ' ' ~ d.demo_brand ~ ' ' ~ d.badge ~ ' ' ~ d.short_desc ~ ' ' ~ (d.tags | join(' '))) | lower }}"
+    data-aos="fade-up"
+    data-aos-delay="{{ (loop.index0 % 3) * 60 }}"
+  >
     <div class="portfolio-visual portfolio-visual-thumb portfolio-{{ d.visual_type }}">
       <a href="{{ d.live_url or ('/demo/' ~ d.slug) }}"{% if (d.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="mock-visual-link" aria-label="Launch {{ d.title }} live demo">
         <img
@@ -19,11 +35,15 @@
           loading="lazy"
           class="demo-thumb-img"
         />
+        <span class="mock-brand-chip mono">{{ d.demo_brand }}</span>
         <span class="mock-launch-pill">{% if d.coming_soon %}Open AI Preview →{% else %}Open Live Demo →{% endif %}</span>
       </a>
     </div>
     <div class="portfolio-info">
-      <span class="demo-badge"{% if d.coming_soon %} style="color:var(--amber);border-color:rgba(251,191,36,0.3);"{% endif %}>{{ d.badge }}</span>
+      <div class="portfolio-meta-top">
+        <span class="demo-badge"{% if d.coming_soon %} style="color:var(--amber);border-color:rgba(251,191,36,0.3);"{% endif %}>{{ d.badge }}</span>
+        <span class="demo-price-chip mono">{{ d.starting_price }} • {{ d.eta }}</span>
+      </div>
       <h3>{{ d.title }}</h3>
       <p>{{ d.short_desc }}</p>
       <div class="portfolio-tags">
@@ -32,13 +52,27 @@
         {% endfor %}
       </div>
       <div class="portfolio-actions">
-        <a href="{{ d.live_url or ('/demo/' ~ d.slug) }}"{% if (d.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="btn-demo-live">Live Demo →</a>
+        <div class="portfolio-actions-left">
+          <a href="{{ d.live_url or ('/demo/' ~ d.slug) }}"{% if (d.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="btn-demo-live">Live Demo →</a>
+          {% if (d.live_url or '').startswith('http') %}
+          <a href="/demo/{{ d.slug }}" class="btn-demo-internal" title="Open built-in interactive preview">Preview</a>
+          {% endif %}
+        </div>
         <div class="portfolio-actions-right">
           <button type="button" class="btn-preview-mini" onclick="openDemoModal('{{ d.spec_key }}')">Specs</button>
           <a href="{{ d.order_href }}" class="service-cta{% if d.coming_soon %} service-cta-muted{% endif %}">{{ d.order_label }}</a>
         </div>
       </div>
     </div>
-  </div>
+  </article>
   {% endfor %}
+</div>
+
+<div class="portfolio-empty-state hidden" id="portfolioEmptyState" aria-live="polite">
+  <h3>No matching demos found</h3>
+  <p>Try clearing your search filter or send us your custom industry requirement directly.</p>
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:0.85rem;">
+    <button type="button" class="btn-secondary" id="portfolioResetBtn">Reset Filters</button>
+    <a href="/order?service=Custom+Solution" class="btn-primary">Request Custom Build →</a>
+  </div>
 </div>

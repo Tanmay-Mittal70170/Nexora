@@ -5,14 +5,123 @@
     <a href="/">Home</a> <span aria-hidden="true">/</span>
     <span aria-current="page">Showcase</span>
   </nav>
-  <span class="section-tag">Digital Showroom • Interactive Live Demos</span>
-  <h1>Industries &amp; <span class="gradient-text">Demo Websites</span></h1>
-  <p>Explore and test interactive live demo websites across restaurants, retail e-commerce, clinics, salons, coaching institutes, startups, real estate, business dashboards, and AI automation.</p>
+  <span class="section-tag">Nexora Studio Portfolio • Interactive Live Demos</span>
+  <h1>Production-Ready <span class="gradient-text">Digital Showcase</span></h1>
+  <p>Test real interactive builds engineered by Nexora Labs across hospitality, D2C e-commerce, healthcare, salons, coaching, SaaS, real estate, and custom admin systems.</p>
+
+  <div class="portfolio-metrics" data-aos="fade-up" data-aos-delay="80">
+    <div class="portfolio-metric-card">
+      <strong class="mono">{{ demo_catalog | length }}</strong>
+      <span>Interactive Blueprints</span>
+    </div>
+    <div class="portfolio-metric-card">
+      <strong class="mono">7+</strong>
+      <span>Industry Verticals</span>
+    </div>
+    <div class="portfolio-metric-card">
+      <strong class="mono">5–21d</strong>
+      <span>Typical Delivery ETA</span>
+    </div>
+    <div class="portfolio-metric-card">
+      <strong class="mono">100%</strong>
+      <span>Custom Code Architecture</span>
+    </div>
+  </div>
 </section>
 
 <section class="page-section">
-  <div class="container">
-    {% include 'partials/_showcase_grid.html' %}
+  <div class="container content-stack">
+    {% set featured_demo = demo_catalog | selectattr('featured') | first %}
+    {% if featured_demo %}
+    <div class="portfolio-spotlight spotlight-card" data-aos="fade-up">
+      <div class="portfolio-spotlight-media">
+        <a href="{{ featured_demo.live_url or ('/demo/' ~ featured_demo.slug) }}"{% if (featured_demo.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="mock-visual-link" aria-label="Open featured demo {{ featured_demo.title }}">
+          <img
+            src="/static/images/demos/{{ featured_demo.slug }}.jpg?v={{ asset_version }}"
+            alt="{{ featured_demo.title }} — {{ featured_demo.demo_brand }}"
+            width="880"
+            height="495"
+            class="demo-thumb-img"
+          />
+          <span class="mock-brand-chip mono">{{ featured_demo.demo_brand }}</span>
+          <span class="mock-launch-pill">Launch Flagship Demo →</span>
+        </a>
+      </div>
+      <div class="portfolio-spotlight-body">
+        <div class="portfolio-meta-top">
+          <span class="section-tag" style="margin-bottom:0;">Flagship Case Study • {{ featured_demo.badge }}</span>
+          <span class="demo-price-chip mono">{{ featured_demo.starting_price }} • {{ featured_demo.eta }}</span>
+        </div>
+        <h2>{{ featured_demo.title }}</h2>
+        <p>{{ featured_demo.short_desc }}</p>
+        <div class="portfolio-spotlight-highlights">
+          <div>
+            <span class="mono">KEY CAPABILITIES</span>
+            <strong>{{ featured_demo.highlight }}</strong>
+          </div>
+          <div>
+            <span class="mono">STACK &amp; SECURITY</span>
+            <strong>Responsive UI • Admin Controls • Order Tracking</strong>
+          </div>
+        </div>
+        <div class="portfolio-tags">
+          {% for tag in featured_demo.tags %}
+          <span>{{ tag }}</span>
+          {% endfor %}
+        </div>
+        <div class="portfolio-actions" style="margin-top:auto;">
+          <div class="portfolio-actions-left">
+            <a href="{{ featured_demo.live_url or ('/demo/' ~ featured_demo.slug) }}"{% if (featured_demo.live_url or '').startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %} class="btn-primary">Launch Live Demo →</a>
+            <a href="/demo/{{ featured_demo.slug }}" class="btn-secondary">Built-in Preview</a>
+          </div>
+          <div class="portfolio-actions-right">
+            <button type="button" class="btn-preview-mini" onclick="openDemoModal('{{ featured_demo.spec_key }}')">Inspect Specs</button>
+            <a href="{{ featured_demo.order_href }}" class="service-cta">{{ featured_demo.order_label }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div>
+      <div class="portfolio-section-head" data-aos="fade-up">
+        <div>
+          <span class="section-tag" style="margin-bottom:0.4rem;">Explore Every Blueprint</span>
+          <h2 style="font-size:1.7rem;">All Industry Demos &amp; Systems</h2>
+        </div>
+        <p>Click <strong>Live Demo</strong> to test the full interface, <strong>Preview</strong> for the built-in interactive build, or <strong>Specs</strong> to inspect included modules.</p>
+      </div>
+      {% set show_portfolio_search = true %}
+      {% include 'partials/_showcase_grid.html' %}
+    </div>
+
+    <div class="portfolio-capabilities-grid" data-aos="fade-up">
+      <div class="detail-card spotlight-card">
+        <span class="section-tag" style="margin-bottom:0.55rem;">Engineering Standards</span>
+        <h3 style="font-size:1.25rem;margin-bottom:0.6rem;">What Ships With Every Nexora Build</h3>
+        <ul class="detail-list">
+          <li><strong>Mobile-First Performance:</strong> Clean custom HTML, CSS, ES6 JS, and Flask/PostgreSQL without bloated page builders.</li>
+          <li><strong>UUID-Locked Order Visibility:</strong> Real-time customer tracking via <span class="mono">/track</span> with confirmed Final Amount (₹) and ETA.</li>
+          <li><strong>Security &amp; SEO Ready:</strong> CSP headers, rate limiting, canonical tags, Open Graph metadata, and sitemap indexing.</li>
+          <li><strong>Direct Studio Support:</strong> Built and supported directly from Greater Noida, India via phone, email, and WhatsApp.</li>
+        </ul>
+      </div>
+
+      <div class="detail-card spotlight-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="section-tag" style="margin-bottom:0.55rem;">Start Your Project</span>
+          <h3 style="font-size:1.25rem;margin-bottom:0.55rem;">Want a Custom Website or Portal Like These?</h3>
+          <p style="color:var(--text-secondary);font-size:0.92rem;line-height:1.65;margin-bottom:1.1rem;">
+            Pick any demo architecture as your starting point or share a custom brief. Compare our Basic (<span class="mono">₹7,999</span>), Pro (<span class="mono">₹12,300</span>), and Premium (<span class="mono">₹19,000</span>) packages or place your order directly.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <a href="/order" class="btn-primary btn-shine">Place Project Order →</a>
+          <a href="/pricing" class="btn-secondary">Compare Packages</a>
+          <a href="/enquiry" class="btn-outline">Send Enquiry</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

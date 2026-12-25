@@ -711,17 +711,59 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
   renderEstimate();
 })();
 
-// ── Portfolio Filters & Demo Chatbot ───────────────────
-document.querySelectorAll('.filter-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
-    tab.classList.add('active');
-    const f = tab.dataset.filter;
-    document.querySelectorAll('.portfolio-card').forEach((card) => {
-      card.classList.toggle('hidden', f !== 'all' && card.dataset.category !== f);
+// ── Portfolio Filters, Search & Demo Chatbot ───────────
+(function () {
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const searchInput = document.getElementById('portfolioSearch');
+  const countPill = document.getElementById('portfolioCountPill');
+  const emptyState = document.getElementById('portfolioEmptyState');
+  const resetBtn = document.getElementById('portfolioResetBtn');
+  let activeFilter = 'all';
+
+  function applyPortfolioFilters() {
+    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const cards = document.querySelectorAll('.portfolio-card');
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const catOk = activeFilter === 'all' || card.dataset.category === activeFilter;
+      const haystack = card.dataset.search || card.textContent.toLowerCase();
+      const searchOk = !query || haystack.includes(query);
+      const show = catOk && searchOk;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+    });
+
+    if (countPill) {
+      countPill.textContent = `${visibleCount} shown`;
+    }
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+  }
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFilter = tab.dataset.filter || 'all';
+      applyPortfolioFilters();
     });
   });
-});
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyPortfolioFilters);
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      activeFilter = 'all';
+      if (searchInput) searchInput.value = '';
+      filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.filter === 'all'));
+      applyPortfolioFilters();
+    });
+  }
+})();
 
 window.triggerDemoBot = function (topic) {
   const userEl = document.getElementById('demo-user-msg');
