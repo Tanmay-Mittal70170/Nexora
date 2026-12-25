@@ -1,11 +1,11 @@
-<div class="portfolio-reel-panel spotlight-card" data-aos="fade-up">
+<div class="portfolio-reel-panel {% if hero_reel %}portfolio-reel-hero{% endif %} spotlight-card" data-aos="fade-up">
   <div class="portfolio-reel-stage">
     <div class="reel-phone-frame">
       <div class="reel-top-hud">
-        <span class="reel-live-pill"><span class="reel-live-dot"></span> AUTO-PLAYING</span>
-        <button type="button" class="reel-sound-btn" id="portfolioReelMuteBtn" aria-label="Toggle reel audio" title="Toggle sound">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-          <span>Muted</span>
+        <span class="reel-live-pill"><span class="reel-live-dot"></span> LIVE REEL</span>
+        <button type="button" class="reel-sound-btn needs-unmute" id="portfolioReelMuteBtn" aria-label="Toggle reel audio" title="Click to turn sound on or off">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>Tap for Sound</span>
         </button>
       </div>
       <video
@@ -26,8 +26,14 @@
 
   <div class="portfolio-reel-info">
     <span class="section-tag" style="margin-bottom:0.45rem;">Always-On Video Showcase</span>
-    <h3>Live Portfolio Walkthrough &amp; Services Reel</h3>
-    <p>Watch our continuous interactive overview covering custom web development, UI/UX, branding, industry demos, packages (<span class="mono">₹7,999 – ₹19,000</span>), and 24/7 live order tracking.</p>
+    <h3>{% if hero_reel %}Live Portfolio Reel{% else %}Live Portfolio Walkthrough &amp; Services Reel{% endif %}</h3>
+    <p>
+      {% if hero_reel %}
+      Continuous video showcase of our live demos, pricing (<span class="mono">₹7,999–₹19,000</span>), and 24/7 order tracking. Tap the video or button for audio.
+      {% else %}
+      Watch our continuous interactive overview covering custom web development, UI/UX, branding, industry demos, packages (<span class="mono">₹7,999 – ₹19,000</span>), and 24/7 live order tracking.
+      {% endif %}
+    </p>
 
     <div class="reel-switcher" role="group" aria-label="Select portfolio video reel">
       <button type="button" class="reel-switch-btn active" data-src="/static/videos/nexora-portfolio-tour.mp4?v={{ asset_version }}" data-caption="REEL 01 • FULL PORTFOLIO & DEMO TOUR">
@@ -54,8 +60,9 @@
     </div>
 
     <div class="portfolio-reel-actions">
-      <a href="/static/docs/Nexora_Labs_Portfolio_2026.pdf" download="Nexora_Labs_Portfolio_2026.pdf" class="btn-primary">Download Client PDF ↓</a>
-      <a href="/order" class="btn-secondary">Start Your Project →</a>
+      <button type="button" class="btn-secondary reel-audio-cta" id="portfolioReelSoundCta">🔊 Enable Audio</button>
+      <a href="/static/docs/Nexora_Labs_Portfolio_2026.pdf" download="Nexora_Labs_Portfolio_2026.pdf" class="btn-outline">Download PDF ↓</a>
+      <a href="/portfolio" class="btn-primary">Explore Showcase →</a>
     </div>
   </div>
 </div>

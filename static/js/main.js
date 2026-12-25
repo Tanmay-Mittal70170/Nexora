@@ -769,32 +769,88 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
 (function () {
   const video = document.getElementById('portfolioShowcaseVideo');
   const muteBtn = document.getElementById('portfolioReelMuteBtn');
+  const soundCta = document.getElementById('portfolioReelSoundCta');
   const captionEl = document.getElementById('portfolioReelCaption');
   const switchBtns = document.querySelectorAll('.reel-switch-btn');
   if (!video) return;
 
-  function ensurePlaying() {
-    if (video.paused) {
-      const p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+  let userExplicitlyMuted = false;
+
+  function syncAudioUI() {
+    const isMuted = video.muted;
+    if (muteBtn) {
+      muteBtn.classList.toggle('unmuted', !isMuted);
+      muteBtn.classList.toggle('needs-unmute', isMuted);
+      const label = muteBtn.querySelector('span');
+      if (label) label.textContent = isMuted ? 'Tap for Sound' : 'Sound On';
+    }
+    if (soundCta) {
+      soundCta.textContent = isMuted ? '🔊 Enable Audio' : '🔇 Mute Audio';
     }
   }
 
-  // Ensure continuous playback even if browser throttles offscreen
-  ensurePlaying();
+  function tryPlay(preferUnmuted) {
+    if (preferUnmuted && !userExplicitlyMuted) {
+      video.muted = false;
+      video.volume = 0.85;
+    }
+    const p = video.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        syncAudioUI();
+      }).catch(() => {
+        // Browser autoplay policy blocked unmuted audio; play muted & unmute on first tap
+        video.muted = true;
+        const p2 = video.play();
+        if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+        syncAudioUI();
+      });
+    } else {
+      syncAudioUI();
+    }
+  }
+
+  function toggleAudio() {
+    if (video.muted) {
+      userExplicitlyMuted = false;
+      video.muted = false;
+      video.volume = 0.85;
+      tryPlay(true);
+    } else {
+      userExplicitlyMuted = true;
+      video.muted = true;
+      syncAudioUI();
+    }
+  }
+
+  // Start playing immediately (attempt with sound, cleanly fall back to muted if browser blocks)
+  tryPlay(true);
+
+  // Automatically enable sound on first interaction anywhere if not muted by user
+  const unlockAudioOnce = (e) => {
+    if (e.target && (e.target.closest('#portfolioReelMuteBtn') || e.target.closest('#portfolioReelSoundCta'))) {
+      return;
+    }
+    if (video.muted && !userExplicitlyMuted) {
+      video.muted = false;
+      video.volume = 0.85;
+      tryPlay(true);
+    }
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+    window.removeEventListener('keydown', unlockAudioOnce);
+  };
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnce, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) ensurePlaying();
+    if (!document.hidden && video.paused) {
+      tryPlay(!userExplicitlyMuted);
+    }
   });
 
-  if (muteBtn) {
-    muteBtn.addEventListener('click', () => {
-      video.muted = !video.muted;
-      muteBtn.classList.toggle('unmuted', !video.muted);
-      const label = muteBtn.querySelector('span');
-      if (label) label.textContent = video.muted ? 'Muted' : 'Sound On';
-      ensurePlaying();
-    });
-  }
+  if (muteBtn) muteBtn.addEventListener('click', toggleAudio);
+  if (soundCta) soundCta.addEventListener('click', toggleAudio);
+  video.addEventListener('click', toggleAudio);
 
   switchBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -811,7 +867,7 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
       }
       if (captionEl && cap) captionEl.textContent = cap;
       video.load();
-      ensurePlaying();
+      tryPlay(!userExplicitlyMuted);
     });
   });
 })();
