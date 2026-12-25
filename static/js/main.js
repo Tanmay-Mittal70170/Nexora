@@ -765,6 +765,57 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
   }
 })();
 
+// ── Always-Playing Portfolio Video Reel Controller ─────
+(function () {
+  const video = document.getElementById('portfolioShowcaseVideo');
+  const muteBtn = document.getElementById('portfolioReelMuteBtn');
+  const captionEl = document.getElementById('portfolioReelCaption');
+  const switchBtns = document.querySelectorAll('.reel-switch-btn');
+  if (!video) return;
+
+  function ensurePlaying() {
+    if (video.paused) {
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+
+  // Ensure continuous playback even if browser throttles offscreen
+  ensurePlaying();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensurePlaying();
+  });
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      muteBtn.classList.toggle('unmuted', !video.muted);
+      const label = muteBtn.querySelector('span');
+      if (label) label.textContent = video.muted ? 'Muted' : 'Sound On';
+      ensurePlaying();
+    });
+  }
+
+  switchBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src;
+      const cap = btn.dataset.caption;
+      if (!src) return;
+      switchBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sourceEl = video.querySelector('source');
+      if (sourceEl) {
+        sourceEl.setAttribute('src', src);
+      } else {
+        video.src = src;
+      }
+      if (captionEl && cap) captionEl.textContent = cap;
+      video.load();
+      ensurePlaying();
+    });
+  });
+})();
+
 window.triggerDemoBot = function (topic) {
   const userEl = document.getElementById('demo-user-msg');
   const botEl = document.getElementById('demo-bot-reply');

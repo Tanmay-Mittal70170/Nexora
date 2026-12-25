@@ -1127,9 +1127,85 @@ h1, h2, h3, h4 {
   display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: stretch;
 }
 
+/* Always-Playing Portfolio Video Reel Panel */
+.portfolio-reel-panel {
+  display: grid; grid-template-columns: minmax(240px, 310px) 1fr; gap: 2rem; align-items: center;
+  background: linear-gradient(145deg, rgba(13, 11, 26, 0.94), rgba(6, 182, 212, 0.06));
+  border: 1px solid var(--aqua-border); border-radius: var(--radius-xl);
+  padding: 1.5rem 1.75rem; box-shadow: var(--shadow-card), var(--shadow-aqua);
+}
+.portfolio-reel-stage { display: flex; justify-content: center; }
+.reel-phone-frame {
+  position: relative; width: 100%; max-width: 280px; aspect-ratio: 9 / 16;
+  border-radius: 22px; overflow: hidden;
+  border: 2px solid rgba(103, 232, 249, 0.4);
+  background: #040308;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), 0 0 28px rgba(6, 182, 212, 0.18);
+}
+.reel-video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.reel-top-hud {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+}
+.reel-live-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(4, 3, 8, 0.78); color: var(--lime-bright);
+  border: 1px solid rgba(163, 230, 53, 0.4); backdrop-filter: blur(8px);
+}
+.reel-live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--lime);
+  box-shadow: 0 0 8px var(--lime); animation: pulse 1.6s ease infinite;
+}
+.reel-sound-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600;
+  padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  background: rgba(4, 3, 8, 0.78); color: var(--silver);
+  border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px);
+  transition: var(--transition);
+}
+.reel-sound-btn:hover,
+.reel-sound-btn.unmuted { border-color: var(--aqua); color: var(--blue); }
+.reel-bottom-caption {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+  padding: 18px 12px 10px;
+  background: linear-gradient(to top, rgba(4, 3, 8, 0.92), transparent);
+  font-size: 0.63rem; font-weight: 700; letter-spacing: 0.06em; color: var(--blue);
+  text-align: center;
+}
+.portfolio-reel-info h3 { font-size: 1.5rem; color: #ffffff; margin-bottom: 0.55rem; }
+.portfolio-reel-info > p {
+  font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 1.15rem;
+}
+.reel-switcher { display: grid; gap: 0.6rem; margin-bottom: 1.25rem; }
+.reel-switch-btn {
+  display: flex; align-items: center; gap: 0.85rem; text-align: left; width: 100%;
+  padding: 0.75rem 1rem; border-radius: var(--radius-md); cursor: pointer;
+  background: rgba(4, 3, 8, 0.72); border: 1px solid var(--glass-border);
+  color: var(--text-primary); transition: var(--transition); font-family: var(--font-body);
+}
+.reel-switch-btn > span {
+  font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.55rem; border-radius: 8px;
+  background: rgba(6, 182, 212, 0.1); color: var(--blue); border: 1px solid rgba(6, 182, 212, 0.25);
+}
+.reel-switch-btn strong { display: block; font-size: 0.9rem; color: #ffffff; margin-bottom: 0.12rem; }
+.reel-switch-btn small { display: block; font-size: 0.78rem; color: var(--text-secondary); }
+.reel-switch-btn:hover { border-color: var(--aqua-border); background: rgba(6, 182, 212, 0.08); }
+.reel-switch-btn.active {
+  border-color: var(--lime-border);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(163, 230, 53, 0.08));
+}
+.reel-switch-btn.active > span { background: var(--lime); color: #040308; border-color: var(--lime); }
+.portfolio-reel-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
 @media (max-width: 960px) {
   .portfolio-spotlight,
-  .portfolio-capabilities-grid { grid-template-columns: 1fr; }
+  .portfolio-capabilities-grid,
+  .portfolio-reel-panel { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .portfolio-metrics { grid-template-columns: repeat(2, 1fr); }

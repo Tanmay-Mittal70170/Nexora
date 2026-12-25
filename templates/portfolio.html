@@ -35,6 +35,8 @@
 
 <section class="page-section">
   <div class="container content-stack">
+    {% include 'partials/_portfolio_video.html' %}
+
     {% set featured_demo = demo_catalog | selectattr('featured') | first %}
     {% if featured_demo %}
     <div class="portfolio-spotlight spotlight-card" data-aos="fade-up">
