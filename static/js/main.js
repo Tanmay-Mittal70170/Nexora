@@ -179,8 +179,8 @@ initAOS();
     varying float vAlpha;
     varying float vX;
     void main() {
-      vec3 cyanCol = vec3(0.404, 0.910, 0.976);
-      vec3 limeCol = vec3(0.639, 0.902, 0.208);
+      vec3 cyanCol = vec3(0.220, 0.741, 0.973);
+      vec3 limeCol = vec3(0.984, 0.749, 0.141);
       vec3 tint = mix(cyanCol, limeCol, smoothstep(-0.75, 0.75, vX) * 0.65);
       gl_FragColor = vec4(tint, vAlpha * uFade);
     }
@@ -306,7 +306,7 @@ initAOS();
                 + centerSpot * 0.26 * grooveContrast
                 + crestRim * (0.65 + 0.35 * grooveContrast);
 
-      // Atmospheric depth & vignette fade into Cyber Void #040308
+      // Atmospheric depth & vignette fade into Cyber Void #040711
       float distFog = exp(-max(0.0, z - 2.6) * 0.28);
       float nearVignette = smoothstep(0.85, 1.55, z);
       float sideVignette = 1.0 - smoothstep(0.82, 1.05, vEdge) * 0.48;
@@ -317,10 +317,10 @@ initAOS();
       float horizonGlow = exp(-pow(wx / 0.85, 2.0)) * exp(-pow((z - 6.8) / 2.2, 2.0)) * 0.14;
       lum += horizonGlow;
 
-      vec3 voidCol = vec3(0.016, 0.012, 0.031);
-      vec3 cyanDeep = vec3(0.024, 0.360, 0.470);
-      vec3 cyanBright = vec3(0.404, 0.910, 0.976);
-      vec3 limeRim = vec3(0.639, 0.902, 0.208);
+      vec3 voidCol = vec3(0.016, 0.027, 0.067);
+      vec3 cyanDeep = vec3(0.015, 0.260, 0.520);
+      vec3 cyanBright = vec3(0.220, 0.741, 0.973);
+      vec3 limeRim = vec3(0.984, 0.749, 0.141);
 
       float rimBlend = clamp(crestRim * 1.45 + smoothstep(0.35, 1.35, abs(wx)) * 0.22, 0.0, 0.62);
       vec3 ridgeCol = mix(cyanDeep, cyanBright, smoothstep(0.14, 0.72, lum));
@@ -438,7 +438,7 @@ initAOS();
     const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
     const fade = isHome ? (1.0 - scrollRatio * 0.84) : 0.24;
 
-    gl.clearColor(0.016, 0.012, 0.031, 1.0);
+    gl.clearColor(0.016, 0.027, 0.067, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     // 1. Draw subtle stars & vertical falling light streaks in upper sky
@@ -531,7 +531,7 @@ function initFallback2D(canvas, isHome) {
     const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
     const fade = isHome ? (1 - scrollRatio * 0.82) : 0.25;
 
-    ctx.fillStyle = '#040308';
+    ctx.fillStyle = '#040711';
     ctx.fillRect(0, 0, W, H);
 
     // Subtle vertical light streaks (Cyberdeck Dual cyan/lime)
@@ -543,8 +543,8 @@ function initFallback2D(canvas, isHome) {
       }
       const g = ctx.createLinearGradient(s.x, s.y - s.len, s.x, s.y);
       const isLime = idx % 3 === 0;
-      g.addColorStop(0, isLime ? 'rgba(163,230,53,0)' : 'rgba(6,182,212,0)');
-      g.addColorStop(1, isLime ? `rgba(163,230,53,${s.alpha * fade})` : `rgba(103,232,249,${s.alpha * fade})`);
+      g.addColorStop(0, isLime ? 'rgba(251,191,36,0)' : 'rgba(14,165,233,0)');
+      g.addColorStop(1, isLime ? `rgba(251,191,36,${s.alpha * fade})` : `rgba(56,189,248,${s.alpha * fade})`);
       ctx.strokeStyle = g;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -557,13 +557,13 @@ function initFallback2D(canvas, isHome) {
     const horizonY = H * 0.56;
     const cx = W * 0.5;
     const glow = ctx.createRadialGradient(cx, horizonY, 10, cx, horizonY, W * 0.45);
-    glow.addColorStop(0, `rgba(6,182,212,${0.2 * fade})`);
-    glow.addColorStop(0.6, `rgba(163,230,53,${0.08 * fade})`);
-    glow.addColorStop(1, 'rgba(6,182,212,0)');
+    glow.addColorStop(0, `rgba(14,165,233,${0.2 * fade})`);
+    glow.addColorStop(0.6, `rgba(251,191,36,${0.08 * fade})`);
+    glow.addColorStop(1, 'rgba(14,165,233,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, horizonY - W * 0.3, W, W * 0.6);
 
-    ctx.strokeStyle = `rgba(6,182,212,${0.16 * fade})`;
+    ctx.strokeStyle = `rgba(14,165,233,${0.16 * fade})`;
     ctx.lineWidth = 1;
     for (let i = -24; i <= 24; i++) {
       ctx.beginPath();
@@ -1548,19 +1548,19 @@ function buildOrderCardHTML(o) {
           <span>Delivery Progress</span>
           <span class="mono" style="color:var(--lime-bright);">${progressPct}%</span>
         </div>
-        <div style="height:6px;background:rgba(6,182,212,0.12);border-radius:99px;overflow:hidden;">
+        <div style="height:6px;background:rgba(14,165,233,0.12);border-radius:99px;overflow:hidden;">
           <div style="height:100%;width:${progressPct}%;background:linear-gradient(90deg,var(--aqua),var(--lime));border-radius:99px;"></div>
         </div>
       </div>
     ` : ''}
 
     ${finalAmtDisplay ? `
-      <div style="background:rgba(6,182,212,0.06);border:1px solid var(--aqua-border);border-radius:10px;padding:1rem;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <div style="background:rgba(14,165,233,0.06);border:1px solid var(--aqua-border);border-radius:10px;padding:1rem;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
         <div>
           <p style="color:var(--silver);font-weight:600;font-size:0.76rem;text-transform:uppercase;letter-spacing:0.06em;">Confirmed Final Amount</p>
           <p class="mono" style="font-size:1.22rem;font-weight:700;margin-top:0.2rem;color:var(--lime-bright);">${escHtml(finalAmtDisplay)}</p>
         </div>
-        <span class="mono" style="font-size:0.68rem;padding:0.24rem 0.65rem;border-radius:999px;border:1px solid var(--lime-border);color:var(--lime-bright);background:rgba(163,230,53,0.1);">DEFINED BY NEXORA LABS</span>
+        <span class="mono" style="font-size:0.68rem;padding:0.24rem 0.65rem;border-radius:999px;border:1px solid var(--lime-border);color:var(--lime-bright);background:rgba(251,191,36,0.1);">DEFINED BY NEXORA LABS</span>
       </div>
     ` : `<p style="color:var(--text-muted);margin-bottom:0.85rem;font-size:0.82rem;">Final Amount (₹) will be confirmed and displayed here once reviewed by our team.</p>`}
 
@@ -1572,7 +1572,7 @@ function buildOrderCardHTML(o) {
     ` : `<p style="color:var(--text-secondary);margin-bottom:1.1rem;font-size:0.86rem;">Expected completion date will appear here once Nexora Labs accepts your order.</p>`}
 
     ${o.admin_notes ? `
-      <div style="background:rgba(6,182,212,0.05);border:1px solid var(--aqua-border);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
+      <div style="background:rgba(14,165,233,0.05);border:1px solid var(--aqua-border);border-radius:10px;padding:1rem;margin-bottom:1.1rem;">
         <p style="color:var(--blue);font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Team Notes</p>
         <p style="font-size:0.88rem;margin-top:0.25rem;color:var(--text-primary);">${escHtml(o.admin_notes)}</p>
       </div>
