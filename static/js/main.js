@@ -826,9 +826,9 @@ document.querySelectorAll('[data-tilt]').forEach((card) => {
   // Start playing immediately (attempt with sound, cleanly fall back to muted if browser blocks)
   tryPlay(true);
 
-  // Automatically enable sound on first interaction anywhere if not muted by user
+  // Automatically enable sound on first non-navigation interaction if not muted by user
   const unlockAudioOnce = (e) => {
-    if (e.target && (e.target.closest('#portfolioReelMuteBtn') || e.target.closest('#portfolioReelSoundCta'))) {
+    if (e.target && (e.target.closest('a[href]') || e.target.closest('#portfolioReelMuteBtn') || e.target.closest('#portfolioReelSoundCta'))) {
       return;
     }
     if (video.muted && !userExplicitlyMuted) {

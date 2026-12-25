@@ -3,33 +3,35 @@
     <div class="reel-phone-frame">
       <div class="reel-top-hud">
         <span class="reel-live-pill"><span class="reel-live-dot"></span> LIVE REEL</span>
+        <span class="reel-bottom-caption mono" id="portfolioReelCaption">REEL 01 • FULL PORTFOLIO &amp; DEMO TOUR</span>
         <button type="button" class="reel-sound-btn needs-unmute" id="portfolioReelMuteBtn" aria-label="Toggle reel audio" title="Click to turn sound on or off">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span>Tap for Sound</span>
         </button>
       </div>
-      <video
-        id="portfolioShowcaseVideo"
-        class="reel-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-        poster="/static/images/demos/startup.jpg?v={{ asset_version }}"
-      >
-        <source src="/static/videos/nexora-portfolio-tour.mp4?v={{ asset_version }}" type="video/mp4"/>
-      </video>
-      <div class="reel-bottom-caption mono" id="portfolioReelCaption">REEL 01 • FULL PORTFOLIO &amp; DEMO TOUR</div>
+      <div class="reel-video-viewport">
+        <video
+          id="portfolioShowcaseVideo"
+          class="reel-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="/static/images/demos/startup.jpg?v={{ asset_version }}"
+        >
+          <source src="/static/videos/nexora-portfolio-tour.mp4?v={{ asset_version }}" type="video/mp4"/>
+        </video>
+      </div>
     </div>
   </div>
 
   <div class="portfolio-reel-info">
-    <span class="section-tag" style="margin-bottom:0.45rem;">Always-On Video Showcase</span>
+    <span class="section-tag" style="margin-bottom:0.4rem;">Always-On Video Showcase</span>
     <h3>{% if hero_reel %}Live Portfolio Reel{% else %}Live Portfolio Walkthrough &amp; Services Reel{% endif %}</h3>
     <p>
       {% if hero_reel %}
-      Continuous video showcase of our live demos, pricing (<span class="mono">₹7,999–₹19,000</span>), and 24/7 order tracking. Tap the video or button for audio.
+      Continuous 16:9 showcase of our live demos, pricing (<span class="mono">₹7,999–₹19,000</span>), and 24/7 order tracking. Tap video or button for sound.
       {% else %}
       Watch our continuous interactive overview covering custom web development, UI/UX, branding, industry demos, packages (<span class="mono">₹7,999 – ₹19,000</span>), and 24/7 live order tracking.
       {% endif %}
